@@ -14,6 +14,7 @@ from .bimanual_grasp import BimanualGrasp
 from .bimanual_closure import BimanualClosure
 from .grasp_state import GraspLatent
 from .known_prefix_scan import KnownPrefixScan
+from .ot_ablation import OTCheckpointFlags, register_ot_ablation, validate_ot_ablation
 from utils.object_fusion import build_contact_fusion_weights
 from .online import (
     append_stream_data,
@@ -30,7 +31,7 @@ from .online import (
 from configs import FRAME_RATE, _REDUCED_POSE_NAMES, _SENSOR_NAMES
 
 
-class ObjectTransModule(KnownPrefixScan, nn.Module):
+class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
     """
     物体位置预测模块
     基于手部位置、接触概率和物体IMU预测物体位置
@@ -56,6 +57,7 @@ class ObjectTransModule(KnownPrefixScan, nn.Module):
 
     def __init__(self, cfg):
         super().__init__()
+        register_ot_ablation(self, cfg)
         self.cfg = cfg
         self.imu_dim = int(getattr(cfg, "imu_dim", 9))
         self.obj_imu_dim = int(max(getattr(cfg, "obj_imu_dim", self.imu_dim), 9))
@@ -386,6 +388,7 @@ class ObjectTransModule(KnownPrefixScan, nn.Module):
             for key, value in state_dict.items()
         }
         keys = set(normalized_state)
+        validate_ot_ablation(self, normalized_state)
         legacy_prefixes = [prefix for prefix in self._LEGACY_HEAD_PREFIXES if any(key.startswith(prefix) for key in keys)]
         if legacy_prefixes:
             raise ValueError(
@@ -1340,6 +1343,9 @@ class ObjectTransModule(KnownPrefixScan, nn.Module):
             dim=-1,
         )
 
+    def _predictor_hidden(self, rnn_state):
+        return rnn_state[0][-1]
+
     def _closure_weights5(self, weights, gate_logits, bimanual_logit):
         """Five-way fusion; v2 overrides this to retain its fixed four-way prior."""
         logits5 = torch.cat((gate_logits.to(bimanual_logit.dtype), bimanual_logit.unsqueeze(-1)), dim=-1)
@@ -1421,7 +1427,7 @@ class ObjectTransModule(KnownPrefixScan, nn.Module):
         grasp_output = {}
         if self.grasp_latent_enabled:
             grasp_ctx = context["grasp"]
-            hidden = rnn_state[0][-1].to(obj_rotm.dtype)  # top-layer LSTM state after this frame
+            hidden = self._predictor_hidden(rnn_state).to(obj_rotm.dtype)
             state_pos = step_state["prev_obj_trans"]
             observed = torch.stack(
                 (
@@ -1524,7 +1530,7 @@ class ObjectTransModule(KnownPrefixScan, nn.Module):
                 obj_rotm, l_pos_fk.detach(), r_pos_fk.detach(), previous_pos.detach(), midpoint, prior_c.detach(), contact_t
             )
             bimanual_logit = self.bimanual_closure.logit(
-                rnn_state[0][-1].to(obj_rotm.dtype), closure_ctx["hidden"][:, time_index], consistency, contact_t
+                self._predictor_hidden(rnn_state).to(obj_rotm.dtype), closure_ctx["hidden"][:, time_index], consistency, contact_t
             )
             weights5 = self._closure_weights5(weights, gate_logits, bimanual_logit)
             static_gate = context.get("static_gate")
@@ -1733,6 +1739,9 @@ class ObjectTransModule(KnownPrefixScan, nn.Module):
         state = self._init_scan_state(context)
         use_vectorized_fast_path = (
             not self._state_feedback_enabled()
+            # Biclose needs the current frame's predictor hidden state. The
+            # vectorized shortcut exposes only the final LSTM state.
+            and not self.bimanual_closure_enabled
             and not isinstance(known_obj_trans_prefix, torch.Tensor)
             and not isinstance(known_gating_weights_prefix, torch.Tensor)
             and context.get("bigrasp_known") is None

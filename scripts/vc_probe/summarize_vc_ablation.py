@@ -6,8 +6,11 @@ bit), w/o HP prior (the pose prior together with every other v5ar addition excep
 factorization: coupling features, bidirectional object-motion head, initializer perturbation), w/o conditional
 contact probability (direct P(contact), IMU-HOI form), the pose prior without one body group (left arm, right
 arm, torso, legs) and, supplementary, w/o pose prior only.  Every ablated row has its own VC, OT and joint stage
-(outputs/IMUHOI++/RNN_cano/vc_ablation_omomo_20261030/run_ablation.sh).  Metrics on the online published frames
-of the test sequences:
+(outputs/IMUHOI++/RNN_cano/vc_ablation_omomo_20261030/run_ablation.sh).  A reference row, IMUHOI (3-branch), is the
+published original pipeline of the five-dataset comparison, re-evaluated unchanged to dump its probabilities
+(vc_ablation_imuhoi3b_20261104/run_dump.sh); IMUHOI VC + our OT puts the VC-IMUHOI checkpoint of that baseline into
+our pipeline (OT + joint retrained with the full row's command).  Metrics on the online published frames of the test
+sequences:
 
 * frame F1 of left / right hand contact (threshold 0.15) and object motion (0.5): per-sequence means over the
   sequences whose GT has both classes, as eval_batch_online reports them (checked against its JSON);
@@ -56,6 +59,9 @@ for _ds, _test in (("imhd", "processed_split_data_IMHD"), ("pahoi", "processed_s
                    "data": ROOT / f"process/IMUHOI++cano/{_test}/test",
                    "published": RUNS / f"remaining3_v5ar_vs_imuhoi3b_20261010/{_ds}/proposed/v2_armrot_biclose"
                                        f"/eval_{_ds}_best.json"}
+# Reference rows from another method's published pipeline (not retrained here): <root>/<dataset>/ holds probs/,
+# records.json, eval_dump.json and reference_eval.txt (the published eval JSON the dump must reproduce).
+EXTERNAL = {"imuhoi": RUNS / "vc_ablation_imuhoi3b_20261104"}
 DS = "omomo"  # set by main()
 VARIANTS = (
     ("full", "Full model (IMUHOI++ VC)"),
@@ -65,6 +71,8 @@ VARIANTS = (
     ("no_rarm", "w/o right arm"),
     ("no_torso", "w/o torso"),
     ("no_legs", "w/o legs"),
+    ("imuhoivc", "IMUHOI VC + our OT"),
+    ("imuhoi", "IMUHOI (3-branch)"),
     ("no_prior", "w/o pose prior only (suppl.)"),
 )
 REFERENCE = "full"
@@ -76,6 +84,10 @@ ENDPOINT_KEYS = ("hand_onset", "hand_offset", "obj_onset", "obj_offset")
 
 # Reference palette (dataviz skill): one series per panel, so one hue; text stays in ink tokens.
 SURFACE, INK, INK2, GRID, ACCENT = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df", "#2a78d6"
+
+
+def variant_dir(name):
+    return EXTERNAL[name] / DS if name in EXTERNAL else SETUPS[DS]["abl"] / name
 
 
 def load_gt(files):
@@ -332,7 +344,7 @@ def main():
     W = A1.boot_weights(len(files), seed=0)
     rows, results, draws, available = [], {}, {}, []
     for name, label in VARIANTS:
-        vdir = abl / name
+        vdir = variant_dir(name)
         eval_json = vdir / "eval_dump.json"
         if not ((vdir / "probs").is_dir() and (vdir / "records.json").is_file() and eval_json.is_file()):
             rows.append((name, label + " (pending)", {}))
@@ -340,6 +352,8 @@ def main():
         probs = load_probs(vdir / "probs", files)
         m, d = metric_table(files, gt, probs, records(vdir / "records.json", files), W)
         res = check_against_eval(name, m, eval_json)
+        if name in EXTERNAL:  # the dump re-ran the published eval
+            check_against_eval(f"{name} vs published", m, Path((vdir / "reference_eval.txt").read_text().strip()))
         m["obj_jitter"], m["mpjpe"] = res["obj_jitter"], res["mpjpe"]
         rows.append((name, label, m))
         results[name], draws[name] = m, d
@@ -369,6 +383,9 @@ def main():
         "contact factorization (coupling features, bidirectional object-motion head, initializer perturbation),",
         "leaving IMU-HOI's contact evidence plus p_s = p_m * p_s|m; w/o pose prior only (supplementary) removes the",
         "pose prior alone. Body-group rows remove one group from the pose prior (palm dynamics kept, as in A2).",
+        "IMUHOI (3-branch) is the original method's published pipeline of the five-dataset comparison (trained under",
+        "the same protocol, not retrained here; its joint stage fine-tunes HP), re-evaluated unchanged. IMUHOI VC +",
+        "our OT uses that baseline's VC-IMUHOI checkpoint with our OT and joint stage (same command as the full row).",
         f"Scored online with the unified protocol (HP smoothing 7, diff-3 velocity init) on the {len(files)} test",
         "sequences, best joint checkpoint, seed-42 Noitom test noise. F1 at the pipeline thresholds (hand 0.15,",
         "object motion 0.5), per-sequence means; AP pools all published frames; event F1 matches GT and predicted",
@@ -388,8 +405,9 @@ def main():
         {"rows": {name: m for name, _, m in rows if m},
          "deltas_vs_full": {name: {k: {"value": v[0], "ci95": ci(v[1])} for k, v in dm.items()}
                             for name, _, dm in deltas}}, indent=1))
-    if deltas:
-        plot(deltas, out_dir / "ablation_deltas.png", title)
+    ablated = [d for d in deltas if d[0] not in EXTERNAL]  # baseline gaps would swamp the axes
+    if ablated:
+        plot(ablated, out_dir / "ablation_deltas.png", title)
     print("\n".join(lines))
 
 

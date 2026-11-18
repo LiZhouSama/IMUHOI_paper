@@ -2,7 +2,7 @@
 IMUHOI完整模型 - 统一的前向推理接口
 """
 import os
-from typing import Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import torch
 import torch.nn as nn
@@ -865,6 +865,70 @@ class IMUHOIModel(nn.Module):
         }
 
     @staticmethod
+    def _prepare_state_injection(spec, history, batch_size, warmup_publish_len):
+        """Diagnostic state-displacement probe for the online loop (B3).
+
+        ``spec = {"frame": [B] ints (-1 = row not displaced), "offsets":
+        {key: [B, 3] metres}, "span": int (default 1)}``.  Right after frame
+        ``frame[b]`` is published, ``offsets[key][b]`` (tiled over the key's
+        3-vectors) is added to ``history[key][b, frame - span + 1 : frame + 1]``,
+        so every later window reads the displaced state through whatever path
+        it normally reads the published history.  The warmup block is
+        published by one forward, so it cannot be displaced.
+        """
+        if spec is None:
+            return None
+        frames = [int(v) for v in torch.as_tensor(spec["frame"]).reshape(-1).tolist()]
+        if len(frames) != int(batch_size):
+            raise ValueError(f"state_injection frame needs {batch_size} rows, got {len(frames)}")
+        span = int(spec.get("span", 1))
+        if span < 1:
+            raise ValueError("state_injection span must be >= 1")
+        offsets = {}
+        for key, value in dict(spec.get("offsets") or {}).items():
+            published = history.get(key)
+            if (
+                not isinstance(published, torch.Tensor)
+                or published.dim() != 3
+                or int(published.shape[1]) != int(warmup_publish_len)
+                or int(published.shape[-1]) % 3
+            ):
+                raise ValueError(f"state_injection key {key!r} is not a published [B,T,3k] history tensor")
+            value = torch.as_tensor(value, device=published.device, dtype=published.dtype)
+            offsets[key] = value.reshape(int(batch_size), 3).repeat(1, int(published.shape[-1]) // 3)
+        if not offsets:
+            raise ValueError("state_injection needs at least one offset key")
+        by_frame: Dict[int, List[int]] = {}
+        for row, frame in enumerate(frames):
+            if frame < 0:
+                continue
+            if frame < int(warmup_publish_len):
+                raise ValueError(
+                    f"state_injection frame {frame} lies in the warmup block (< {warmup_publish_len})"
+                )
+            by_frame.setdefault(frame, []).append(row)
+        device = next(iter(offsets.values())).device
+        return {
+            "rows": {
+                frame: torch.tensor(rows, device=device, dtype=torch.long)
+                for frame, rows in by_frame.items()
+            },
+            "offsets": offsets,
+            "span": span,
+        }
+
+    @staticmethod
+    def _apply_state_injection(history, injection, target):
+        """Add the prepared offsets in place; ``history`` holds buffer views."""
+        rows = injection["rows"].get(int(target))
+        if rows is None:
+            return
+        start = max(int(target) - int(injection["span"]) + 1, 0)
+        for key, offset in injection["offsets"].items():
+            value = history[key]
+            value[rows, start:int(target) + 1] += offset[rows].unsqueeze(1)
+
+    @staticmethod
     def _stack_chunk_inputs(dicts):
         """Stack per-window input dicts along the batch dimension."""
         if len(dicts) == 1:
@@ -1048,12 +1112,15 @@ class IMUHOIModel(nn.Module):
         feedback_perturbation=None,
         feedback_injection_frame: Optional[int] = None,
         online_chunk: int = 1,
+        state_injection: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, torch.Tensor]:
         refine_human = self._resolve_refine_human(refine_human)
         batch_size, seq_len = infer_batch_seq(data_dict)
         window = int(online_window)
         lookahead = int(online_lookahead)
         publish_len = max(seq_len - lookahead, 0)
+        if state_injection is not None and publish_len == 0:
+            raise ValueError("state_injection needs at least one published frame")
         if publish_len == 0:
             feedback_control = self._build_feedback_control(
                 data_dict,
@@ -1104,6 +1171,9 @@ class IMUHOIModel(nn.Module):
         )
         history_acc = TimeDictAccumulator(history, publish_len)
         history = history_acc.current()
+        injection = self._prepare_state_injection(
+            state_injection, history, batch_size, warmup_publish_len
+        )
         if callable(progress_callback):
             progress_callback(warmup_publish_len, publish_len)
 
@@ -1218,6 +1288,8 @@ class IMUHOIModel(nn.Module):
                     results, target_local, target_local + 1, batch_size, window_len
                 )
                 history = history_acc.append(frame)
+                if injection is not None:
+                    self._apply_state_injection(history, injection, target)
                 if callable(progress_callback):
                     progress_callback(target + 1, publish_len)
 
@@ -1248,6 +1320,7 @@ class IMUHOIModel(nn.Module):
         feedback_mode: str = "normal",
         feedback_perturbation=None,
         feedback_injection_frame: Optional[int] = None,
+        state_injection: Optional[Dict[str, Any]] = None,
         **_,
     ) -> Dict[str, torch.Tensor]:
         """
@@ -1259,6 +1332,8 @@ class IMUHOIModel(nn.Module):
         """
         _ = gt_targets, interaction_use_human_pred
         mode = normalize_inference_mode(inference_mode)
+        if state_injection is not None and (mode == "offline" or online_state is not None):
+            raise ValueError("state_injection is supported only for a single online pass")
         if mode == "offline":
             seq_len = int(data_dict["human_imu"].shape[1])
             feedback_control = self._build_feedback_control(
@@ -1304,6 +1379,7 @@ class IMUHOIModel(nn.Module):
             feedback_perturbation=feedback_perturbation,
             feedback_injection_frame=feedback_injection_frame,
             online_chunk=int(chunk or 1),
+            state_injection=state_injection,
         )
         _, output_len = infer_batch_seq(output, key="p_pred")
         state = {"data_dict": run_data, "outputs": output, "emitted_len": output_len}

@@ -10,6 +10,7 @@ import torch
 from Comparisons.common.geometry import local_pose_axis_angle_to_rotmat
 from utils.rotation_conversions import matrix_to_axis_angle
 from utils.human_pose import select_hand_anchor_positions
+from utils.hoi_metrics import HOI_WINDOWS, hoi_window_errors
 
 
 @dataclass
@@ -184,6 +185,15 @@ def comparison_metric_stats(
                 )
         if hoi_errors:
             stats.add("hoi_err_cm", torch.cat(hoi_errors))
+        # Contact-window HOI (2026-11-14): the same palm-relative error on GT contact frames grown by K
+        # frames before each onset / after each release; trans = only the added frames.
+        rel_err = torch.stack([
+            torch.linalg.norm((pred_obj[index] - pred_hands[index, :, hand])
+                              - (gt_obj - gt_hands[index, :, hand]), dim=-1)
+            for hand in (0, 1)], dim=-1) * 100.0
+        for key, values in hoi_window_errors(rel_err, left_mask, right_mask).items():
+            if values.numel():
+                stats.add(f"hoi_err_{key}_cm", values)
         # EgoIMU protocol (utils/hoi_metrics.compute_hoi_error_egoimu): wrists
         # 20/21 on contact frames and the root otherwise; reported alongside.
         anchors = [20, 21, 0]
@@ -243,4 +253,5 @@ METRIC_UNITS = {
     "hoi_err_cm": "cm",
     "hoi_err_egoimu_cm": "cm",
     "obj_trans_jitter_mm_frame2": "mm/frame^2",
+    **{f"hoi_err_{kind}{k}_cm": "cm" for k in HOI_WINDOWS for kind in ("win", "trans")},
 }

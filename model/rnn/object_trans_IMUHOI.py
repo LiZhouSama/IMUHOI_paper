@@ -9,6 +9,7 @@ from pytorch3d.transforms import matrix_to_axis_angle, rotation_6d_to_matrix
 from configs import FRAME_RATE, _SENSOR_NAMES
 from .base import RNNWithInit
 from .object_trans_legacy import LegacyObjectTransModule
+from .ot_ablation import OTCheckpointFlags, register_ot_ablation, validate_ot_ablation
 
 
 IMUHOI_OBJECT_TRANS_ARCHES = frozenset({"imuhoi", "imuhoi_4heads"})
@@ -18,7 +19,7 @@ def is_imuhoi_object_trans_arch(value) -> bool:
     return str(value).strip().lower() in IMUHOI_OBJECT_TRANS_ARCHES
 
 
-class IMUHOIObjectTransModule(nn.Module):
+class IMUHOIObjectTransModule(OTCheckpointFlags, nn.Module):
     """Original left-FK/right-FK/IMU-integration fusion architecture."""
 
     GATING_OUTPUT_DIM = 3
@@ -32,6 +33,7 @@ class IMUHOIObjectTransModule(nn.Module):
 
     def __init__(self, cfg):
         super().__init__()
+        register_ot_ablation(self, cfg)
         self.cfg = cfg
         self.imu_dim = int(getattr(cfg, "imu_dim", 9))
         self.obj_imu_dim = int(getattr(cfg, "obj_imu_dim", self.imu_dim))
@@ -96,6 +98,7 @@ class IMUHOIObjectTransModule(nn.Module):
             for key, value in state_dict.items()
         }
         expected = self.state_dict()
+        validate_ot_ablation(self, normalized)
         missing = [key for key in expected if key not in normalized]
         mismatched = [
             key

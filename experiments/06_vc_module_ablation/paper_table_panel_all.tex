@@ -1,0 +1,65 @@
+\begin{table*}[t]
+\centering
+\caption{Ablation of the VC module. F1-L / F1-R / F1-Obj: left-hand / right-hand / object-motion F1; Acc: joint-state accuracy; Seg-F1: segmental F1@50; Evt-F1: contact-event F1. IMUHOI: our pipeline with the VC of IMUHOI. Best in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:vc_ablation_all}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\small
+\begin{tabular}{l*{8}{c}}
+\toprule
+\textbf{Methods} & F1-L $\uparrow$ & F1-R $\uparrow$ & F1-Obj $\uparrow$ & Acc $\uparrow$ & Seg-F1 $\uparrow$ & Evt-F1 $\uparrow$ & Obj $\downarrow$ & HOI $\downarrow$ \\
+\midrule
+\multicolumn{9}{l}{\textit{OMOMO}} \\
+IMUHOI & 90.5 & 90.9 & 95.0 & 81.8 & 55.5 & 51.9 & 13.98 & 10.66 \\
+\textbf{Ours} & 95.5 & 95.8 & 98.1 & 90.7 & 83.3 & 80.8 & 13.34 & \textbf{10.48} \\
+w/o HP prior & 92.6 & 93.1 & 97.4 & 86.0 & 68.9 & 65.5 & 14.11 & 10.73 \\
+w/o conditional contact & 95.0 & 95.3 & \textbf{98.2} & 89.9 & 84.3 & 78.0 & 13.56 & 10.67 \\
+w/o left arm & 94.9 & 95.8 & \textbf{98.2} & 90.6 & 84.0 & 81.4 & 13.49 & 10.55 \\
+w/o right arm & \textbf{95.6} & 95.7 & \textbf{98.2} & 90.8 & 84.2 & 81.4 & 13.31 & 10.49 \\
+w/o torso & 95.4 & 95.8 & \textbf{98.2} & \textbf{91.0} & 84.1 & 81.5 & \textbf{13.29} & 10.57 \\
+w/o legs & 95.3 & \textbf{95.9} & \textbf{98.2} & 90.9 & \textbf{84.9} & \textbf{81.8} & 13.44 & 10.57 \\
+\midrule
+\multicolumn{9}{l}{\textit{$IMHD^{2}$}} \\
+IMUHOI & 73.3 & 92.8 & 69.5 & 65.5 & 7.7 & 4.1 & 34.28 & 20.12 \\
+\textbf{Ours} & 87.7 & 96.5 & 70.8 & 81.8 & 29.0 & 18.5 & 32.69 & 17.23 \\
+w/o HP prior & 86.8 & 92.3 & 70.0 & 73.9 & 7.2 & 3.5 & 33.18 & 17.88 \\
+w/o conditional contact & 90.9 & \textbf{97.4} & 69.8 & \textbf{85.3} & \textbf{48.1} & \textbf{29.8} & \textbf{30.49} & \textbf{15.62} \\
+w/o left arm & 81.8 & 94.0 & 70.6 & 74.5 & 23.2 & 13.8 & 33.81 & 18.88 \\
+w/o right arm & 90.5 & 96.9 & 71.1 & 82.8 & 33.3 & 21.0 & 30.97 & 16.66 \\
+w/o torso & \textbf{92.6} & 96.8 & 70.4 & \textbf{85.3} & 47.8 & 23.8 & 32.40 & 16.08 \\
+w/o legs & 91.0 & 97.2 & \textbf{71.2} & 84.5 & 39.2 & 22.3 & 31.47 & 16.57 \\
+\midrule
+\multicolumn{9}{l}{\textit{BEHAVE}} \\
+IMUHOI & 79.5 & 79.8 & 88.9 & 71.2 & 12.9 & 11.9 & 25.89 & 18.94 \\
+\textbf{Ours} & 83.8 & \textbf{84.5} & 92.2 & 79.8 & 34.8 & \textbf{30.2} & 22.93 & 17.19 \\
+w/o HP prior & 79.7 & 80.1 & 91.2 & 74.8 & 14.0 & 16.4 & 25.11 & 19.23 \\
+w/o conditional contact & 82.4 & 82.8 & 91.4 & 77.2 & 31.0 & 24.6 & 24.07 & 17.39 \\
+w/o left arm & 83.4 & 83.5 & \textbf{92.4} & 78.4 & 28.1 & 25.9 & 23.38 & 17.42 \\
+w/o right arm & 83.8 & 82.3 & 91.8 & 78.3 & 30.0 & 27.2 & 23.44 & 17.25 \\
+w/o torso & \textbf{84.6} & 83.6 & 92.2 & \textbf{79.9} & 31.0 & 28.4 & \textbf{22.75} & \textbf{16.76} \\
+w/o legs & \textbf{84.6} & 83.6 & 92.0 & 79.5 & \textbf{35.4} & 28.7 & 23.58 & 17.87 \\
+\midrule
+\multicolumn{9}{l}{\textit{HODOME}} \\
+IMUHOI & 87.3 & 89.3 & 88.6 & 83.3 & 36.1 & 24.4 & 28.21 & 17.75 \\
+\textbf{Ours} & 92.1 & \textbf{92.7} & \textbf{94.0} & 88.6 & 46.1 & \textbf{36.7} & 26.66 & 17.99 \\
+w/o HP prior & 81.6 & 88.1 & 89.0 & 79.0 & 18.6 & 17.6 & 26.89 & 17.84 \\
+w/o conditional contact & 90.7 & 90.6 & 93.4 & 87.1 & 39.4 & 30.4 & 26.03 & \textbf{17.42} \\
+w/o left arm & \textbf{92.2} & \textbf{92.7} & 93.8 & 88.7 & 42.6 & 34.9 & \textbf{25.74} & 17.72 \\
+w/o right arm & 88.8 & 91.9 & 93.7 & 87.6 & 42.3 & 32.4 & 26.48 & 17.78 \\
+w/o torso & 90.0 & 92.6 & 93.3 & 87.5 & \textbf{47.6} & 34.1 & 27.35 & 19.11 \\
+w/o legs & 90.7 & \textbf{92.7} & 93.7 & \textbf{89.1} & 39.6 & 32.3 & 26.38 & 17.95 \\
+\midrule
+\multicolumn{9}{l}{\textit{PAHOI}} \\
+IMUHOI & 91.3 & 93.2 & 95.2 & 86.2 & 82.1 & 76.2 & 9.94 & 7.88 \\
+\textbf{Ours} & \textbf{94.1} & 93.5 & \textbf{96.3} & 88.7 & 82.6 & 77.5 & 9.95 & 8.06 \\
+w/o HP prior & 92.3 & 93.0 & 94.7 & 85.2 & \textbf{83.5} & 76.5 & 10.73 & 8.20 \\
+w/o conditional contact & 93.5 & 92.2 & 95.9 & 87.6 & 83.2 & 78.7 & 9.80 & \textbf{7.68} \\
+w/o left arm & 93.2 & 94.0 & \textbf{96.3} & \textbf{88.8} & 77.5 & 75.4 & 10.24 & 8.08 \\
+w/o right arm & 93.3 & 93.6 & 95.5 & 86.1 & 80.4 & 75.7 & 10.40 & 8.07 \\
+w/o torso & 92.8 & 94.2 & 95.8 & 88.4 & 82.0 & \textbf{78.9} & 9.75 & 7.87 \\
+w/o legs & 93.5 & \textbf{94.4} & 95.3 & 87.9 & 78.2 & 74.3 & \textbf{9.10} & 7.80 \\
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table*}

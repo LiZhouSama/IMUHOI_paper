@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Cross-dataset generalization of our method: trained on OMOMO only and tested on the OMOMO test set and on each other dataset without fine-tuning. Lower is better.}
+\vspace{-3mm}
+\label{tab:cross_dataset}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\small
+\begin{tabular}{l*{7}{c}}
+\toprule
+\textbf{Dataset} & Obj Err & HOI Err & MPJPE & MPJRE & Root Err & Jitter & Obj Jitter \\
+& (cm) & (cm) & (cm) & (deg) & (cm) & (mm/f$^2$) & (mm/f$^2$) \\
+\midrule
+OMOMO & 13.34 & 10.48 & 2.99 & 4.39 & 6.00 & 2.96 & 4.80 \\
+IMHD & 50.63 & 31.77 & 9.57 & 12.56 & 28.70 & 3.89 & 21.39 \\
+BEHAVE & 34.32 & 26.45 & 7.05 & 9.13 & 28.07 & 5.17 & 9.03 \\
+HODome & 35.57 & 26.57 & 7.91 & 11.02 & 27.29 & 3.37 & 6.91 \\
+PAHOI & 21.13 & 17.21 & 5.16 & 6.51 & 10.42 & 2.70 & 4.13 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,346 @@
+save_dir: /mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/outputs/IMUHOI++/RNN_cano/vc_v5_20260930
+body_model_paths:
+  smplh: datasets/smpl_models/smplh/neutral/model.npz
+  smplx: datasets/smpl_models/smplx/SMPLX_NEUTRAL.npz
+body_model_path: datasets/smpl_models/smplx/SMPLX_NEUTRAL.npz
+canonical_body_model_gender: neutral
+canonical_betas: zero
+canonical_skeleton_version: 1
+require_canonical_skeleton: true
+dataloader_pin_memory: false
+use_tensorboard: true
+use_multi_gpu: false
+device: cuda:0
+gpus:
+- 0
+model_arch: rnn
+human_pose_hidden: 200
+human_pose_layers: 2
+human_pose_dropout: 0.2
+velocity_hidden_dim: 128
+velocity_num_layers: 2
+velocity_dropout: 0.2
+velocity_contact_arch: v5
+v3_lookahead: 10
+boundary_group_hidden: 64
+boundary_hidden_dim: 128
+boundary_bidirectional: false
+v4_boundary_bidirectional: true
+v4_boundary_use_joint_acc: true
+v4_boundary_smooth_window: 5
+v4_heading_normalize: true
+v4_anticipation_horizon: 15
+hidden_dim_multiplier: 1
+object_trans_arch: current
+object_trans_hidden_dim: 192
+object_trans_num_layers: 2
+object_trans_dropout: 0.2
+object_trans_length_init: 0.4
+object_trans_state_feedback: true
+object_trans_feedback_hidden_dim: 64
+object_trans_v3_gate_floor: 0.05
+object_trans_v3_gate_init_bias: 1.0
+object_trans_v3_contact_on_threshold: 0.15
+object_trans_v3_contact_off_threshold: 0.075
+object_trans_v3_online_carry_segment_state: true
+object_trans_static_gate: imu
+object_trans_static_gate_pmove_threshold: 0.5
+object_trans_static_gate_imu_window: 5
+object_trans_static_gate_imu_angle_deg: 0.6
+object_trans_static_gate_imu_acc: 0.35
+object_trans_init_noise_std: 0.0
+object_trans_init_noise_prob: 0.5
+mesh_downsample_points: 256
+enable_ot_refine: true
+enable_ot_lb_prior: false
+gating_prior_beta: 5.0
+gating_temperature: 5.0
+gating_smoothing_enabled: false
+gating_smoothing_alpha: 0.6
+gating_max_change: 0.25
+imuhoi_loss_weights:
+  obj_vel: 1.0
+  hand_vel: 1.0
+  hand_contact: 1.0
+  obj_trans: 0.1
+  lhand_obj_direction: 0.1
+  rhand_obj_direction: 0.1
+  lhand_lb: 0.1
+  rhand_lb: 0.1
+  hoi_error_l: 0.2
+  hoi_error_r: 0.2
+  obj_vel_cons: 0.1
+  obj_acc_cons: 0.01
+  gate_weak: 0.1
+  gate_weak_target_smoothing: 0.1
+object_trans_lb_stats: true
+lb_stats_contact_threshold: 0.25
+lb_stats_min_frames: 10
+lb_stats_noise_std: 0.02
+lb_stats_drop_prob: 0.3
+lb_vq_prior:
+  batch_size: 200
+  num_workers: 8
+  quantiles:
+  - 0.1
+  - 0.5
+  - 0.9
+  min_contact_frames: 10
+  max_seq_len: 256
+  deterministic_test_windows: true
+  bps_num_basis: 128
+  bps_radius: 1.0
+  bps_seed: 2027
+  mesh_hidden_dim: 128
+  mesh_feature_dim: 64
+  temporal_downsample: 8
+  latent_dim: 32
+  num_codes: 64
+  vq_model_dim: 128
+  vq_nhead: 4
+  vq_encoder_layers: 3
+  vq_decoder_layers: 2
+  vq_dropout: 0.1
+  commitment_beta: 0.25
+  soft_assignment_temperature: 0.1
+  vq_epochs: 300
+  vq_lr: 0.0001
+  vq_weight_decay: 0.0001
+  vq_recon_weight: 10.0
+  vq_usage_weight: 0.01
+  vq_smooth_weight: 0.01
+  observation_encoder_layers: 2
+  diffusion_cond_dim: 128
+  diffusion_model_dim: 128
+  diffusion_nhead: 4
+  diffusion_layers: 4
+  diffusion_dropout: 0.1
+  diffusion_cond_dropout: 0.0
+  diffusion_timesteps: 1000
+  diffusion_prediction_type: x0
+  diffusion_epochs: 300
+  diffusion_lr: 0.0002
+  diffusion_weight_decay: 0.0001
+  diffusion_latent_weight: 1.0
+  diffusion_decode_weight: 5.0
+  diffusion_codebook_weight: 0.1
+  diffusion_sample_steps: 50
+  eval_sample_batches: 10
+  gradient_clip: 1.0
+  vq_checkpoint: outputs/IMUHOI_RNN_2/lb_vq_diffusion_all_07241411/vq_best.pt
+  diffusion_checkpoint: outputs/IMUHOI_RNN_2/lb_vq_diffusion_all_07241411/diffusion_best_sample.pt
+  ot_sample_steps: 50
+epochs: 300
+joint_train_epochs: 100
+input_mix_start_epoch: 0
+input_mix_end_epoch: 30
+deterministic_test_windows: true
+eval_interval: 5
+joint_train_eval_interval: 1
+batch_size: 800
+windows_per_sequence: 4
+lr: 0.002
+weight_decay: 0.0001
+gradient_clip: 1.0
+amp_enabled: true
+amp_dtype: bfloat16
+milestones:
+- 100
+- 200
+- 300
+- 350
+- 400
+- 450
+- 500
+joint_train_milestones:
+- 10
+- 20
+- 30
+- 40
+- 50
+- 60
+- 70
+- 80
+- 90
+- 100
+gamma: 0.2
+vc_staged_training: true
+vc_grouped_lr: true
+vc_velocity_stage_epochs: 120
+vc_joint_stage_epochs: 60
+vc_velocity_lr_milestones:
+- 100
+vc_contact_lr_milestones:
+- 30
+- 50
+- 70
+vc_endpoint_joint_lr_milestones:
+- 30
+- 50
+vc_endpoint_finetune_lr_scale: 0.2
+vc_endpoint_finetune_lr_milestones:
+- 50
+- 90
+vc_group_lr_gamma: 0.2
+seed: 42
+num_workers: 2
+num_human_imus: 6
+imu_dim: 9
+obj_imu_dim: 9
+num_joints: 24
+simulate_imu_noise: true
+simulate_imu_noise_seed: 42
+imu_acc_noise_std: 0.2
+imu_rot_noise_std: 0.005
+obj_imu_acc_noise_std: 0.2
+obj_imu_rot_noise_std: 0.005
+resolve_bimanual_contact_conflicts: false
+hand_contact_threshold: 0.15
+object_contact_threshold: 0.5
+contact_from_segments: false
+contact_endpoint_peak_threshold: 0.3
+contact_endpoint_segment_threshold: 0.25
+contact_endpoint_peak_radius: 5
+contact_endpoint_init_thresholds:
+- 0.15
+- 0.15
+- 0.5
+train_datasets:
+- omomo
+datasets:
+  omomo:
+    body_model_type: smplx
+    train_path: process/IMUHOI++cano/processed_split_data_OMOMO_full/train
+    test_path: process/IMUHOI++cano/processed_split_data_OMOMO_full/test
+    debug_path: process/IMUHOI++cano/processed_split_data_OMOMO_full/train
+    object_geo_root: datasets/OMOMO/captured_objects
+  omomo_full:
+    body_model_type: smplx
+    train_path: process/IMUHOI++cano/processed_split_data_OMOMO_full/train
+    test_path: process/IMUHOI++cano/processed_split_data_OMOMO_full/test
+    debug_path: process/IMUHOI++cano/processed_split_data_OMOMO_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_OMOMO_full/test
+    object_geo_root: datasets/OMOMO/captured_objects
+  imhd:
+    body_model_type: smplh
+    train_path: process/IMUHOI++cano/processed_seg_data_IMHD_full/train
+    test_path: process/IMUHOI++cano/processed_seg_data_IMHD_full/test
+    debug_path: process/IMUHOI++cano/processed_seg_data_IMHD_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_IMHD/test
+    object_geo_root: datasets/IMHD/IMHD Dataset/object_templates
+  imhd_full:
+    body_model_type: smplh
+    train_path: process/IMUHOI++cano/processed_seg_data_IMHD_full/train
+    test_path: process/IMUHOI++cano/processed_seg_data_IMHD_full/test
+    debug_path: process/IMUHOI++cano/processed_seg_data_IMHD_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_IMHD/test
+    object_geo_root: datasets/IMHD/IMHD Dataset/object_templates
+  behave:
+    body_model_type: smplh
+    train_path: process/IMUHOI++cano/processed_seg_data_BEHAVE_full/train
+    test_path: process/IMUHOI++cano/processed_seg_data_BEHAVE_full/test
+    debug_path: process/IMUHOI++cano/processed_seg_data_BEHAVE_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_BEHAVE/test
+    object_geo_root: datasets/BEHAVE/objects
+  behave_full:
+    body_model_type: smplh
+    train_path: process/IMUHOI++cano/processed_seg_data_BEHAVE_full/train
+    test_path: process/IMUHOI++cano/processed_seg_data_BEHAVE_full/test
+    debug_path: process/IMUHOI++cano/processed_seg_data_BEHAVE_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_BEHAVE/test
+    object_geo_root: datasets/BEHAVE/objects
+  pahoi:
+    body_model_type: smplx
+    train_path: process/IMUHOI++cano/processed_split_data_PAHOI_full/train
+    test_path: process/IMUHOI++cano/processed_split_data_PAHOI_full/test
+    debug_path: process/IMUHOI++cano/processed_split_data_PAHOI_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_PAHOI_full/test
+    object_geo_root: datasets/PAHOI/Object_mesh
+  pahoi_full:
+    body_model_type: smplx
+    train_path: process/IMUHOI++cano/processed_split_data_PAHOI_full/train
+    test_path: process/IMUHOI++cano/processed_split_data_PAHOI_full/test
+    debug_path: process/IMUHOI++cano/processed_split_data_PAHOI_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_PAHOI_full/test
+    object_geo_root: datasets/PAHOI/Object_mesh
+  hodome:
+    body_model_type: smplh
+    train_path: process/IMUHOI++cano/processed_seg_data_HODOME_full/train
+    test_path: process/IMUHOI++cano/processed_seg_data_HODOME_full/test
+    debug_path: process/IMUHOI++cano/processed_seg_data_HODOME_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_HODOME/test
+    object_geo_root: datasets/HODome/scaned_object
+  hodome_full:
+    body_model_type: smplh
+    train_path: process/IMUHOI++cano/processed_seg_data_HODOME_full/train
+    test_path: process/IMUHOI++cano/processed_seg_data_HODOME_full/test
+    debug_path: process/IMUHOI++cano/processed_seg_data_HODOME_full/train
+    full_sequence_test_path: process/IMUHOI++cano/processed_split_data_HODOME/test
+    object_geo_root: datasets/HODome/scaned_object
+loss_weights:
+  vel_root: 1.0
+  pose_reduced: 10.0
+  root_vel_local: 1.0
+  root_vel: 1.0
+  root_trans: 1.0
+  hand_pos: 1.0
+  contact: 1.0
+  obj_vel: 1.0
+  hand_vel: 1.0
+  obj_move: 1.0
+  hand_contact_cond: 1.0
+  hand_contact_marginal: 0.5
+  hand_contact: 1.0
+  hand_contact_pos_weight: 1.0
+  hand_contact_neg_weight: 2.0
+  hand_contact_hard_neg_weight: 4.0
+  v2_hand_contact_pos_weight: 1.0
+  v2_hand_contact_neg_weight: 1.0
+  v2_hand_contact_hard_neg_weight: 1.0
+  contact_endpoint: 1.0
+  contact_endpoint_order: 0.5
+  endpoint_contact_consistency: 0.5
+  contact_anticipation: 0.5
+  anticipation_focal_alpha: 0.25
+  anticipation_focal_gamma: 2.0
+  endpoint_focal_alpha: 0.25
+  endpoint_focal_gamma: 2.0
+  obj_trans: 5
+  lhand_obj_direction: 1
+  rhand_obj_direction: 1
+  lhand_lb: 10
+  rhand_lb: 10
+  lhand_lb_cons: 1.0
+  rhand_lb_cons: 1.0
+  hoi_error_l: 10
+  hoi_error_r: 10
+  obj_vel_cons: 0.01
+  gate_weak: 0.1
+  gate_weak_target_smoothing: 0.1
+  refine_pose: 100
+  refine_root_trans: 10
+object_trans_arch_loss_weights:
+  current:
+    obj_trans: 1.0
+    hoi_fused_l: 10.0
+    hoi_fused_r: 10.0
+train:
+  window: 60
+test:
+  window: 60
+  online_lookahead: 10
+pretrained_modules:
+  human_pose: null
+  velocity_contact: null
+  object_trans: null
+early_stopping_patience_epochs: 40
+early_stopping_min_epochs: 220
+v5_heading_normalize_imu: false
+v5_init_noise_prob: 0.5
+v5_obj_vel_init_noise_std: 0.2
+v5_hand_vel_init_noise_std: 0.2
+v5_contact_init_flip_prob: 0.0
+
+# 2026-11-17 HP-smoothing check: identical to the 09-30 v5ar VC except that the frozen HP smooths its outputs
+human_pose_smoothing_half_width: 7
+human_pose_smoothing_polyorder: 2

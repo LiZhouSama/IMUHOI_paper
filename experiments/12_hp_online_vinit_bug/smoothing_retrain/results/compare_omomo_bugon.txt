@@ -1,0 +1,18 @@
+== omomo: published | sm7 | sm7 - published
+obj_trans_err_fusion       12.5809   12.5275   -0.0533
+hoi_err_fusion              9.3073    9.2661   -0.0412
+obj_jitter                  4.4365    4.3157   -0.1208
+mpjpe                       2.9917    2.9911   -0.0005
+mpjre_angle                 4.3928    4.3948   +0.0019
+jitter                      2.9285    2.9476   +0.0192
+root_trans_err              5.9530    6.0051   +0.0521
+contact_f1_lhand            0.9552    0.9517   -0.0035
+contact_f1_rhand            0.9578    0.9572   -0.0007
+contact_f1_obj              0.9815    0.9814   -0.0001
+obj_trans_err_bimanual     13.0714   12.9969   -0.0745
+hoi_err_bimanual            9.8156    9.7732   -0.0424
+paired sequences: 1173
+obj_err      paired mean -0.0533  95% CI [-0.2405, +0.1173]  n=1173
+hoi_err      paired mean -0.0412  95% CI [-0.2018, +0.1216]  n=1084
+mpjpe        paired mean -0.0005  95% CI [-0.0053, +0.0041]  n=1173
+obj_jitter   paired mean -0.1208  95% CI [-0.1776, -0.0651]  n=1173

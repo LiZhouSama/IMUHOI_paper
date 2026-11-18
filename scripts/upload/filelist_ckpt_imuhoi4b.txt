@@ -1,0 +1,29 @@
+# Four-branch IMUHOI (OT imuhoi_4heads, outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026): what its five best-checkpoint
+# online evals need beyond the earlier uploads. VC-IMUHOI checkpoints are already in filelist_ckpt_imuhoi3b.txt; the joint
+# phase fine-tunes HP, so HP comes from the stage dir. Check on the server with: sha256sum -c scripts/upload/imuhoi4b_sha256.txt
+scripts/upload/imuhoi4b_sha256.txt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/omomo/experiment_manifest.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/omomo/vc_imuhoi_ot_4heads/config.yaml
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/omomo/vc_imuhoi_ot_4heads/eval_omomo_best.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/omomo/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261555_omomo_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_human_pose.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/omomo/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261555_omomo_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_object_trans.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/behave/experiment_manifest.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/behave/vc_imuhoi_ot_4heads/config.yaml
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/behave/vc_imuhoi_ot_4heads/eval_behave_best.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/behave/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261559_behave_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_human_pose.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/behave/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261559_behave_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_object_trans.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/imhd/experiment_manifest.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/imhd/vc_imuhoi_ot_4heads/config.yaml
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/imhd/vc_imuhoi_ot_4heads/eval_imhd_best.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/imhd/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261417_imhd_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_human_pose.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/imhd/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261417_imhd_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_object_trans.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/pahoi/experiment_manifest.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/pahoi/vc_imuhoi_ot_4heads/config.yaml
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/pahoi/vc_imuhoi_ot_4heads/eval_pahoi_best.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/pahoi/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261506_pahoi_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_human_pose.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/pahoi/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261506_pahoi_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_object_trans.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/hodome/experiment_manifest.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/hodome/vc_imuhoi_ot_4heads/config.yaml
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/hodome/vc_imuhoi_ot_4heads/eval_hodome_best.json
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/hodome/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261421_hodome_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_human_pose.pt
+outputs/IMUHOI++/RNN_cano/imuhoi4h_all5_20261026/hodome/vc_imuhoi_ot_4heads/object_trans_IMUHOI_4heads_vc_IMUHOI_10261421_hodome_ot_vc_imuhoi_ot_4heads_imuhoi4h_20261026/best_object_trans.pt

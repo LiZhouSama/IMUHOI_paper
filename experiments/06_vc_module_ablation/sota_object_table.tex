@@ -1,0 +1,95 @@
+% ---------------- Table 1: Object-centric metrics ----------------
+% uniform column widths: tweak \cw if needed
+\newcommand{\cw}{0.88cm}                 % each metric column width
+\newcommand{\mw}{1.5cm}                  % Methods column width
+\newcolumntype{C}{>{\centering\arraybackslash}m{\cw}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}m{\mw}}
+
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{3.1cm}  % wider Methods column in this table only (the cross rows' names)
+\caption{Comparison of object-centric performance on five HOI datasets. Numbers are lower-is-better. Best in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:sota_object_metrics}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{15}{C}}
+\toprule
+& \multicolumn{3}{c}{OMOMO} & \multicolumn{3}{c}{$IMHD^{2}$} & \multicolumn{3}{c}{BEHAVE} & \multicolumn{3}{c}{HODOME} & \multicolumn{3}{c}{PAHOI} \\
+\cmidrule(lr){2-4}
+\cmidrule(lr){5-7}
+\cmidrule(lr){8-10}
+\cmidrule(lr){11-13}
+\cmidrule(lr){14-16}
+\textbf{Methods}
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter \\
+\midrule
+
+DIP*
+& 66.63 & 68.61 & 1.90
+& 274.25 & 269.31 & 10.04
+& 88.10 & 95.99 & 2.05
+& 162.36 & 171.92 & 2.08
+& 26.61 & 31.42 & 1.05 \\
+
+TIP*
+& 34.64 & 35.81 & 1.44
+& 276.28 & 263.04 & \textbf{6.32}
+& 126.25 & 134.08 & \textbf{1.47}
+& 198.22 & 206.24 & 1.58
+& 14.97 & 17.97 & \textbf{0.95} \\
+
+TransPose*
+& 26.24 & 33.15 & \textbf{1.36}
+& 356.46 & 355.15 & 7.74
+& 84.91 & 100.96 & 1.54
+& 169.37 & 178.94 & \textbf{1.44}
+& 12.77 & 23.59 & 1.02 \\
+
+GlobalPose*
+& 18.91 & 20.51 & 1.80
+& 266.77 & 258.18 & 9.26
+& 83.90 & 97.58 & 2.40
+& 116.14 & 128.71 & 2.33
+& \textbf{8.71} & 12.05 & 1.58 \\
+
+IMUHOI
+& 17.84 & 15.04 & 5.70
+& 103.24 & 97.49 & 8.97
+& 95.45 & 79.90 & 3.24
+& 81.24 & 58.91 & 3.83
+& 12.72 & 11.02 & 2.75 \\
+
+\midrule
+IMUHOI VC + Our OT
+& 13.98 & 10.66 & 5.70
+& 34.28 & 20.12 & 16.38
+& 25.89 & 18.94 & 7.82
+& 28.21 & \textbf{17.75} & 5.20
+& 9.94 & \textbf{7.88} & 3.06 \\
+
+Our VC + IMUHOI OT
+& 15.13 & 14.37 & 3.33
+& 85.08 & 51.87 & 10.12
+& 67.84 & 76.24 & 2.05
+& 29.92 & 24.16 & 5.94
+& 11.59 & 10.90 & 1.69 \\
+
+\textbf{IMUHOI++}
+& \textbf{13.34} & \textbf{10.48} & 4.80
+& \textbf{32.69} & \textbf{17.23} & 12.88
+& \textbf{22.93} & \textbf{17.19} & 5.74
+& \textbf{26.66} & 17.99 & 5.04
+& 9.95 & 8.06 & 3.22 \\
+
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}

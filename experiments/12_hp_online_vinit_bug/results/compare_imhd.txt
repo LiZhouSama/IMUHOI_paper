@@ -1,0 +1,27 @@
+== imhd: aggregate (published | rerun base | rerun fix | fix - base)
+obj_trans_err_fusion            32.1073    32.1073    32.1118   +0.0045
+obj_trans_err_fusion_raw        33.0561    33.0561    33.0482   -0.0079
+hoi_err_fusion                  16.5257    16.5257    16.4610   -0.0647
+obj_jitter                      12.2450    12.2450    12.0329   -0.2121
+mpjpe                            4.2385     4.2385     4.2337   -0.0048
+mpjre_angle                      6.4648     6.4648     6.4561   -0.0087
+jitter                           2.3080     2.3080     2.2321   -0.0759
+root_trans_err                  21.3709    21.3709    21.3685   -0.0025
+stage1_root_trans_err           22.4173    22.4173    22.4173   +0.0000
+contact_f1_lhand                 0.9054     0.9054     0.9127   +0.0073
+contact_f1_rhand                 0.9607     0.9607     0.9609   +0.0002
+obj_trans_err_bimanual          31.4160    31.4160    31.2788   -0.1371
+hoi_err_bimanual                16.4361    16.4361    16.4349   -0.0012
+obj_trans_err_single_hand       28.7965    28.7965    28.8049   +0.0084
+hoi_err_single_hand             19.4623    19.4623    19.3586   -0.1037
+per-joint geodesic_deg (base -> fix): L_collar 14.796->14.665, R_collar 15.479->15.355, L_shoulder 15.548->15.581, R_shoulder 16.124->15.859, L_elbow 13.470->13.446, R_elbow 15.612->15.745
+per-joint mpjre_axis (base -> fix): L_collar 7.399->7.340, R_collar 7.803->7.739, L_shoulder 8.265->8.284, R_shoulder 8.483->8.346, L_elbow 6.342->6.334, R_elbow 7.383->7.448
+paired sequences: 15
+obj_err_published  mean diff +0.0045 cm  95% CI [-0.1381, +0.1778]  changed 15/15  max |diff| +1.032
+obj_err_raw        mean diff -0.0079 cm  95% CI [-0.1285, +0.1374]  changed 15/15  max |diff| +0.826
+hoi_err            mean diff -0.0647 cm  95% CI [-0.2414, +0.1264]  changed 15/15  max |diff| -0.878
+mpjpe              mean diff -0.0048 cm  95% CI [-0.0251, +0.0161]  changed 15/15  max |diff| +0.097
+hand_err_refined   mean diff -0.0228 cm  95% CI [-0.0777, +0.0358]  changed 15/15  max |diff| +0.200
+hand_err_stage1    mean diff -0.0153 cm  95% CI [-0.0621, +0.0318]  changed 15/15  max |diff| +0.170
+root_err           mean diff -0.0025 cm  95% CI [-0.0088, +0.0036]  changed 15/15  max |diff| -0.024
+obj_jitter         mean diff -0.2121 cm  95% CI [-0.4317, -0.0001]  changed 15/15  max |diff| -1.460

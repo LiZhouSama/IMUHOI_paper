@@ -230,6 +230,20 @@ class Stage3JointTrainer:
     # steer training.
     OPTIONAL_JOINT_SELECTION_KEYS = ("hoi_fused_l", "hoi_fused_r")
 
+    @classmethod
+    def resolve_joint_selection_keys(cls, cfg, loss_weight_cfg):
+        """Joint best-checkpoint score. ``checkpoint_selection_hoi_fused: false``
+        trains with the fused-HOI loss but keeps the default selection score
+        (the OT-stage score drops the same keys, see ObjectTransLoss)."""
+        if not bool(getattr(cfg, "checkpoint_selection_hoi_fused", True)):
+            return cls.JOINT_CHECKPOINT_SELECTION_KEYS
+        optional_keys = tuple(
+            key
+            for key in cls.OPTIONAL_JOINT_SELECTION_KEYS
+            if float(loss_weight_cfg.get(key, 0.0) or 0.0) > 0.0
+        )
+        return cls.JOINT_CHECKPOINT_SELECTION_KEYS + optional_keys
+
     def __init__(
         self,
         cfg,
@@ -247,17 +261,8 @@ class Stage3JointTrainer:
         self.imuhoi_arch = is_imuhoi_object_trans_arch(
             getattr(cfg, "object_trans_arch", "current")
         )
-        self.joint_checkpoint_selection_keys = self.JOINT_CHECKPOINT_SELECTION_KEYS
         loss_weight_cfg = resolve_object_trans_loss_weights(cfg)
-        optional_keys = tuple(
-            key
-            for key in self.OPTIONAL_JOINT_SELECTION_KEYS
-            if float(loss_weight_cfg.get(key, 0.0) or 0.0) > 0.0
-        )
-        if optional_keys:
-            self.joint_checkpoint_selection_keys = (
-                self.JOINT_CHECKPOINT_SELECTION_KEYS + optional_keys
-            )
+        self.joint_checkpoint_selection_keys = self.resolve_joint_selection_keys(cfg, loss_weight_cfg)
         self.vc_model = vc_model.to(self.device)
         self.hp_model = hp_model.to(self.device)
         self.ot_model = ot_model.to(self.device)
@@ -459,6 +464,8 @@ class Stage3JointTrainer:
                 self.vc_loss_fn = None
             self.hp_loss_fn = None
             self.ot_loss_fn = ObjectTransLoss(weights=ot_loss_weights)
+            if not bool(getattr(cfg, "checkpoint_selection_hoi_fused", True)):
+                self.ot_loss_fn.selection_exclude = set(self.OPTIONAL_JOINT_SELECTION_KEYS)
 
         # TensorBoard
         self.writer = None
@@ -764,13 +771,20 @@ class Stage3JointTrainer:
             human_pose_input = hp_out.get('p_pred')
             root_trans_input = hp_out.get('root_trans_pred')
 
+        oracle_contact = bool(getattr(self.cfg, 'ot_train_oracle_contact', False))
+        if oracle_contact:
+            if batch is None:
+                raise ValueError('ot_train_oracle_contact requires a batch with GT contact')
+            contact_prob = build_gt_velocity_contact_outputs(
+                batch, self.device, dtype=vc_out['pred_obj_vel'].dtype)['pred_hand_contact_prob']
+
         lb_prior_quantiles = None
         if self.lb_prior_model is not None:
             self.lb_prior_model.eval()
             with torch.no_grad():
                 lb_prior_quantiles = self.lb_prior_model(
                     hp_out,
-                    vc_out,
+                    dict(vc_out, pred_hand_contact_prob=contact_prob) if oracle_contact else vc_out,
                     data_dict['obj_imu'],
                 )
         elif self.lb_stats_enabled and training and batch is not None:
@@ -798,7 +812,7 @@ class Stage3JointTrainer:
             obj_imu=data_dict['obj_imu'],
             human_imu=data_dict['human_imu'],
             obj_vel_input=obj_vel_input,
-            contact_init=data_dict['contact_init'],
+            contact_init=contact_prob[:, 0] if oracle_contact else data_dict['contact_init'],
             has_object_mask=data_dict['has_object'],
             human_pose_input=human_pose_input,
             root_trans_input=root_trans_input,

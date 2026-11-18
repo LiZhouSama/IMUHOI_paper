@@ -1,0 +1,27 @@
+== omomo: aggregate (published | rerun base | rerun fix | fix - base)
+obj_trans_err_fusion            12.5809    12.5809    11.4621   -1.1188
+obj_trans_err_fusion_raw        13.0226    13.0226    12.0262   -0.9964
+hoi_err_fusion                   9.3073     9.3073     8.5805   -0.7267
+obj_jitter                       4.4365     4.4365     3.3985   -1.0380
+mpjpe                            2.9917     2.9917     2.6978   -0.2939
+mpjre_angle                      4.3928     4.3928     4.0744   -0.3184
+jitter                           2.9285     2.9285     2.4791   -0.4494
+root_trans_err                   5.9530     5.9530     5.9353   -0.0177
+stage1_root_trans_err            6.5621     6.5621     6.5621   +0.0000
+contact_f1_lhand                 0.9552     0.9552     0.9585   +0.0032
+contact_f1_rhand                 0.9578     0.9578     0.9596   +0.0018
+obj_trans_err_bimanual          13.0714    13.0714    11.7009   -1.3704
+hoi_err_bimanual                 9.8156     9.8156     8.8766   -0.9390
+obj_trans_err_single_hand       12.7439    12.7439    11.6472   -1.0966
+hoi_err_single_hand             10.5741    10.5741     9.6709   -0.9032
+per-joint geodesic_deg (base -> fix): L_collar 7.427->5.845, R_collar 7.209->5.864, L_shoulder 8.979->7.331, R_shoulder 9.546->7.874, L_elbow 12.692->9.682, R_elbow 12.485->9.777
+per-joint mpjre_axis (base -> fix): L_collar 3.785->2.971, R_collar 3.648->2.966, L_shoulder 4.582->3.728, R_shoulder 4.862->3.998, L_elbow 6.611->4.987, R_elbow 6.471->5.040
+paired sequences: 1173
+obj_err_published  mean diff -1.1188 cm  95% CI [-1.2478, -0.9887]  changed 1168/1173  max |diff| +34.281
+obj_err_raw        mean diff -0.9964 cm  95% CI [-1.1222, -0.8715]  changed 1168/1173  max |diff| +34.383
+hoi_err            mean diff -0.7267 cm  95% CI [-0.8209, -0.6313]  changed 1074/1084  max |diff| +21.486
+mpjpe              mean diff -0.2939 cm  95% CI [-0.3122, -0.2748]  changed 1172/1173  max |diff| -2.549
+hand_err_refined   mean diff -1.0736 cm  95% CI [-1.1606, -0.9915]  changed 1172/1173  max |diff| -10.402
+hand_err_stage1    mean diff -0.9598 cm  95% CI [-1.0442, -0.8769]  changed 1172/1173  max |diff| -10.989
+root_err           mean diff -0.0177 cm  95% CI [-0.0376, -0.0004]  changed 1172/1173  max |diff| -2.473
+obj_jitter         mean diff -1.0380 cm  95% CI [-1.1034, -0.9770]  changed 1168/1173  max |diff| -9.947

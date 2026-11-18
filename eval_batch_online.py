@@ -686,6 +686,14 @@ def _make_parser() -> argparse.ArgumentParser:
         default=None,
         help="Save per-sequence object/HOI metrics and diagnostic factors as JSON.",
     )
+    parser.add_argument(
+        "--frame_errors_npz",
+        "--frame-errors-npz",
+        type=str,
+        default=None,
+        help="Save per-frame object / hand-relative / root errors (cm) and GT contact masks of every "
+        "sequence as a compressed NPZ (drift analysis).",
+    )
     parser.add_argument("--seed", type=int, default=42)
     noise_group = parser.add_mutually_exclusive_group()
     noise_group.add_argument(
@@ -718,6 +726,29 @@ def _make_parser() -> argparse.ArgumentParser:
         help="Base seed for sequence-level noisy eval; sequence path is mixed in for stable per-sequence noise.",
     )
     parser.add_argument("--interaction_human_source", type=str, default="pred", choices=["pred", "gt"])
+    injection_group = parser.add_argument_group(
+        "state injection (diagnostic B3 recovery probe; replaces the normal metric pass)"
+    )
+    injection_group.add_argument(
+        "--state_injection_spec",
+        type=str,
+        default=None,
+        help="JSON with horizon/pre/variants/events (scripts/state_recovery_b3/make_events.py). Every "
+        "sequence that hosts an event runs once unperturbed (full length) and once per event x variant, "
+        "truncated after the horizon; each row displaces its published object state at frame t0.",
+    )
+    injection_group.add_argument(
+        "--state_injection_variants",
+        type=str,
+        default=None,
+        help="Comma-separated subset of the spec variants (default: all).",
+    )
+    injection_group.add_argument(
+        "--state_injection_out", type=str, default=None, help="Output NPZ of per-row frame series."
+    )
+    injection_group.add_argument(
+        "--state_injection_limit", type=int, default=0, help="Smoke tests: use only the first N events."
+    )
     refine_group = parser.add_mutually_exclusive_group()
     refine_group.add_argument("--enable_ot_refine", dest="ot_refine", action="store_true", default=None)
     refine_group.add_argument("--disable_ot_refine", dest="ot_refine", action="store_false")
@@ -762,6 +793,7 @@ def main() -> int:
 
     all_results = {}
     all_sequence_records = {}
+    all_frame_records = {}
     model_body_models = {}
     resolved_ot_state_feedback = None
     resolved_hp_smoothing = 0
@@ -936,6 +968,39 @@ def main() -> int:
         print(f"VC architecture: {resolved_vc_arch}")
         print(f"OT human refine: {'enabled' if ot_refine else 'disabled'}")
 
+        if args.state_injection_spec:
+            if len(dataset_runs) != 1 or not run_object_branch or args.eval_imu_noise:
+                raise ValueError("state injection needs exactly one dataset, the object branch and no eval noise")
+            metric_kwargs = dict(
+                no_trans=args.no_trans,
+                evaluate_objects=evaluate_objects,
+                evaluate_contacts=evaluate_contacts,
+                run_object_branch=run_object_branch,
+                compare_three=args.compare_3,
+                interaction_human_source=args.interaction_human_source,
+                ot_refine=ot_refine,
+                hand_contact_threshold=hand_contact_threshold,
+                object_contact_threshold=object_contact_threshold,
+                inference_mode="online",
+                online_window=online_window,
+                online_lookahead=online_lookahead,
+            )
+            _run_state_injection(
+                model,
+                test_dataset,
+                config,
+                device,
+                args,
+                dataset_name=dataset_name,
+                online_window=online_window,
+                online_lookahead=online_lookahead,
+                compute_fk=compute_fk,
+                refine_human=ot_refine,
+                online_chunk=online_chunk,
+                metric_kwargs=metric_kwargs,
+            )
+            return 0
+
         eval_start = time.time()
         with torch.inference_mode():
             pred_cache, sample_cache = _batched_online_predict_dataset(
@@ -965,6 +1030,7 @@ def main() -> int:
             drop_last=False,
         )
         sequence_records = [] if args.sequence_records_json else None
+        frame_records = [] if args.frame_errors_npz else None
         results = evaluate_model(
             metric_model,
             metric_loader,
@@ -984,12 +1050,16 @@ def main() -> int:
             online_lookahead=online_lookahead,
             sequence_records=sequence_records,
             per_joint_rot_error=args.per_joint_rot_error,
+            frame_records=frame_records,
         )
         eval_duration = time.time() - eval_start
         all_results[dataset_name] = results
         if sequence_records is not None:
             all_sequence_records[dataset_name] = sequence_records
             print(f"Per-sequence diagnostic records: {len(sequence_records)}")
+        if frame_records is not None:
+            all_frame_records[dataset_name] = frame_records
+            print(f"Per-frame error records: {len(frame_records)}")
 
         print("\n--- Batch Online Evaluation Results ---")
         print(f"MPJPE (cm):                     {_format_metric(results, 'mpjpe')}")
@@ -1117,7 +1187,232 @@ def main() -> int:
         )
         print(f"[BatchEval] Per-sequence diagnostics saved to: {records_path}")
 
+    if args.frame_errors_npz:
+        _save_frame_errors_npz(Path(args.frame_errors_npz), all_frame_records, args)
+
     return 0
+
+
+STATE_INJECTION_SERIES = (
+    "x_fused_raw", "x_published", "x_gt_obj", "x_pred_hand", "x_gt_hand", "x_cand_l", "x_cand_r",
+    "x_cand_imu", "x_cand_static", "x_gate_w", "x_bimanual_w", "x_pred_contact", "x_gt_obj_contact",
+    "gt_contact", "obj_err_cm", "hoi_rel_err_cm", "root_err_cm",
+)
+
+
+def _state_injection_keys(model, preset) -> List[str]:
+    """Published history keys a variant displaces.
+
+    ``state``: every published object-position state a later window reads --
+    the fused position and, for the v2 FK alpha-beta filter, the filtered
+    per-hand FK positions (published both as filter state and as the per-hand
+    candidates).  ``fused``: the fused position only.
+    """
+    if isinstance(preset, (list, tuple)):
+        return [str(key) for key in preset]
+    keys = ["pred_obj_trans"]
+    if preset == "fused":
+        return keys
+    if preset == "state":
+        if bool(getattr(model.object_trans_module, "fk_filter_enabled", False)):
+            keys += ["v2_fk_filter_pos", "pred_lhand_obj_trans", "pred_rhand_obj_trans"]
+        return keys
+    raise ValueError(f"Unknown state-injection key preset {preset!r}")
+
+
+def _run_state_injection(
+    model,
+    dataset: IMUDataset,
+    config,
+    device: torch.device,
+    args,
+    *,
+    dataset_name: str,
+    online_window: int,
+    online_lookahead: int,
+    compute_fk: bool,
+    refine_human: bool,
+    online_chunk: int,
+    metric_kwargs: Dict[str, Any],
+) -> None:
+    """B3 recovery probe: displace the published object state, keep per-frame series.
+
+    Rows: one unperturbed full-length row per sequence that hosts an event,
+    plus one row per event x variant, cut ``horizon`` published frames after
+    the injection frame (later frames cannot influence earlier ones).  All
+    rows of a batch share one online pass; each displaces its own state.
+    Per-frame series come from evaluate_model's frame records (paper metric
+    definitions, IMUHOI_FRAME_EXTRA internals).
+    """
+    import os
+
+    os.environ["IMUHOI_FRAME_EXTRA"] = "1"
+    spec = json.loads(Path(args.state_injection_spec).read_text())
+    if spec.get("dataset") not in (None, dataset_name):
+        raise ValueError(f"spec is for {spec.get('dataset')}, evaluating {dataset_name}")
+    horizon, pre, span = int(spec["horizon"]), int(spec.get("pre", 10)), int(spec.get("span", 1))
+    variants = {variant["name"]: variant for variant in spec["variants"]}
+    chosen = (
+        [name.strip() for name in args.state_injection_variants.split(",") if name.strip()]
+        if args.state_injection_variants
+        else list(variants)
+    )
+    variant_keys = {name: _state_injection_keys(model, variants[name].get("keys", "state")) for name in chosen}
+    all_keys = sorted({key for keys in variant_keys.values() for key in keys})
+    events = spec["events"][: args.state_injection_limit] if args.state_injection_limit else spec["events"]
+    name_to_index = {str(info["seq_name"]): idx for idx, info in enumerate(dataset.sequence_info)}
+    context_len = int(online_window) + int(online_lookahead)
+
+    samples: Dict[str, Dict[str, Any]] = {}
+    # Per-frame label keys outside TEMPORAL_SAMPLE_KEYS (e.g. contact_endpoint*)
+    # are cut too, so a truncated row is a consistent shorter sequence.
+    from model.rnn.online import NON_TEMPORAL_KEYS  # per-sequence metadata (e.g. 256 object points)
+
+    extra_temporal = set()
+    for seq in dict.fromkeys(str(event["seq"]) for event in events):
+        sample = dict(dataset[name_to_index[seq]])
+        full_len = _sample_seq_len(sample)
+        extra_temporal.update(
+            key for key, value in sample.items()
+            if isinstance(value, torch.Tensor) and value.dim() >= 1 and int(value.shape[0]) == full_len
+            and key not in TEMPORAL_SAMPLE_KEYS and key not in NON_TEMPORAL_KEYS
+        )
+        samples[seq] = sample
+    if extra_temporal:
+        print(f"[StateInjection] also cutting per-frame keys {sorted(extra_temporal)}")
+
+    def _cut(key, value, full_len, end):
+        if key in extra_temporal and isinstance(value, torch.Tensor) and int(value.shape[0]) == full_len:
+            return value[:end]
+        return _slice_sample_value(key, value, full_len, 0, end)
+
+    rows = []
+    for seq, sample in samples.items():
+        rows.append(dict(kind="baseline", seq=seq, event=-1, variant="base", t0=-1, stratum="",
+                         length=_sample_seq_len(sample), offset=np.zeros(3), keys=()))
+    for event in events:
+        seq, t0 = str(event["seq"]), int(event["t0"])
+        full_len = _sample_seq_len(samples[seq])
+        if not int(online_window) <= t0 < full_len - int(online_lookahead):
+            raise ValueError(f"event {event['id']}: t0 {t0} outside the online publish range of {seq}")
+        direction = np.asarray(event["dir"], dtype=np.float64)
+        direction = direction / np.linalg.norm(direction)
+        for name in chosen:
+            rows.append(dict(
+                kind="event", seq=seq, event=int(event["id"]), variant=name, t0=t0,
+                stratum=str(event.get("stratum", "")),
+                length=min(full_len, t0 + horizon + int(online_lookahead) + 1),
+                offset=direction * float(variants[name]["magnitude_m"]), keys=tuple(variant_keys[name]),
+            ))
+    if any(row["length"] <= context_len for row in rows):
+        raise ValueError("every row must exceed window + lookahead so one batch is one online group")
+    rows.sort(key=lambda row: row["length"], reverse=True)
+    print(f"[StateInjection] {len(events)} events x {chosen} + {len(samples)} baseline rows = {len(rows)} rows; "
+          f"keys {variant_keys}; horizon {horizon}, span {span}")
+
+    series: Dict[str, List[np.ndarray]] = {key: [] for key in STATE_INJECTION_SERIES}
+    meta: Dict[str, List[Any]] = {key: [] for key in (
+        "kind", "seq", "event", "variant", "stratum", "t0", "start", "row_len", "offset_m",
+        "obj_err_seq_cm", "hoi_err_seq_cm")}
+    batch_size = int(args.online_batch_size)
+    started = time.time()
+    for begin in tqdm(range(0, len(rows), batch_size), desc="StateInjection", unit="batch", dynamic_ncols=True):
+        batch = rows[begin:begin + batch_size]
+        batch_samples = []
+        for offset, row in enumerate(batch):
+            full = samples[row["seq"]]
+            full_len = _sample_seq_len(full)
+            sliced = {key: _cut(key, value, full_len, row["length"]) for key, value in full.items()}
+            sliced["seq_name"] = f"{row['seq']}|{row['variant']}|{row['event']}"
+            sliced["_cache_key"] = f"row{begin + offset}"
+            batch_samples.append(sliced)
+        injection = {
+            "frame": torch.tensor([row["t0"] for row in batch], dtype=torch.long),
+            "offsets": {
+                key: torch.tensor(
+                    np.stack([row["offset"] if key in row["keys"] else np.zeros(3) for row in batch]),
+                    dtype=torch.float32,
+                )
+                for key in all_keys
+            },
+            "span": span,
+        }
+        with torch.inference_mode():
+            outputs = _run_batched_online_group(
+                model, config, device, batch_samples,
+                online_window=online_window, online_lookahead=online_lookahead,
+                use_object_data=True, compute_fk=compute_fk, refine_human=refine_human,
+                desc=f"Rows {begin}-{begin + len(batch) - 1}",
+                feedback_kwargs={"state_injection": injection}, online_chunk=online_chunk,
+            )
+        pred_cache = {sample["_cache_key"]: output for sample, output in zip(batch_samples, outputs)}
+        frame_records: List[Dict[str, Any]] = []
+        evaluate_model(
+            IMUHOIModelCached(model, pred_cache, device).eval(),
+            DataLoader(_CachedSequenceDataset(batch_samples), batch_size=1, shuffle=False, num_workers=0),
+            config, device, sequence_records=None, per_joint_rot_error=False, frame_records=frame_records,
+            **metric_kwargs,
+        )
+        if [record["seq_name"] for record in frame_records] != [sample["seq_name"] for sample in batch_samples]:
+            raise RuntimeError("frame records do not match the batch rows")
+        for row, record in zip(batch, frame_records):
+            num_frames = int(record["num_frames"])
+            start, stop = (0, num_frames) if row["kind"] == "baseline" else (
+                max(row["t0"] - pre, 0), min(num_frames, row["t0"] + horizon + 1))
+            for key in STATE_INJECTION_SERIES:
+                value = np.asarray(record[key])
+                if value.shape[0] != num_frames:
+                    raise RuntimeError(f"{key}: {value.shape[0]} frames, expected {num_frames}")
+                series[key].append(value[start:stop])
+            for key in ("kind", "seq", "event", "variant", "stratum", "t0"):
+                meta[key].append(row[key])
+            meta["start"].append(start)
+            meta["row_len"].append(num_frames)
+            meta["offset_m"].append(row["offset"])
+            meta["obj_err_seq_cm"].append(record["obj_err_seq_cm"])
+            meta["hoi_err_seq_cm"].append(record["hoi_err_seq_cm"])
+        del outputs, pred_cache, frame_records
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    lengths = [len(value) for value in series["x_fused_raw"]]
+    payload = {f"series/{key}": np.concatenate(values, axis=0) for key, values in series.items()}
+    payload["rows/offsets"] = np.concatenate([[0], np.cumsum(lengths)]).astype(np.int64)
+    for key, values in meta.items():
+        payload[f"rows/{key}"] = np.asarray(values)
+    payload["meta/spec"] = np.asarray(json.dumps({key: value for key, value in spec.items() if key != "events"}))
+    payload["meta/variant_keys"] = np.asarray(json.dumps(variant_keys))
+    payload["meta/argv"] = np.asarray(" ".join(sys.argv))
+    payload["meta/elapsed_s"] = np.asarray(time.time() - started)
+    out = Path(args.state_injection_out or "state_injection.npz").expanduser().resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out, **payload)
+    print(f"[StateInjection] {len(rows)} rows, {time.time() - started:.0f} s -> {out}")
+
+
+def _save_frame_errors_npz(path: Path, all_frame_records: dict, args) -> None:
+    """Concatenate per-frame series of every sequence into flat arrays + offsets."""
+    path = path.expanduser()
+    if not path.is_absolute():
+        path = (Path.cwd() / path).resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {}
+    for dataset_name, records in all_frame_records.items():
+        lengths = np.asarray([record["num_frames"] for record in records], dtype=np.int64)
+        prefix = f"{dataset_name}/"
+        payload[prefix + "seq_name"] = np.asarray([record["seq_name"] for record in records])
+        payload[prefix + "num_frames"] = lengths
+        payload[prefix + "offsets"] = np.concatenate([[0], np.cumsum(lengths)]).astype(np.int64)
+        for key in ("obj_err_cm", "root_err_cm", "hand_err_cm", "hoi_rel_err_cm", "gt_contact"):
+            payload[prefix + key] = np.concatenate([record[key] for record in records], axis=0)
+        # Opt-in OT internals (IMUHOI_FRAME_EXTRA=1), see eval_IMUHOI.evaluate_model.
+        for key in sorted(k for k in (records[0] if records else {}) if k.startswith("x_")):
+            payload[prefix + key] = np.concatenate([record[key] for record in records], axis=0)
+        for key in ("obj_err_seq_cm", "hoi_err_seq_cm"):
+            payload[prefix + key] = np.asarray([record[key] for record in records], dtype=np.float64)
+    payload["meta/argv"] = np.asarray(" ".join(sys.argv))
+    np.savez_compressed(path, **payload)
+    print(f"[BatchEval] Per-frame errors saved to: {path}")
 
 
 if __name__ == "__main__":

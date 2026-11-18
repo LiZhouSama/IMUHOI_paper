@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Write scripts/upload/upload_manifest.tsv: every file behind the upload lists, with its size and, for
 checkpoints / configs / code, its sha256 (data files: size only; ~15k .pt files, a size mismatch already catches
-a truncated copy). Run on the source machine from the repo root; check the copy with verify_upload.py.
+a truncated copy). Code reaches the server through git, so git-ignored files under the code entries (figures,
+result JSONs, CLAUDE.md / AGENTS.md) are left out of the code group. Run on the source machine from the repo root;
+check the copy with verify_upload.py.
 
     python scripts/upload/make_manifest.py
 """
 from __future__ import annotations
 
 import hashlib
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +49,15 @@ def sha256(path, chunk=1 << 22):
     return h.hexdigest()
 
 
+def git_ignored(paths):
+    """Subset of repo-relative paths that git ignores."""
+    if not paths:
+        return set()
+    result = subprocess.run(["git", "check-ignore", "--stdin"], cwd=ROOT, input="\n".join(paths),
+                            capture_output=True, text=True)
+    return set(result.stdout.split())
+
+
 def main():
     out = ROOT / "scripts/upload/upload_manifest.tsv"
     rows, seen = [], set()
@@ -57,6 +69,9 @@ def main():
                 seen.add(rel)
                 full = ROOT / rel
                 rows.append((kind, rel.as_posix(), str(full.stat().st_size), sha256(full) if do_hash else ""))
+    ignored = git_ignored([r[1] for r in rows if r[0] == "code"])
+    rows = [r for r in rows if not (r[0] == "code" and r[1] in ignored)]
+    print(f"code: {len(ignored)} git-ignored files left out")
     out.write_text("kind\tpath\tbytes\tsha256\n" + "".join("\t".join(r) + "\n" for r in rows))
     for kind in {r[0] for r in rows}:
         sel = [r for r in rows if r[0] == kind]

@@ -1,0 +1,82 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{3}{c}{IMUHOI VC + our OT} & \multicolumn{3}{c}{IMUHOI++} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Contact input & F1 (\%) & Obj & HOI & Jitter & Obj & HOI & Jitter \\
+\midrule
+\multicolumn{8}{l}{\textbf{OMOMO}} \\
+\quad Real VC & 92.1 / 96.5 & 13.98\,{\scriptsize $(+0.40)$} & 10.66\,{\scriptsize $(+0.32)$} & 5.70\,{\scriptsize $(+0.66)$} & 13.34\,{\scriptsize $(+0.43)$} & 10.48\,{\scriptsize $(+0.32)$} & 4.80\,{\scriptsize $(-0.13)$} \\
+\quad Exact GT contact & 100.0 & 13.58 & 10.35 & 5.04 & 12.91 & 10.16 & 4.93 \\
+\multicolumn{8}{l}{\textit{Onset and release shifted together}} \\
+\quad early 15 f & 86.9 & 16.15\,{\scriptsize $(+2.57)$} & 11.78\,{\scriptsize $(+1.43)$} & 4.98\,{\scriptsize $(-0.06)$} & 15.77\,{\scriptsize $(+2.86)$}$^\ddagger$ & 11.61\,{\scriptsize $(+1.45)$} & 4.87\,{\scriptsize $(-0.07)$} \\
+\quad early 10 f & 91.0 & 14.31\,{\scriptsize $(+0.72)$} & 11.03\,{\scriptsize $(+0.69)$} & 4.86\,{\scriptsize $(-0.17)$} & 13.96\,{\scriptsize $(+1.05)$}$^\ddagger$ & 10.84\,{\scriptsize $(+0.68)$} & 4.76\,{\scriptsize $(-0.17)$} \\
+\quad early 5 f & 95.4 & 13.64\,{\scriptsize $(+0.06)$} & 10.63\,{\scriptsize $(+0.29)$} & 4.85\,{\scriptsize $(-0.19)$} & 13.09\,{\scriptsize $(+0.18)$}$^\ddagger$ & 10.44\,{\scriptsize $(+0.28)$} & 4.74\,{\scriptsize $(-0.19)$} \\
+\quad late 5 f & 95.1 & 13.35\,{\scriptsize $(-0.23)$} & 10.25\,{\scriptsize $(-0.10)$} & 5.35\,{\scriptsize $(+0.31)$} & 12.74\,{\scriptsize $(-0.17)$} & 10.13\,{\scriptsize $(-0.03)$} & 5.24\,{\scriptsize $(+0.31)$} \\
+\quad late 10 f & 90.4 & 13.86\,{\scriptsize $(+0.28)$} & 10.40\,{\scriptsize $(+0.06)$} & 5.68\,{\scriptsize $(+0.64)$} & 13.41\,{\scriptsize $(+0.50)$}$^\ddagger$ & 10.34\,{\scriptsize $(+0.18)$}$^\ddagger$ & 5.60\,{\scriptsize $(+0.67)$} \\
+\quad late 15 f & 85.9 & 15.39\,{\scriptsize $(+1.81)$} & 11.10\,{\scriptsize $(+0.75)$} & 6.37\,{\scriptsize $(+1.33)$} & 14.98\,{\scriptsize $(+2.07)$}$^\ddagger$ & 11.02\,{\scriptsize $(+0.86)$} & 6.31\,{\scriptsize $(+1.38)$} \\
+\multicolumn{8}{l}{\textit{Onset only}} \\
+\quad early 15 f & 95.0 & 14.31\,{\scriptsize $(+0.73)$} & 11.06\,{\scriptsize $(+0.71)$} & 5.34\,{\scriptsize $(+0.30)$} & 13.51\,{\scriptsize $(+0.60)$}$^\dagger$ & 10.83\,{\scriptsize $(+0.67)$} & 5.24\,{\scriptsize $(+0.31)$} \\
+\quad early 10 f & 96.3 & 14.07\,{\scriptsize $(+0.49)$} & 10.81\,{\scriptsize $(+0.47)$} & 5.12\,{\scriptsize $(+0.08)$} & 13.30\,{\scriptsize $(+0.40)$}$^\dagger$ & 10.59\,{\scriptsize $(+0.43)$} & 5.02\,{\scriptsize $(+0.08)$} \\
+\quad early 5 f & 97.9 & 13.86\,{\scriptsize $(+0.28)$} & 10.60\,{\scriptsize $(+0.26)$} & 4.98\,{\scriptsize $(-0.06)$} & 13.13\,{\scriptsize $(+0.22)$}$^\dagger$ & 10.38\,{\scriptsize $(+0.22)$} & 4.86\,{\scriptsize $(-0.07)$} \\
+\quad late 5 f & 97.4 & 13.12\,{\scriptsize $(-0.46)$} & 10.22\,{\scriptsize $(-0.13)$} & 5.14\,{\scriptsize $(+0.10)$} & 12.60\,{\scriptsize $(-0.31)$}$^\ddagger$ & 10.09\,{\scriptsize $(-0.07)$} & 5.06\,{\scriptsize $(+0.13)$} \\
+\quad late 10 f & 94.6 & 13.27\,{\scriptsize $(-0.31)$} & 10.28\,{\scriptsize $(-0.06)$} & 5.27\,{\scriptsize $(+0.23)$} & 12.92\,{\scriptsize $(+0.01)$}$^\ddagger$ & 10.21\,{\scriptsize $(+0.05)$}$^\ddagger$ & 5.23\,{\scriptsize $(+0.29)$} \\
+\quad late 15 f & 91.5 & 14.60\,{\scriptsize $(+1.02)$} & 10.86\,{\scriptsize $(+0.51)$} & 5.77\,{\scriptsize $(+0.74)$} & 14.30\,{\scriptsize $(+1.39)$}$^\ddagger$ & 10.78\,{\scriptsize $(+0.62)$} & 5.77\,{\scriptsize $(+0.84)$} \\
+\multicolumn{8}{l}{\textit{Release only}} \\
+\quad early 15 f & 91.4 & 15.59\,{\scriptsize $(+2.01)$} & 11.13\,{\scriptsize $(+0.78)$} & 4.63\,{\scriptsize $(-0.41)$} & 15.34\,{\scriptsize $(+2.43)$}$^\ddagger$ & 11.00\,{\scriptsize $(+0.84)$} & 4.53\,{\scriptsize $(-0.40)$} \\
+\quad early 10 f & 94.5 & 13.85\,{\scriptsize $(+0.27)$} & 10.57\,{\scriptsize $(+0.23)$} & 4.76\,{\scriptsize $(-0.27)$} & 13.61\,{\scriptsize $(+0.70)$}$^\ddagger$ & 10.45\,{\scriptsize $(+0.29)$}$^\ddagger$ & 4.66\,{\scriptsize $(-0.27)$} \\
+\quad early 5 f & 97.4 & 13.36\,{\scriptsize $(-0.22)$} & 10.38\,{\scriptsize $(+0.04)$} & 4.89\,{\scriptsize $(-0.15)$} & 12.87\,{\scriptsize $(-0.04)$}$^\ddagger$ & 10.23\,{\scriptsize $(+0.07)$} & 4.80\,{\scriptsize $(-0.13)$} \\
+\quad late 5 f & 97.7 & 13.80\,{\scriptsize $(+0.22)$} & 10.37\,{\scriptsize $(+0.03)$} & 5.23\,{\scriptsize $(+0.19)$} & 13.05\,{\scriptsize $(+0.14)$}$^\dagger$ & 10.20\,{\scriptsize $(+0.04)$} & 5.11\,{\scriptsize $(+0.17)$} \\
+\quad late 10 f & 95.6 & 14.14\,{\scriptsize $(+0.56)$} & 10.45\,{\scriptsize $(+0.11)$} & 5.44\,{\scriptsize $(+0.40)$} & 13.39\,{\scriptsize $(+0.48)$}$^\dagger$ & 10.29\,{\scriptsize $(+0.13)$} & 5.29\,{\scriptsize $(+0.36)$} \\
+\quad late 15 f & 93.9 & 14.41\,{\scriptsize $(+0.83)$} & 10.53\,{\scriptsize $(+0.18)$} & 5.59\,{\scriptsize $(+0.55)$} & 13.68\,{\scriptsize $(+0.77)$} & 10.38\,{\scriptsize $(+0.22)$} & 5.43\,{\scriptsize $(+0.50)$} \\
+\multicolumn{8}{l}{\textit{Segment shrunk / extended (both ends)}} \\
+\quad shrunk 5 f & 94.6 & 12.95\,{\scriptsize $(-0.63)$} & 10.26\,{\scriptsize $(-0.09)$} & 5.00\,{\scriptsize $(-0.04)$} & 12.58\,{\scriptsize $(-0.33)$}$^\ddagger$ & 10.15\,{\scriptsize $(-0.01)$}$^\ddagger$ & 4.93\,{\scriptsize $(+0.00)$} \\
+\quad shrunk 10 f & 88.2 & 14.06\,{\scriptsize $(+0.48)$} & 10.55\,{\scriptsize $(+0.21)$} & 4.98\,{\scriptsize $(-0.06)$} & 13.93\,{\scriptsize $(+1.03)$}$^\ddagger$ & 10.52\,{\scriptsize $(+0.36)$}$^\ddagger$ & 4.95\,{\scriptsize $(+0.02)$} \\
+\quad shrunk 15 f & 80.9 & 16.62\,{\scriptsize $(+3.04)$} & 11.82\,{\scriptsize $(+1.47)$} & 5.31\,{\scriptsize $(+0.27)$} & 16.51\,{\scriptsize $(+3.60)$}$^\ddagger$ & 11.76\,{\scriptsize $(+1.60)$} & 5.32\,{\scriptsize $(+0.38)$} \\
+\quad extended 5 f & 95.8 & 14.06\,{\scriptsize $(+0.48)$} & 10.62\,{\scriptsize $(+0.27)$} & 5.18\,{\scriptsize $(+0.14)$} & 13.27\,{\scriptsize $(+0.36)$}$^\dagger$ & 10.44\,{\scriptsize $(+0.28)$} & 5.04\,{\scriptsize $(+0.11)$} \\
+\quad extended 10 f & 92.5 & 14.53\,{\scriptsize $(+0.95)$} & 10.91\,{\scriptsize $(+0.56)$} & 5.51\,{\scriptsize $(+0.47)$} & 13.73\,{\scriptsize $(+0.83)$}$^\dagger$ & 10.70\,{\scriptsize $(+0.54)$} & 5.38\,{\scriptsize $(+0.45)$} \\
+\quad extended 15 f & 89.9 & 14.96\,{\scriptsize $(+1.38)$} & 11.19\,{\scriptsize $(+0.85)$} & 5.87\,{\scriptsize $(+0.83)$} & 14.21\,{\scriptsize $(+1.30)$} & 11.03\,{\scriptsize $(+0.87)$} & 5.72\,{\scriptsize $(+0.79)$} \\
+\multicolumn{8}{l}{\textit{Flicker}} \\
+\quad 5\% of frames & 96.3 & 15.93\,{\scriptsize $(+2.35)$} & 11.09\,{\scriptsize $(+0.75)$} & 9.73\,{\scriptsize $(+4.69)$} & 16.16\,{\scriptsize $(+3.26)$}$^\ddagger$ & 11.17\,{\scriptsize $(+1.01)$}$^\ddagger$ & 9.55\,{\scriptsize $(+4.61)$} \\
+\midrule
+\multicolumn{8}{l}{\textbf{BEHAVE}} \\
+\quad Real VC & 82.7 / 86.8 & 25.89\,{\scriptsize $(+1.46)$}$^*$ & 18.94\,{\scriptsize $(+2.87)$} & 7.82\,{\scriptsize $(+2.63)$} & 22.93\,{\scriptsize $(+1.58)$} & 17.19\,{\scriptsize $(+1.70)$} & 5.74\,{\scriptsize $(+0.64)$} \\
+\quad Exact GT contact & 100.0 & 24.43 & 16.06 & 5.20 & 21.36 & 15.48 & 5.10 \\
+\multicolumn{8}{l}{\textit{Onset and release shifted together}} \\
+\quad early 15 f & 90.3 & 25.49\,{\scriptsize $(+1.06)$} & 16.77\,{\scriptsize $(+0.71)$} & 5.58\,{\scriptsize $(+0.38)$} & 22.11\,{\scriptsize $(+0.76)$} & 16.39\,{\scriptsize $(+0.91)$} & 5.44\,{\scriptsize $(+0.35)$} \\
+\quad early 10 f & 93.4 & 24.96\,{\scriptsize $(+0.53)$} & 16.51\,{\scriptsize $(+0.45)$} & 5.37\,{\scriptsize $(+0.17)$} & 21.54\,{\scriptsize $(+0.18)$} & 15.98\,{\scriptsize $(+0.50)$} & 5.26\,{\scriptsize $(+0.16)$} \\
+\quad early 5 f & 96.6 & 24.58\,{\scriptsize $(+0.15)$} & 16.11\,{\scriptsize $(+0.05)$} & 5.23\,{\scriptsize $(+0.04)$} & 21.42\,{\scriptsize $(+0.06)$} & 15.61\,{\scriptsize $(+0.13)$} & 5.14\,{\scriptsize $(+0.04)$} \\
+\quad late 5 f & 96.6 & 24.57\,{\scriptsize $(+0.14)$} & 16.36\,{\scriptsize $(+0.29)$} & 5.28\,{\scriptsize $(+0.08)$} & 21.23\,{\scriptsize $(-0.12)$} & 15.52\,{\scriptsize $(+0.04)$}$^\dagger$ & 5.14\,{\scriptsize $(+0.04)$} \\
+\quad late 10 f & 93.3 & 25.17\,{\scriptsize $(+0.74)$} & 16.90\,{\scriptsize $(+0.83)$} & 5.48\,{\scriptsize $(+0.28)$} & 21.92\,{\scriptsize $(+0.57)$} & 16.00\,{\scriptsize $(+0.52)$} & 5.31\,{\scriptsize $(+0.21)$} \\
+\quad late 15 f & 90.2 & 26.57\,{\scriptsize $(+2.14)$} & 17.84\,{\scriptsize $(+1.77)$} & 5.77\,{\scriptsize $(+0.57)$} & 23.15\,{\scriptsize $(+1.79)$} & 16.55\,{\scriptsize $(+1.07)$}$^\dagger$ & 5.54\,{\scriptsize $(+0.45)$} \\
+\multicolumn{8}{l}{\textit{Onset only}} \\
+\quad early 15 f & 95.5 & 25.48\,{\scriptsize $(+1.05)$} & 16.25\,{\scriptsize $(+0.19)$} & 5.68\,{\scriptsize $(+0.49)$} & 21.92\,{\scriptsize $(+0.56)$} & 16.03\,{\scriptsize $(+0.55)$} & 5.55\,{\scriptsize $(+0.45)$} \\
+\quad early 10 f & 96.8 & 25.16\,{\scriptsize $(+0.73)$} & 16.07\,{\scriptsize $(+0.00)$} & 5.46\,{\scriptsize $(+0.26)$} & 21.61\,{\scriptsize $(+0.26)$} & 15.67\,{\scriptsize $(+0.19)$} & 5.37\,{\scriptsize $(+0.27)$} \\
+\quad early 5 f & 98.3 & 24.83\,{\scriptsize $(+0.40)$} & 15.96\,{\scriptsize $(-0.10)$} & 5.28\,{\scriptsize $(+0.08)$} & 21.46\,{\scriptsize $(+0.11)$} & 15.51\,{\scriptsize $(+0.03)$} & 5.19\,{\scriptsize $(+0.09)$} \\
+\quad late 5 f & 98.1 & 24.09\,{\scriptsize $(-0.34)$} & 16.29\,{\scriptsize $(+0.23)$} & 5.17\,{\scriptsize $(-0.03)$} & 21.19\,{\scriptsize $(-0.17)$} & 15.48\,{\scriptsize $(+0.00)$}$^\dagger$ & 5.05\,{\scriptsize $(-0.05)$} \\
+\quad late 10 f & 96.1 & 23.92\,{\scriptsize $(-0.51)$} & 16.48\,{\scriptsize $(+0.42)$} & 5.15\,{\scriptsize $(-0.05)$} & 21.19\,{\scriptsize $(-0.17)$} & 15.52\,{\scriptsize $(+0.04)$}$^\dagger$ & 5.05\,{\scriptsize $(-0.04)$} \\
+\quad late 15 f & 93.8 & 24.05\,{\scriptsize $(-0.38)$} & 16.79\,{\scriptsize $(+0.73)$} & 5.14\,{\scriptsize $(-0.06)$} & 21.48\,{\scriptsize $(+0.12)$} & 15.74\,{\scriptsize $(+0.26)$}$^\dagger$ & 5.09\,{\scriptsize $(-0.01)$} \\
+\multicolumn{8}{l}{\textit{Release only}} \\
+\quad early 15 f & 94.2 & 24.12\,{\scriptsize $(-0.31)$} & 16.80\,{\scriptsize $(+0.74)$} & 5.05\,{\scriptsize $(-0.15)$} & 21.74\,{\scriptsize $(+0.39)$}$^\ddagger$ & 15.94\,{\scriptsize $(+0.46)$} & 4.96\,{\scriptsize $(-0.14)$} \\
+\quad early 10 f & 96.3 & 24.05\,{\scriptsize $(-0.38)$} & 16.56\,{\scriptsize $(+0.49)$} & 5.07\,{\scriptsize $(-0.12)$} & 21.27\,{\scriptsize $(-0.08)$} & 15.79\,{\scriptsize $(+0.31)$} & 4.98\,{\scriptsize $(-0.12)$} \\
+\quad early 5 f & 98.3 & 24.16\,{\scriptsize $(-0.27)$} & 16.23\,{\scriptsize $(+0.16)$} & 5.13\,{\scriptsize $(-0.07)$} & 21.24\,{\scriptsize $(-0.12)$} & 15.53\,{\scriptsize $(+0.05)$} & 5.02\,{\scriptsize $(-0.07)$} \\
+\quad late 5 f & 98.4 & 24.83\,{\scriptsize $(+0.40)$} & 16.09\,{\scriptsize $(+0.03)$} & 5.31\,{\scriptsize $(+0.12)$} & 21.43\,{\scriptsize $(+0.08)$}$^\dagger$ & 15.56\,{\scriptsize $(+0.08)$} & 5.19\,{\scriptsize $(+0.10)$} \\
+\quad late 10 f & 97.0 & 25.42\,{\scriptsize $(+0.99)$} & 16.27\,{\scriptsize $(+0.20)$} & 5.49\,{\scriptsize $(+0.29)$} & 22.01\,{\scriptsize $(+0.66)$} & 15.90\,{\scriptsize $(+0.42)$} & 5.35\,{\scriptsize $(+0.25)$} \\
+\quad late 15 f & 95.7 & 26.55\,{\scriptsize $(+2.11)$} & 16.68\,{\scriptsize $(+0.62)$} & 5.78\,{\scriptsize $(+0.58)$} & 22.92\,{\scriptsize $(+1.56)$} & 16.17\,{\scriptsize $(+0.68)$} & 5.54\,{\scriptsize $(+0.44)$} \\
+\multicolumn{8}{l}{\textit{Segment shrunk / extended (both ends)}} \\
+\quad shrunk 5 f & 96.2 & 23.92\,{\scriptsize $(-0.51)$} & 16.51\,{\scriptsize $(+0.45)$} & 5.08\,{\scriptsize $(-0.11)$} & 21.08\,{\scriptsize $(-0.28)$} & 15.57\,{\scriptsize $(+0.09)$}$^\dagger$ & 4.98\,{\scriptsize $(-0.12)$} \\
+\quad shrunk 10 f & 91.7 & 23.71\,{\scriptsize $(-0.72)$} & 17.06\,{\scriptsize $(+0.99)$} & 5.00\,{\scriptsize $(-0.20)$} & 21.15\,{\scriptsize $(-0.21)$} & 15.88\,{\scriptsize $(+0.40)$} & 4.93\,{\scriptsize $(-0.16)$} \\
+\quad shrunk 15 f & 86.9 & 24.26\,{\scriptsize $(-0.17)$} & 17.90\,{\scriptsize $(+1.83)$} & 4.99\,{\scriptsize $(-0.21)$} & 21.96\,{\scriptsize $(+0.60)$} & 16.51\,{\scriptsize $(+1.03)$}$^\dagger$ & 4.90\,{\scriptsize $(-0.19)$} \\
+\quad extended 5 f & 96.9 & 25.05\,{\scriptsize $(+0.62)$} & 16.05\,{\scriptsize $(-0.01)$} & 5.39\,{\scriptsize $(+0.19)$} & 21.49\,{\scriptsize $(+0.14)$}$^\dagger$ & 15.56\,{\scriptsize $(+0.08)$} & 5.29\,{\scriptsize $(+0.19)$} \\
+\quad extended 10 f & 94.4 & 25.81\,{\scriptsize $(+1.38)$} & 16.27\,{\scriptsize $(+0.21)$} & 5.71\,{\scriptsize $(+0.51)$} & 22.27\,{\scriptsize $(+0.91)$} & 16.12\,{\scriptsize $(+0.64)$} & 5.59\,{\scriptsize $(+0.49)$} \\
+\quad extended 15 f & 92.2 & 26.92\,{\scriptsize $(+2.49)$} & 16.62\,{\scriptsize $(+0.56)$} & 6.07\,{\scriptsize $(+0.87)$} & 23.22\,{\scriptsize $(+1.87)$} & 16.44\,{\scriptsize $(+0.96)$} & 5.84\,{\scriptsize $(+0.74)$} \\
+\multicolumn{8}{l}{\textit{Flicker}} \\
+\quad 5\% of frames & 93.8 & 25.47\,{\scriptsize $(+1.04)$}$^*$ & 17.56\,{\scriptsize $(+1.49)$} & 9.00\,{\scriptsize $(+3.80)$} & 24.45\,{\scriptsize $(+3.10)$}$^\ddagger$ & 17.26\,{\scriptsize $(+1.78)$} & 8.70\,{\scriptsize $(+3.60)$} \\
+\bottomrule
+\end{tabular}
+\caption{Downstream sensitivity to contact errors. Inside the online loop, the estimated contacts (both hands and object motion) are replaced by ground-truth contacts that are shifted in time (onsets and releases together, onsets only, releases only, or both ends inwards / outwards; 5--15 frames at 30\,fps) or flickered (5\% of the frames inverted in 3--10-frame runs); both methods receive identical corrupted contacts. Each cell gives the error and, in parentheses, its increase over exact ground-truth contact. F1: frame-level F1 of the injected contacts averaged over the left hand, right hand and object motion (Real VC: IMUHOI VC + our OT / IMUHOI++). Obj and HOI in cm; Jitter: object acceleration in mm/frame$^2$. $^\dagger$/$^\ddagger$: our increase is smaller/larger than IMUHOI VC + our OT's, with a 95\% paired sequence-bootstrap interval excluding zero. IMUHOI VC + our OT: the contact estimator of IMUHOI with our object module, trained with the same recipe. $^*$: one BEHAVE sequence alone changes this increase by more than 1\,cm; with exact contacts its object drifts away while no hand touches it; extra contacts snap it back to the hand.}
+\label{tab:contact_sensitivity}
+\end{table*}

@@ -58,6 +58,256 @@ HOI_ALIGNED = {"obj_trans": 1.0, "hoi_fused_l": 10.0, "hoi_fused_r": 10.0}
 TRUST_LOSSES = {**HOI_ALIGNED, "prior_hoi_l": 5.0, "prior_hoi_r": 5.0, "state_conf": 1.0}
 EAG_LOSSES = {**HOI_ALIGNED, "prior_hoi_l": 5.0, "prior_hoi_r": 5.0}
 VARIANTS = {
+    "v2abl_no_closedloop_biclose": {
+        "label": "ablation A: isolated FK heads with biclose as part of fixed fusion",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0},
+            "object_trans_forearm_obj_rotation": False,
+            "object_trans_bimanual_closure": True,
+            "object_trans_state_feedback": False,
+            "v2_fk_filter_alpha": 1.0, "v2_fk_filter_beta": 0.0,
+            "object_trans_per_hand_heads": True,
+            "object_trans_per_hand_biclose": True,
+        },
+    },
+    "v2abl_learned_gate64_nobiclose": {
+        "label": "ablation B: learned three-way fusion, 64x1 gate, no biclose",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 0.0, "bimanual_prior": 0.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0, "gate_weak": 0.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": False,
+            "object_trans_v2_fusion": "learned",
+            "object_trans_three_heads": True,
+            "object_trans_gate_hidden_dim": 64,
+            "object_trans_gate_num_layers": 1,
+            "object_trans_state_feedback": True,
+            "object_trans_static_candidate": False,
+            "object_trans_static_gate": "none",
+        },
+    },
+    # ---- 2026-11-10 OT combination search (scripts/ot_combo): which parts of
+    # learned_gate improve contact-phase FK and whether the static handling of
+    # full can be kept alongside them.
+    "v2c_hoifused": {
+        "label": "combo: full + metric-aligned fused HOI loss (closed-form fusion, static, biclose kept)",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+        },
+    },
+    "v2c_2fk": {
+        "label": "combo: full + independent left/right FK predictors (closed-form fusion, static, biclose kept)",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "object_trans_three_heads": True,
+        },
+    },
+    "v2c_2fk_hoifused": {
+        "label": "combo: full + independent L/R FK predictors + fused HOI loss",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "object_trans_three_heads": True,
+        },
+    },
+    "v2c_wide272": {
+        # Capacity control for v2c_2fk: one shared predictor whose parameter count
+        # (1.96M at hidden 272) matches two independent 192-wide FK heads (1.97M).
+        "label": "combo control: full with a capacity-matched shared predictor (hidden 272)",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "object_trans_hidden_dim": 272,
+        },
+    },
+    "v2c_wide272_hoifused": {
+        "label": "combo control: v2c_2fk_hoifused with one capacity-matched shared predictor (hidden 272)",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "object_trans_hidden_dim": 272,
+        },
+    },
+    # The fused-HOI loss also enters the best.pt score by default (weight 10 per
+    # hand dominates it) and on IMHD / PAHOI moves the OT-stage best from epoch
+    # ~1600-1950 (full) to ~115-350; the joint stage starts from that best, so
+    # even final checkpoints differ.  _fsel keeps full's selection score.
+    "v2c_2fk_hoifused_fsel": {
+        "label": "combo: v2c_2fk_hoifused with the default best.pt score (fused HOI trains, does not select)",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "object_trans_three_heads": True,
+            "checkpoint_selection_hoi_fused": False,
+        },
+    },
+    "v2c_lg_static_biclose_fsel": {
+        "label": "combo: v2c_lg_static_biclose with the default best.pt score (fused HOI trains, does not select)",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0, "gate_weak": 0.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "object_trans_biclose_fk_context": True,
+            "object_trans_v2_fusion": "learned",
+            "object_trans_three_heads": True,
+            "object_trans_gate_hidden_dim": 64,
+            "object_trans_gate_num_layers": 1,
+            "object_trans_state_feedback": True,
+            "object_trans_static_candidate": True,
+            "object_trans_static_gate": "imu",
+            "checkpoint_selection_hoi_fused": False,
+        },
+    },
+    # ---- 2026-11-12 ablations of the new full (= v2c_lg_static_biclose).  The new
+    # full has two mechanism groups: object-state modelling (closed-loop state
+    # feedback with forearm-object rotation and the FK alpha-beta filter, static
+    # candidate + IMU static gate, bimanual closure) and adaptive expert fusion
+    # (independent per-hand FK experts, prior-guided learned gate, fused-HOI loss).
+    # Removing the expert-fusion group gives the published OT (v2_armrot_biclose).
+    "v2n_wo_state": {
+        "label": "new-full ablation: w/o object-state modelling (no state feedback / forearm rotation / FK filter, "
+                 "no static candidate or gate, no biclose); per-hand experts + learned gate + fused HOI kept",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 0.0, "bimanual_prior": 0.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0, "gate_weak": 0.0},
+            "object_trans_forearm_obj_rotation": False,
+            "object_trans_bimanual_closure": False,
+            "object_trans_v2_fusion": "learned",
+            "object_trans_three_heads": True,
+            "object_trans_gate_hidden_dim": 64,
+            "object_trans_gate_num_layers": 1,
+            "object_trans_state_feedback": False,
+            "object_trans_static_candidate": False,
+            "object_trans_static_gate": "none",
+            "v2_fk_filter_alpha": 1.0, "v2_fk_filter_beta": 0.0,
+        },
+    },
+    "v2n_wo_closedloop": {
+        "label": "new-full ablation: w/o closed loop only (no state feedback / forearm rotation / FK filter); "
+                 "static, biclose, per-hand experts, learned gate and fused HOI kept",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0, "gate_weak": 0.0},
+            "object_trans_forearm_obj_rotation": False,
+            "object_trans_bimanual_closure": True,
+            "object_trans_biclose_fk_context": True,
+            "object_trans_v2_fusion": "learned",
+            "object_trans_three_heads": True,
+            "object_trans_gate_hidden_dim": 64,
+            "object_trans_gate_num_layers": 1,
+            "object_trans_state_feedback": False,
+            "object_trans_static_candidate": True,
+            "object_trans_static_gate": "imu",
+            "v2_fk_filter_alpha": 1.0, "v2_fk_filter_beta": 0.0,
+        },
+    },
+    "v2c_lg_static": {
+        "label": "combo: learned_gate + static candidate and IMU static gate (learned four-way gate)",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 0.0, "bimanual_prior": 0.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0, "gate_weak": 0.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": False,
+            "object_trans_v2_fusion": "learned",
+            "object_trans_three_heads": True,
+            "object_trans_gate_hidden_dim": 64,
+            "object_trans_gate_num_layers": 1,
+            "object_trans_state_feedback": True,
+            "object_trans_static_candidate": True,
+            "object_trans_static_gate": "imu",
+        },
+    },
+    "v2c_lg_static_biclose": {
+        "label": "combo: learned four-way gate + static + biclose (pair gate reads the FK heads), 3 heads, fused HOI loss",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0, "gate_weak": 0.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "object_trans_biclose_fk_context": True,
+            "object_trans_v2_fusion": "learned",
+            "object_trans_three_heads": True,
+            "object_trans_gate_hidden_dim": 64,
+            "object_trans_gate_num_layers": 1,
+            "object_trans_state_feedback": True,
+            "object_trans_static_candidate": True,
+            "object_trans_static_gate": "imu",
+        },
+    },
+    "vc_v5_ot_3branch": {
+        "label": "Our VC-v5 + original IMUHOI three-branch OT; joint HP+OT, VC frozen",
+        "ot_arch": "imuhoi",
+        "overrides": {},
+    },
+    "v2abl_no_closedloop": {
+        "label": "ablation A: independent open-loop per-hand grasp heads",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 0.0, "bimanual_prior": 0.0},
+            "object_trans_forearm_obj_rotation": False,
+            "object_trans_bimanual_closure": False,
+            "object_trans_state_feedback": False,
+            "v2_fk_filter_alpha": 1.0, "v2_fk_filter_beta": 0.0,
+            "object_trans_per_hand_heads": True,
+        },
+    },
+    "v2abl_learned_gate": {
+        "label": "ablation B: independent left/right/gate heads, closed loop retained, no static handling",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0,
+                             "hoi_fused_l": 10.0, "hoi_fused_r": 10.0,
+                             "gate_weak": 0.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "object_trans_v2_fusion": "learned",
+            "object_trans_three_heads": True,
+            "object_trans_state_feedback": True,
+            "object_trans_static_candidate": False,
+            "object_trans_static_gate": "none",
+        },
+    },
+    "v2_armrot_biclose_gtc": {
+        "label": "IMUHOI++ OT with GT contact in training and evaluation",
+        "ot_arch": "v2",
+        "overrides": {
+            "loss_weights": {"bimanual_hoi": 5.0, "bimanual_prior": 1.0},
+            "object_trans_forearm_obj_rotation": True,
+            "object_trans_bimanual_closure": True,
+            "ot_train_oracle_contact": True,
+        },
+    },
+    "vc_imuhoi_ot_3branch_gtc": {
+        "label": "IMU-HOI three-branch OT with GT contact in training and evaluation",
+        "ot_arch": "imuhoi",
+        "overrides": {"ot_train_oracle_contact": True},
+    },
     "cur_hoi_p800": {
         "label": "baseline: cur_hoi recipe (HOI-aligned fused loss), no state trust",
         "overrides": {"loss_weights": dict(HOI_ALIGNED)},
@@ -540,8 +790,15 @@ def main() -> int:
     }
 
     if args.dry_run:
+        resolved_configs = {}
+        for name in args.variants:
+            resolved = deep_update(copy.deepcopy(shared_cfg), {
+                "object_trans_arch": str(VARIANTS[name].get("ot_arch", "current"))})
+            deep_update(resolved, VARIANTS[name]["overrides"])
+            resolved_configs[name] = resolved
         print(json.dumps({"experiment_root": str(root), "schedule": schedule,
-                          "variants": {name: VARIANTS[name] for name in args.variants}}, indent=2, ensure_ascii=False))
+                          "variants": {name: VARIANTS[name] for name in args.variants},
+                          "resolved_configs": resolved_configs}, indent=2, ensure_ascii=False))
         return 0
 
     if root.exists() and not args.resume:
@@ -673,16 +930,18 @@ def main() -> int:
     # ---- stage 3: one ObjectTrans + joint run per variant, then full-sequence eval ----
     def evaluate(tag: str, cfg_file: Path, hp_path: Path, vc_path: Path, ot_path: Path, ot_arch: str,
                  out_json: Path, log_path: Path) -> None:
-        if out_json.is_file():
+        records_json = out_json.with_name(out_json.stem + "_records.json")
+        if out_json.is_file() and records_json.is_file():
             return
+        eval_cfg = yaml.safe_load(cfg_file.read_text())
+        oracle_args = ["--oracle_vc_contact", "all"] if eval_cfg.get("ot_train_oracle_contact", False) else []
         run_stage([SAGE_PYTHON, PROJECT_ROOT / "eval_batch_online.py", "--config", cfg_file,
                    "--dataset", DATASET, "--hp_ckpt", hp_path, "--vc_ckpt", vc_path, "--ot_ckpt", ot_path,
                    "--velocity_contact_arch", VC_ARCH, "--object_trans_arch", ot_arch,
                    *evaluation_noise_args, "--seed", args.seed if args.eval_seed is None else args.eval_seed,
                    "--num_workers", args.num_workers, "--online_batch_size", args.eval_batch_size,
                    "--per_joint_rot_error", "--output_json", out_json,
-                   *(["--sequence_records_json", out_json.with_name(f"{out_json.stem}_records.json")]
-                     if args.eval_records else [])], log_path)
+                   "--sequence_records_json", records_json, *oracle_args], log_path)
 
     def variant(name: str) -> bool:
         spec = VARIANTS[name]

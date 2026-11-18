@@ -1,0 +1,108 @@
+\subsection{Velocity and Pose-Prior-Guided Contact Estimation}
+\label{sec:vc}
+
+The velocity--contact (VC) module supplies OT with the hand and object velocities, the hand--object contact probabilities, and the probability that the object moves. Its velocity part is inherited from IMU-HOI~\cite{imuhoi}: two recurrent networks regress the hand velocities $\hat{\mathbf v}_{H,s}$, measured at the wrists, from the body IMUs $\mathbf X^{\mathrm{hum}}_t$, and the object velocity $\hat{\mathbf v}_O$ from the object IMU. IMU-HOI++ keeps both regressors and their architecture, and rebuilds the contact branch and the training procedure. IMU-HOI predicted contact from the forearm and object IMUs and the regressed velocities, independently of HP. In IMU-HOI++, VC runs after HP and conditions its contact estimates on the HP output (Fig.~\ref{fig:pipeline}).
+
+The contact branch rests on three observations. (i)~For object translation, a hand contact matters only when it moves the object. (ii)~Reaching and releasing are visible in the body motion before the object starts moving and after it stops. (iii)~During a grasp, the forearm and the object move as one quasi-rigid body. They lead, respectively, to a factorization of contact through object motion (Section~\ref{sec:vc_factor}), an interaction prior computed from the full-body pose estimated by HP (Section~\ref{sec:vc_prior}), and rotation-invariant measurements of hand--object coupling (Section~\ref{sec:vc_coupling}). A change in training makes the velocity regressors robust to the initial states they receive online (Section~\ref{sec:vc_init}). Fig.~\ref{fig:vc} summarizes the module.
+
+\begin{figure}[!t]
+\centering
+% Placeholder: diagram of the VC module (image file to be added).
+\caption{Velocity--contact (VC) module. The velocity regressors inherited from IMU-HOI~\cite{imuhoi} map the body and object IMUs to hand and object velocities. Each window starts from initializers taken from the published stream at test time and from the ground truth, perturbed in half of the windows, during training. The HP output, divided into five joint groups and expressed in the pelvis heading frame, is encoded into boundary features $\mathbf b_t$, which the endpoint and anticipation heads supervise during training. The object-motion network predicts $p_m$ and the causal hand-contact network predicts $p_{s\mid m}$, both conditioned on $\mathbf b_t$ and on rotation-invariant coupling summaries. The contact probabilities $p_s=p_m\,p_{s\mid m}$ and the motion probability $p_m$ form the triplet $(p_L,p_R,p_m)$, which OT receives together with the velocities.}
+\label{fig:vc}
+\end{figure}
+
+\subsubsection{Motion-Conditioned Contact Factorization}
+\label{sec:vc_factor}
+
+Let $m_t\in\{0,1\}$ indicate that the object moves at frame $t$, and let $c_{s,t}\in\{0,1\}$ indicate that hand $s$ is in contact with the object. Following observation~(i), VC routes every hand decision through the motion state of the object,
+\begin{equation}
+p_s(t)=P(c_{s,t}=1)=p_m(t)\,p_{s\mid m}(t),
+\label{eq:vc_factor}
+\end{equation}
+where $p_m(t)=P(m_t=1)$ and $p_{s\mid m}(t)=P(c_{s,t}=1\mid m_t=1)$. An object-motion network predicts $p_m$, and a causal hand-contact network predicts $p_{s\mid m}$. The object IMU observes motion directly, and through $p_m$ it gates every hand decision. Since $p_s\le p_m$, a hand receives a high contact probability only on frames where the object-motion network detects motion. The hand-contact network then only has to decide which hand moves an object that is known to move. The triplet $(p_L,p_R,p_m)$ is exactly what the OT fusion consumes (Section~\ref{sec:ot}). The object-motion network is bidirectional within the window, which ends $L$ frames after the published frame, so it looks at most $L$ frames ahead outside the initial warm-up block of the online protocol (Section~\ref{sec:training}).
+
+Motion labels come from the ground-truth object pose, low-pass filtered at 6\,Hz with a zero-phase filter. Frame $t$ is labeled as moving if the net displacement between frames $t-5$ and $t+5$ exceeds 1\,cm in translation or $3^\circ$ in rotation. Moving runs shorter than 15 frames are discarded. The contact loss supervises both factors and their product,
+\begin{equation}
+\begin{split}
+\mathcal L_{\mathrm{con}}={}&\mathrm{BCE}(p_m,m)
++\frac{\sum_{t,s} m_t\,w_{s,t}\,\mathrm{BCE}\big(p_{s\mid m}(t),c_{s,t}\big)}{\sum_{t,s} m_t\,w_{s,t}}\\
+&+\lambda_{\mathrm{mar}}\sum_{s}\mathrm{BCE}(p_s,c_s),
+\end{split}
+\label{eq:vc_lcon}
+\end{equation}
+where $\mathrm{BCE}$ denotes the binary cross-entropy. The conditional term is restricted to moving frames, matching the conditioning event $m_t=1$. Its weight $w_{s,t}$ is 1 on positive frames, 2 on other negative frames, and 4 on hard negatives, i.e., frames on which the object moves while no hand touches it. On these frames, object motion alone would suggest a contact that no hand makes. The conditional term leaves $p_{s\mid m}$ unconstrained on static frames, so the marginal term, weighted by $\lambda_{\mathrm{mar}}=0.5$, supervises the product $p_s=p_m\,p_{s\mid m}$ on every frame and calibrates the probability that is passed downstream.
+
+\subsubsection{Pose-Conditioned Interaction Prior}
+\label{sec:vc_prior}
+
+Before the object starts moving and after it stops, the object IMU is at rest while the body is already reaching or still releasing (observation~(ii)). VC reads this evidence from the output of HP, divided into five joint groups $g\in\mathcal G$: the two arms, the torso, and the two legs. The input of each group consists of its joint rotations in the 6-D representation, its joint velocities and accelerations, and the root velocity. The velocities and accelerations are finite differences of the estimated joint positions, smoothed by a causal 5-frame moving average. All quantities are expressed in the pelvis heading frame, given by the yaw component of the estimated pelvis orientation. This removes the absolute walking direction, which the network could otherwise memorize. Each modality is normalized separately, so that the large acceleration channels do not dominate the feature statistics.
+
+One GRU encodes each group, and a bidirectional GRU over the window, with the same lookahead bound as the object-motion network, combines the group encodings into boundary features $\mathbf b_t$. These features condition both contact networks, and the hand-contact network additionally receives the velocity and acceleration of the palm position $\hat{\mathbf h}_s$.
+
+A pose stream that is merely concatenated with strong inertial features can be ignored by the network. Two auxiliary heads therefore read $\mathbf b_t$ alone, and their accuracy measures how much interaction information the pose stream carries. The endpoint head predicts six heatmaps $\hat{\mathbf e}_t\in[0,1]^6$ that mark the start and the end of left-hand, right-hand, and object-motion segments. A focal loss $\mathcal L_{\mathrm{end}}$~\cite{lin2017focal} fits them to Gaussian-smoothed endpoint targets, and a soft ordering penalty acts on the expected endpoint times of each segment type,
+\begin{equation}
+\mathcal L_{\mathrm{ord}}=\mathrm{ReLU}\big(\bar t_{\mathrm{start}}-\bar t_{\mathrm{end}}\big),
+\qquad
+\bar t=\frac{\sum_t t\,\hat e_t}{\sum_t \hat e_t},
+\label{eq:vc_ord}
+\end{equation}
+where $\hat e_t$ is the value of the respective start or end channel at frame $t$. A consistency loss $\mathcal L_{\mathrm{ec}}$ asks the contact state decoded from the endpoints to agree with the detached per-frame contact prediction. The anticipation head predicts, for each of the six channels, whether a transition occurs within the next $k=15$ frames. It is trained with a focal loss $\mathcal L_{\mathrm{ant}}$, and frames whose 15-frame horizon leaves the window are masked. Since body motion leads the contact labels, both targets push $\mathbf b_t$ to encode transition evidence. The heads are training signals for $\mathbf b_t$; the probabilities that VC publishes for frame $t$ estimate the contact and motion state at that frame.
+
+\subsubsection{Rotation-Invariant Coupling Evidence}
+\label{sec:vc_coupling}
+
+Observation~(iii) describes a relation between two sensors that the world-frame IMU channels do not expose directly. VC therefore adds scalar evidence that measures the coupling. For a rotation-valued signal $R(t)$, the rotation speed is
+\begin{equation}
+\omega[R](t)=\angle\big(R(t-1)^{\top}R(t)\big)/\Delta t,
+\qquad
+\angle(Q)=\arccos\frac{\operatorname{tr}Q-1}{2}.
+\label{eq:vc_rotspeed}
+\end{equation}
+With it, VC computes per-hand, object, and bimanual signals,
+\begin{equation}
+\begin{aligned}
+\boldsymbol\gamma_s(t)&=\big[\,\omega[B_s](t),\ \omega[R_{F,s}](t),\ \lVert\mathbf a_{F,s}(t)-\mathbf a_O(t)\rVert\,\big],\\
+\boldsymbol\gamma_O(t)&=\big[\,\omega[R_O](t),\ \lVert\mathbf a_O(t)\rVert\,\big],\\
+\boldsymbol\gamma_{LR}(t)&=\big[\,d(t),\ |\dot d(t)|,\ \lVert\dot{\hat{\mathbf h}}_L(t)-\dot{\hat{\mathbf h}}_R(t)\rVert,\ \omega[R_{F,L}^{\top}R_{F,R}](t)\,\big],
+\end{aligned}
+\label{eq:vc_coupling}
+\end{equation}
+where $B_s$ is the forearm--object relative rotation of Eq.~\eqref{eq:relrot}, $d=\lVert\hat{\mathbf h}_L-\hat{\mathbf h}_R\rVert$ is the palm span, and dots denote temporal derivatives. During a firm grasp, $B_s$ stays nearly constant, so $\omega[B_s]\approx0$ even while the forearm and the object rotate, and the forearm and object accelerations agree up to lever-arm terms. Because $\omega[B_s]$ also vanishes when both are at rest, the forearm rotation speed $\omega[R_{F,s}]$ separates a shared rotation from no rotation. A firm bimanual hold keeps $d$ nearly constant and, since $R_{F,L}^{\top}R_{F,R}=B_L^{\top}B_R$ with both $B_s$ nearly constant, also the relative rotation of the two forearms.
+
+Every scalar signal $x$ is summarized at two temporal scales and two compressions,
+\begin{equation}
+\begin{split}
+\mathcal M[x](t)=\Big[&\bar x_{[t-5,t+5]},\ \bar x_{[t-20,t+10]},\\
+&\log\big(1+\bar x_{[t-5,t+5]}\big),\ \log\big(1+\bar x_{[t-20,t+10]}\big)\Big],
+\end{split}
+\label{eq:vc_summary}
+\end{equation}
+where $\bar x_I$ is the mean of $x$ over the frame interval $I$. Both intervals end no later than $t+10$, within the lookahead $L$ of the online protocol. The hand-contact network receives the summaries of all twelve signals (three per hand, two for the object, and four bimanual), a 48-D vector, and the object-motion network receives the 8-D summary of $\boldsymbol\gamma_O$. Gradients are stopped at these features. They are computed from IMU readings and HP palm estimates alone, without any object mesh or geometry. As scalars invariant to a global rotation of the scene, they cannot encode the absolute heading of a sequence, which complements the heading normalization of the pose features.
+
+\subsubsection{Initializer-Robust Velocity Regression}
+\label{sec:vc_init}
+
+Sliding-window inference re-initializes the recurrent velocity regressors at every window start with the velocities of the preceding frame, $\mathbf v^{\mathrm{init}}_O$ and $\mathbf v^{\mathrm{init}}_{H,s}$. During training these initializers are taken from the ground truth, whereas at test time they come from the published stream (Section~\ref{sec:training}) and inherit its errors. On long BEHAVE sequences, the online initializer error amounts to 0.23--0.35\,m/s, as large as the object speed itself, and a regressor trained only with exact initializers propagates most of it into its output (Section~\ref{sec:exp_vc}). We therefore perturb the initializers of a random half of the training windows,
+\begin{equation}
+\tilde{\mathbf v}^{\mathrm{init}}=\mathbf v^{\mathrm{init}}+\boldsymbol\epsilon,
+\qquad
+\boldsymbol\epsilon\sim\mathcal N(\mathbf 0,\sigma^2\mathbf I),
+\quad
+\sigma=0.2\,\mathrm{m/s},
+\label{eq:vc_perturb}
+\end{equation}
+for both the object and the hand velocities, during VC training and during joint fine-tuning (Section~\ref{sec:training}). Trained on initial states of varying reliability, the network learns to weigh the initializer against the inertial evidence in the window.
+
+\subsubsection{Objective and Optimization}
+\label{sec:vc_objective}
+
+The VC objective combines the velocity, contact, and auxiliary losses,
+\begin{equation}
+\begin{gathered}
+\mathcal L_{\mathrm{VC}}=\mathcal L_{\mathrm{vel}}+\mathcal L_{\mathrm{con}}+\mathcal L_{\mathrm{end}}+\tfrac12\big(\mathcal L_{\mathrm{ord}}+\mathcal L_{\mathrm{ec}}+\mathcal L_{\mathrm{ant}}\big),\\
+\mathcal L_{\mathrm{vel}}=\lVert\hat{\mathbf v}_O-\mathbf v_O\rVert^2+\textstyle\sum_s\lVert\hat{\mathbf v}_{H,s}-\mathbf v_{H,s}\rVert^2.
+\end{gathered}
+\label{eq:vc_loss}
+\end{equation}
+Optimization proceeds in two stages. The velocity regressors are first trained with $\mathcal L_{\mathrm{vel}}$ and frozen at their best checkpoint. The contact branch, including the two contact networks and the two auxiliary heads, is then trained with the remaining terms, using learning-rate schedules set per parameter group. HP stays frozen throughout VC training, and VC is finally fine-tuned jointly with OT (Section~\ref{sec:training}). The velocity regressors and the two contact networks are LSTMs, and Section~\ref{sec:impl} lists all layer sizes.

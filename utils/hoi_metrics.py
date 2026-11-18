@@ -40,6 +40,42 @@ def compute_hoi_error_egoimu(
     return observations[mask].mean().item() * 100.0
 
 
+HOI_WINDOWS = (15, 30)  # frames (0.5 s / 1 s at 30 fps) added before each onset and after each release
+
+
+def dilate_mask(mask: torch.Tensor, frames: int) -> torch.Tensor:
+    """1-D boolean mask grown by ``frames`` on both sides of every True run (clipped at the ends)."""
+    mask = mask.bool()
+    if frames <= 0 or mask.numel() == 0:
+        return mask
+    x = mask.float().reshape(1, 1, -1)
+    return torch.nn.functional.max_pool1d(x, 2 * frames + 1, stride=1, padding=frames).reshape(-1) > 0
+
+
+def hoi_window_errors(rel_err: torch.Tensor, gt_left: torch.Tensor, gt_right: torch.Tensor,
+                      windows=HOI_WINDOWS) -> dict:
+    """Contact-window HOI observations of one sequence.
+
+    ``rel_err`` [T,2] holds the palm-relative object error of the left / right hand on every frame (the
+    quantity of ``compute_hoi_error_at_gt_contact``). For hand h with GT contact C_h, ``win{K}`` keeps the
+    frames of dilate(C_h, K) and ``trans{K}`` only the added approach / release frames dilate(C_h, K) & ~C_h.
+    Window 0 reproduces the contact-only HOI. Returns {key: 1-D tensor of observations} (may be empty).
+    """
+    if rel_err.ndim != 2 or rel_err.shape[-1] != 2:
+        raise ValueError("rel_err must have shape [T,2]")
+    contacts = (gt_left.bool(), gt_right.bool())
+    out = {}
+    for k in windows:
+        win, trans = [], []
+        for hand, contact in enumerate(contacts):
+            grown = dilate_mask(contact, k)
+            win.append(rel_err[grown, hand])
+            trans.append(rel_err[grown & ~contact, hand])
+        out[f"win{k}"] = torch.cat(win)
+        out[f"trans{k}"] = torch.cat(trans)
+    return out
+
+
 def hoi_metric_metadata(config) -> dict:
     protocol = str(getattr(config, "eval_hoi_protocol", "contact_palm"))
     if protocol not in ("contact_palm", "egoimu"):
@@ -48,6 +84,30 @@ def hoi_metric_metadata(config) -> dict:
             "hoi_hand_anchor": "wrists_20_21" if protocol == "egoimu" else "palms_22_23",
             "hoi_noncontact_reference": "root_0" if protocol == "egoimu" else None,
             "hoi_aggregation": "mean_of_per_sequence_observation_means"}
+
+
+def compute_contact_subset_errors(pred_obj, gt_obj, pred_hand, gt_hand, gt_left, gt_right):
+    """Sequence means on published bimanual and single-hand frames (cm).
+
+    Per the OT ablation protocol, each selected frame contributes both hand
+    relative errors, including the non-contacting hand on single-hand frames.
+    Empty subsets retain NaN; frame counts are kept for coverage reporting.
+    """
+    result = {}
+    for name in ('bimanual', 'single_hand'):
+        mask = None
+        if gt_left is not None and gt_right is not None:
+            left, right = gt_left.bool(), gt_right.bool()
+            mask = (left & right) if name == 'bimanual' else (left ^ right)
+        count = int(mask.sum().item()) if mask is not None else 0
+        result['n_%s_frames' % name] = count
+        result['obj_trans_err_' + name] = float('nan')
+        result['hoi_err_' + name] = float('nan')
+        if count and pred_obj is not None and gt_obj is not None:
+            result['obj_trans_err_' + name] = torch.linalg.norm(pred_obj - gt_obj, dim=-1)[mask].mean().item() * 100.
+            result['hoi_err_' + name] = compute_hoi_error_at_gt_contact(
+                pred_obj, gt_obj, pred_hand, gt_hand, mask, mask)
+    return result
 
 
 def compute_hoi_error_at_gt_contact(

@@ -38,6 +38,11 @@ def build_object_trans_module(cfg, object_trans_arch=None, *args, **kwargs):
     arch = str(
         object_trans_arch or getattr(cfg, "object_trans_arch", "current")
     ).strip().lower()
+    if arch != 'v2' and (bool(getattr(cfg, 'object_trans_per_hand_heads', False))
+                        or bool(getattr(cfg, 'object_trans_three_heads', False))
+                        or str(getattr(cfg, 'object_trans_v2_fusion', 'closed_form')) != 'closed_form'
+                        or not bool(getattr(cfg, 'object_trans_static_candidate', True))):
+        raise ValueError('OT grasp/fusion ablations require object_trans_arch=v2')
     modules = {
         "current": ObjectTransModule,
         "v2": V2ObjectTransModule,

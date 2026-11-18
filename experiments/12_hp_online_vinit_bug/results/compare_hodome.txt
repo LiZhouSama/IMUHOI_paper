@@ -1,0 +1,27 @@
+== hodome: aggregate (published | rerun base | rerun fix | fix - base)
+obj_trans_err_fusion            24.7900    24.7900    24.8881   +0.0981
+obj_trans_err_fusion_raw        25.2989    25.2989    25.4345   +0.1356
+hoi_err_fusion                  16.6670    16.6670    16.6782   +0.0112
+obj_jitter                       4.3740     4.3740     3.8300   -0.5440
+mpjpe                            3.6110     3.6110     3.5492   -0.0618
+mpjre_angle                      5.8440     5.8440     5.7586   -0.0855
+jitter                           2.5718     2.5718     2.2445   -0.3273
+root_trans_err                  20.1819    20.1819    20.1855   +0.0036
+stage1_root_trans_err           21.3548    21.3548    21.3548   +0.0000
+contact_f1_lhand                 0.9095     0.9095     0.9173   +0.0077
+contact_f1_rhand                 0.9195     0.9195     0.9249   +0.0054
+obj_trans_err_bimanual          26.6077    26.6077    26.1596   -0.4481
+hoi_err_bimanual                15.8574    15.8574    15.5448   -0.3126
+obj_trans_err_single_hand       28.4241    28.4241    28.1434   -0.2807
+hoi_err_single_hand             20.2591    20.2591    20.7656   +0.5064
+per-joint geodesic_deg (base -> fix): L_collar 13.043->12.760, R_collar 12.135->11.770, L_shoulder 15.608->15.012, R_shoulder 15.040->14.230, L_elbow 13.050->12.370, R_elbow 13.909->12.850
+per-joint mpjre_axis (base -> fix): L_collar 6.479->6.342, R_collar 6.115->5.937, L_shoulder 8.182->7.841, R_shoulder 7.913->7.485, L_elbow 5.400->5.125, R_elbow 5.674->5.293
+paired sequences: 36
+obj_err_published  mean diff +0.0981 cm  95% CI [-0.6554, +0.8906]  changed 36/36  max |diff| +8.215
+obj_err_raw        mean diff +0.1356 cm  95% CI [-0.5724, +0.8446]  changed 36/36  max |diff| +8.397
+hoi_err            mean diff +0.0112 cm  95% CI [-0.6435, +0.8815]  changed 35/35  max |diff| +11.037
+mpjpe              mean diff -0.0618 cm  95% CI [-0.1060, -0.0141]  changed 36/36  max |diff| -0.382
+hand_err_refined   mean diff -0.1992 cm  95% CI [-0.3854, -0.0178]  changed 36/36  max |diff| -1.532
+hand_err_stage1    mean diff -0.1477 cm  95% CI [-0.2946, +0.0037]  changed 36/36  max |diff| -1.237
+root_err           mean diff +0.0036 cm  95% CI [-0.0380, +0.0465]  changed 36/36  max |diff| +0.357
+obj_jitter         mean diff -0.5440 cm  95% CI [-0.7186, -0.3771]  changed 36/36  max |diff| -1.834

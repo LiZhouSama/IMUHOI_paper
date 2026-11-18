@@ -62,6 +62,7 @@ from utils.human_pose import (
     select_hand_anchor_positions,
 )
 from utils.hoi_metrics import compute_hoi_error_at_gt_contact, compute_hoi_error_egoimu, hoi_metric_metadata
+from utils.hoi_metrics import compute_contact_subset_errors
 from configs import (
     FRAME_RATE,
     _IGNORED_INDICES,
@@ -437,6 +438,7 @@ def evaluate_model(
     online_lookahead: int = 5,
     sequence_records: Optional[list] = None,
     per_joint_rot_error: bool = False,
+    frame_records: Optional[list] = None,
 ):
     """评估模型"""
     hoi_protocol = hoi_metric_metadata(config)["hoi_metric_protocol"]
@@ -918,6 +920,7 @@ def evaluate_model(
                     obj_jitter = torch.linalg.norm(obj_accel, dim=-1).mean().item() * 1000.0
                     metrics["obj_jitter"].append(obj_jitter)
                 else:
+                    obj_jitter = float("nan")
                     metrics["obj_jitter"].append(float("nan"))
 
                 gt_hand_pos = select_hand_anchor_positions(gt_joints_smpl24)
@@ -944,6 +947,13 @@ def evaluate_model(
                     pred_obj_trans_fusion_refine, pred_hand_pos_refined
                 )
                 metrics["hoi_err_fusion"].append(hoi_err_fusion)
+                contact_subset = compute_contact_subset_errors(
+                    pred_obj_trans_fusion_refine if evaluate_objects and has_object_sample else None,
+                    gt_obj_trans_seq, pred_hand_pos_refined, gt_hand_pos,
+                    gt_lhand_contact_seq, gt_rhand_contact_seq)
+                for key, value in contact_subset.items():
+                    if not key.startswith('n_'):
+                        metrics.setdefault(key, []).append(value)
                 if hoi_protocol == "egoimu":
                     metrics.setdefault("hoi_err_fusion_egoimu", []).append(hoi_err_fusion)
                     metrics.setdefault("hoi_err_fusion_contact_palm", []).append(
@@ -959,6 +969,75 @@ def evaluate_model(
                 metrics["hoi_err_imu"].append(
                     compute_hoi_error(pred_obj_trans_imu, pred_hand_pos_refined)
                 )
+
+                if (
+                    frame_records is not None
+                    and evaluate_objects
+                    and has_object_sample
+                    and isinstance(pred_obj_trans_fusion_refine, torch.Tensor)
+                ):
+                    # Per-frame error series (cm) for drift analysis. The hand
+                    # relative errors are kept for every frame together with the
+                    # GT contact masks, so the published contact-palm HOI is
+                    # mean(rel_l[c_l] ++ rel_r[c_r]) and can be re-derived exactly.
+                    def _frame_series(values):
+                        return (values.detach().float() * 100.0).cpu().numpy().astype(np.float32)
+
+                    seq_name_value = batch.get("seq_name", "")
+                    if isinstance(seq_name_value, (list, tuple)):
+                        seq_name_value = seq_name_value[sample_idx] if sample_idx < len(seq_name_value) else ""
+                    frame_record = {
+                        "seq_name": str(seq_name_value),
+                        "num_frames": int(T),
+                        "obj_err_cm": _frame_series(
+                            torch.linalg.norm(pred_obj_trans_fusion_refine - gt_obj_trans_seq, dim=-1)
+                        ),
+                        "root_err_cm": _frame_series(torch.linalg.norm(pred_trans - gt_trans_seq, dim=-1)),
+                        "hand_err_cm": _frame_series(
+                            torch.linalg.norm(pred_hand_pos_refined - gt_hand_pos, dim=-1)
+                        ),
+                        "hoi_rel_err_cm": _frame_series(torch.stack([
+                            torch.linalg.norm(
+                                (pred_obj_trans_fusion_refine - pred_hand_pos_refined[:, hand_idx])
+                                - (gt_obj_trans_seq - gt_hand_pos[:, hand_idx]),
+                                dim=-1,
+                            )
+                            for hand_idx in (0, 1)
+                        ], dim=-1)),
+                        "gt_contact": torch.stack(
+                            [gt_lhand_contact_seq.bool(), gt_rhand_contact_seq.bool()], dim=-1
+                        ).cpu().numpy(),
+                        "obj_err_seq_cm": float(obj_err_fusion_published),
+                        "hoi_err_seq_cm": float(hoi_err_fusion),
+                    }
+                    if os.environ.get("IMUHOI_FRAME_EXTRA") == "1":
+                        # Opt-in OT internals (metres / raw weights) for fusion diagnostics.
+                        def _frame_raw(value, width):
+                            if not isinstance(value, torch.Tensor):
+                                return np.full((T, width), np.nan, dtype=np.float32)
+                            value = value.detach().float().reshape(T, -1)
+                            return value.cpu().numpy().astype(np.float32)
+
+                        bimanual_weight = _sample_prediction_tensor("bimanual_weight")
+                        frame_record.update({
+                            "x_published": _frame_raw(pred_obj_trans_fusion_refine, 3),
+                            "x_fused_raw": _frame_raw(pred_obj_trans_fusion_raw, 3),
+                            "x_gt_obj": _frame_raw(gt_obj_trans_seq, 3),
+                            "x_pred_hand": _frame_raw(pred_hand_pos_refined, 6),
+                            "x_stage1_hand": _frame_raw(stage1_hand_pos, 6),
+                            "x_gt_hand": _frame_raw(gt_hand_pos, 6),
+                            "x_cand_l": _frame_raw(_sample_prediction_tensor("pred_lhand_obj_trans"), 3),
+                            "x_cand_r": _frame_raw(_sample_prediction_tensor("pred_rhand_obj_trans"), 3),
+                            "x_cand_imu": _frame_raw(_sample_prediction_tensor("pred_imu_obj_trans"), 3),
+                            "x_cand_static": _frame_raw(_sample_prediction_tensor("pred_static_obj_trans"), 3),
+                            "x_gate_w": _frame_raw(_sample_prediction_tensor("gating_weights"), 4),
+                            "x_bimanual_w": _frame_raw(
+                                bimanual_weight if isinstance(bimanual_weight, torch.Tensor) else None, 1),
+                            "x_pred_contact": _frame_raw(_sample_prediction_tensor("pred_hand_contact_prob"), 3),
+                            "x_gt_obj_contact": _frame_raw(
+                                gt_obj_contact_seq.float() if isinstance(gt_obj_contact_seq, torch.Tensor) else None, 1),
+                        })
+                    frame_records.append(frame_record)
 
                 if sequence_records is not None:
                     def _metadata_value(key: str, default=""):
@@ -1218,6 +1297,8 @@ def evaluate_model(
                                 }
 
                     sequence_records.append({
+                        **contact_subset,
+                        "obj_jitter": obj_jitter,
                         "seq_name": str(_metadata_value("seq_name")),
                         "seq_path": str(_metadata_value("seq_path")),
                         "obj_name": str(_metadata_value("obj_name", "unknown_object")),

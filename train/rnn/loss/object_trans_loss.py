@@ -172,6 +172,9 @@ class ObjectTransLoss:
             weights: dict, 各损失项的权重，默认为1.0
         """
         self.weights = weights or {}
+        # Loss keys kept out of the best.pt selection score even when weighted
+        # (set by the trainer from ``checkpoint_selection_hoi_fused``).
+        self.selection_exclude = set()
         self.state_conf_threshold = float((weights or {}).get('state_conf_threshold', 0.10))
         self.grasp_mode_speed_threshold = float((weights or {}).get('grasp_mode_speed_threshold', 0.05))
         self.bigrasp_quality_temperature = max(float(self.weights.get('bigrasp_quality_temperature', 0.05)), 1e-6)
@@ -599,7 +602,8 @@ class ObjectTransLoss:
         test_losses = {k: v for k, v in weighted_losses.items() if k in self.TEST_LOSS_KEYS}
 
         # 模型选择总分只看 OT 核心项，避免 refine 大权重主导 best.pt
-        selection_values = [v for k, v in test_losses.items() if k in self.MODEL_SELECTION_KEYS]
+        selection_values = [v for k, v in test_losses.items()
+                            if k in self.MODEL_SELECTION_KEYS and k not in self.selection_exclude]
         if selection_values:
             test_total = sum(selection_values)
         else:

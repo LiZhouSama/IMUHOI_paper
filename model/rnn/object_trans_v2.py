@@ -5,6 +5,8 @@ import torch
 
 from .base import RNNWithInit
 from .object_trans import ObjectTransModule as BaseObjectTransModule
+from .object_trans_IMUHOI import IMUHOIObjectTransModule
+from .ot_ablation import PerHandGraspHeads, ThreePredictionHeads
 from utils.object_fusion import build_contact_fusion_weights
 
 
@@ -38,12 +40,19 @@ class V2ObjectTransModule(BaseObjectTransModule):
             self.SEGMENT_STATE_OUTPUT_KEYS = ('v2_fk_filter_pos', 'v2_fk_filter_vel', 'v2_fk_filter_active')
 
         predictor_hidden = self.object_trans_head.n_hidden
+        self.v2_fusion = str(getattr(cfg, 'object_trans_v2_fusion', 'closed_form'))
+        self.static_candidate = bool(getattr(cfg, 'object_trans_static_candidate', True))
+        self.gate_count = 4 if self.static_candidate else 3
+        self.gating_prior_beta = float(getattr(cfg, 'gating_prior_beta', 5.0))
+        self.gating_temperature = float(getattr(cfg, 'gating_temperature', 5.0))
+        if self.v2_fusion == 'learned' and self.gating_temperature <= 0:
+            raise ValueError('gating_temperature must be positive')
         predictor_layers = self.object_trans_head.n_rnn_layer
         predictor_dropout = float(getattr(cfg, "object_trans_dropout", 0.2))
         n_init = int(self.object_trans_head.init_net[0].in_features)
         self.object_trans_head = RNNWithInit(
             n_input=self.n_prediction_input,
-            n_output=8,
+            n_output=8 + (self.gate_count if self.v2_fusion == 'learned' else 0),
             n_hidden=predictor_hidden,
             n_init=n_init,
             n_rnn_layer=predictor_layers,
@@ -57,6 +66,30 @@ class V2ObjectTransModule(BaseObjectTransModule):
             self.object_trans_head.linear2.bias[3] = length_bias
             self.object_trans_head.linear2.bias[7] = length_bias
             self.object_trans_arch_version.fill_(self.ARCH_VERSION)
+        if bool(getattr(cfg, 'object_trans_per_hand_heads', False)):
+            self.object_trans_head = PerHandGraspHeads(
+                self.obj_imu_dim, self.imu_dim, predictor_hidden, predictor_layers,
+                predictor_dropout, length_bias)
+        self.three_heads = bool(getattr(cfg, 'object_trans_three_heads', False))
+        if self.three_heads:
+            self.object_trans_head = ThreePredictionHeads(
+                self.n_prediction_input, n_init, predictor_hidden, predictor_layers,
+                predictor_dropout, length_bias,
+                gate_hidden=getattr(cfg, 'object_trans_gate_hidden_dim', None),
+                gate_layers=getattr(cfg, 'object_trans_gate_num_layers', None),
+                gate_count=self.gate_count if self.v2_fusion == 'learned' else 0)
+
+    def _predictor_hidden(self, rnn_state):
+        if self.three_heads:
+            if self.object_trans_head.gate_count and not bool(getattr(self.cfg, 'object_trans_biclose_fk_context', False)):
+                return rnn_state[2][0][-1]
+            # Closed-form fusion: two FK heads, symmetric same-width context.
+            return 0.5 * (rnn_state[0][0][-1] + rnn_state[1][0][-1])
+        if bool(getattr(self.cfg, 'object_trans_per_hand_biclose', False)):
+            # Both FK networks remain isolated. Only the separate pair gate
+            # consumes their symmetric, same-width temporal context.
+            return 0.5 * (rnn_state[0][0][-1] + rnn_state[1][0][-1])
+        return super()._predictor_hidden(rnn_state)
 
     def _closure_weights5(self, weights, gate_logits, bimanual_logit):
         del gate_logits  # v2 has no trainable four-way gate
@@ -151,13 +184,26 @@ class V2ObjectTransModule(BaseObjectTransModule):
     def _decode_prediction_output(self, prediction_out, contact_prob=None):
         if contact_prob is None:
             raise ValueError("V2ObjectTransModule requires VC contact probabilities")
-        l_fk_out, r_fk_out = prediction_out.split((4, 4), dim=-1)
-        weights = build_contact_fusion_weights(contact_prob)
-        return l_fk_out, r_fk_out, weights, None
+        l_fk_out, r_fk_out = prediction_out[..., :8].split((4, 4), dim=-1)
+        gate_logits = None
+        if self.v2_fusion == 'learned':
+            gate_logits = prediction_out[..., 8:]
+            prior = (build_contact_fusion_weights(contact_prob) if self.static_candidate else
+                     IMUHOIObjectTransModule._build_gating_prior(contact_prob))
+            weights = torch.softmax((gate_logits + self.gating_prior_beta * prior.clamp_min(1e-6).log())
+                                    / self.gating_temperature, dim=-1)
+        elif self.static_candidate:
+            weights = build_contact_fusion_weights(contact_prob)
+        else:
+            weights = IMUHOIObjectTransModule._build_gating_prior(contact_prob)
+            weights = weights / weights.sum(dim=-1, keepdim=True)
+        if not self.static_candidate:
+            weights = torch.cat((weights, torch.zeros_like(weights[..., :1])), dim=-1)
+        return l_fk_out, r_fk_out, weights, gate_logits
 
     def _build_results(self, context, prediction, enable_refine=True):
         results = super()._build_results(context, prediction, enable_refine=enable_refine)
-        results["gating_is_fixed"] = True
+        results["gating_is_fixed"] = self.v2_fusion == 'closed_form'
         return results
 
     @staticmethod

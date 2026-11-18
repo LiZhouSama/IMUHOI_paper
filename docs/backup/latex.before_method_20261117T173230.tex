@@ -1,0 +1,1374 @@
+
+%% bare_jrnl_compsoc.tex
+%% V1.4b
+%% 2015/08/26
+%% by Michael Shell
+%% See:
+%% http://www.michaelshell.org/
+%% for current contact information.
+%%
+%% This is a skeleton file demonstrating the use of IEEEtran.cls
+%% (requires IEEEtran.cls version 1.8b or later) with an IEEE
+%% Computer Society journal paper.
+%%
+%% Support sites:
+%% http://www.michaelshell.org/tex/ieeetran/
+%% http://www.ctan.org/pkg/ieeetran
+%% and
+%% http://www.ieee.org/
+
+%%*************************************************************************
+%% Legal Notice:
+%% This code is offered as-is without any warranty either expressed or
+%% implied; without even the implied warranty of MERCHANTABILITY or
+%% FITNESS FOR A PARTICULAR PURPOSE! 
+%% User assumes all risk.
+%% In no event shall the IEEE or any contributor to this code be liable for
+%% any damages or losses, including, but not limited to, incidental,
+%% consequential, or any other damages, resulting from the use or misuse
+%% of any information contained here.
+%%
+%% All comments are the opinions of their respective authors and are not
+%% necessarily endorsed by the IEEE.
+%%
+%% This work is distributed under the LaTeX Project Public License (LPPL)
+%% ( http://www.latex-project.org/ ) version 1.3, and may be freely used,
+%% distributed and modified. A copy of the LPPL, version 1.3, is included
+%% in the base LaTeX documentation of all distributions of LaTeX released
+%% 2003/12/01 or later.
+%% Retain all contribution notices and credits.
+%% ** Modified files should be clearly indicated as such, including  **
+%% ** renaming them and changing author support contact information. **
+%%*************************************************************************
+
+
+% *** Authors should verify (and, if needed, correct) their LaTeX system  ***
+% *** with the testflow diagnostic prior to trusting their LaTeX platform ***
+% *** with production work. The IEEE's font choices and paper sizes can   ***
+% *** trigger bugs that do not appear when using other class files.       ***                          ***
+% The testflow support page is at:
+% http://www.michaelshell.org/tex/testflow/
+
+
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+%
+% If IEEEtran.cls has not been installed into the LaTeX system files,
+% manually specify the path to it like:
+% \documentclass[10pt,journal,compsoc]{../sty/IEEEtran}
+
+
+
+
+
+% Some very useful LaTeX packages include:
+% (uncomment the ones you want to load)
+
+
+% *** MISC UTILITY PACKAGES ***
+%
+%\usepackage{ifpdf}
+% Heiko Oberdiek's ifpdf.sty is very useful if you need conditional
+% compilation based on whether the output is pdf or dvi.
+% usage:
+% \ifpdf
+%   % pdf code
+% \else
+%   % dvi code
+% \fi
+% The latest version of ifpdf.sty can be obtained from:
+% http://www.ctan.org/pkg/ifpdf
+% Also, note that IEEEtran.cls V1.7 and later provides a builtin
+% \ifCLASSINFOpdf conditional that works the same way.
+% When switching from latex to pdflatex and vice-versa, the compiler may
+% have to be run twice to clear warning/error messages.
+
+
+
+
+
+
+% *** CITATION PACKAGES ***
+%
+\ifCLASSOPTIONcompsoc
+% IEEE Computer Society needs nocompress option
+% requires cite.sty v4.0 or later (November 2003)
+\usepackage[nocompress]{cite}
+\else
+% normal IEEE
+\usepackage{cite}
+\fi
+% cite.sty was written by Donald Arseneau
+% V1.6 and later of IEEEtran pre-defines the format of the cite.sty package
+% \cite{} output to follow that of the IEEE. Loading the cite package will
+% result in citation numbers being automatically sorted and properly
+% "compressed/ranged". e.g., [1], [9], [2], [7], [5], [6] without using
+% cite.sty will become [1], [2], [5]--[7], [9] using cite.sty. cite.sty's
+% \cite will automatically add leading space, if needed. Use cite.sty's
+% noadjust option (cite.sty V3.8 and later) if you want to turn this off
+% such as if a citation ever needs to be enclosed in parenthesis.
+% cite.sty is already installed on most LaTeX systems. Be sure and use
+% version 5.0 (2009-03-20) and later if using hyperref.sty.
+% The latest version can be obtained at:
+% http://www.ctan.org/pkg/cite
+% The documentation is contained in the cite.sty file itself.
+%
+% Note that some packages require special options to format as the Computer
+% Society requires. In particular, Computer Society  papers do not use
+% compressed citation ranges as is done in typical IEEE papers
+% (e.g., [1]-[4]). Instead, they list every citation separately in order
+% (e.g., [1], [2], [3], [4]). To get the latter we need to load the cite
+% package with the nocompress option which is supported by cite.sty v4.0
+% and later. Note also the use of a CLASSOPTION conditional provided by
+% IEEEtran.cls V1.7 and later.
+
+
+
+
+
+% *** GRAPHICS RELATED PACKAGES ***
+%
+\ifCLASSINFOpdf
+% \usepackage[pdftex]{graphicx}
+% declare the path(s) where your graphic files are
+% \graphicspath{{../pdf/}{../jpeg/}}
+% and their extensions so you won't have to specify these with
+% every instance of \includegraphics
+% \DeclareGraphicsExtensions{.pdf,.jpeg,.png}
+\else
+% or other class option (dvipsone, dvipdf, if not using dvips). graphicx
+% will default to the driver specified in the system graphics.cfg if no
+% driver is specified.
+% \usepackage[dvips]{graphicx}
+% declare the path(s) where your graphic files are
+% \graphicspath{{../eps/}}
+% and their extensions so you won't have to specify these with
+% every instance of \includegraphics
+% \DeclareGraphicsExtensions{.eps}
+\fi
+% graphicx was written by David Carlisle and Sebastian Rahtz. It is
+% required if you want graphics, photos, etc. graphicx.sty is already
+% installed on most LaTeX systems. The latest version and documentation
+% can be obtained at: 
+% http://www.ctan.org/pkg/graphicx
+% Another good source of documentation is "Using Imported Graphics in
+% LaTeX2e" by Keith Reckdahl which can be found at:
+% http://www.ctan.org/pkg/epslatex
+%
+% latex, and pdflatex in dvi mode, support graphics in encapsulated
+% postscript (.eps) format. pdflatex in pdf mode supports graphics
+% in .pdf, .jpeg, .png and .mps (metapost) formats. Users should ensure
+% that all non-photo figures use a vector format (.eps, .pdf, .mps) and
+% not a bitmapped formats (.jpeg, .png). The IEEE frowns on bitmapped formats
+% which can result in "jaggedy"/blurry rendering of lines and letters as
+% well as large increases in file sizes.
+%
+% You can find documentation about the pdfTeX application at:
+% http://www.tug.org/applications/pdftex
+
+
+
+
+
+
+% *** MATH PACKAGES ***
+%
+%\usepackage{amsmath}
+% A popular package from the American Mathematical Society that provides
+% many useful and powerful commands for dealing with mathematics.
+%
+% Note that the amsmath package sets \interdisplaylinepenalty to 10000
+% thus preventing page breaks from occurring within multiline equations. Use:
+%\interdisplaylinepenalty=2500
+% after loading amsmath to restore such page breaks as IEEEtran.cls normally
+% does. amsmath.sty is already installed on most LaTeX systems. The latest
+% version and documentation can be obtained at:
+% http://www.ctan.org/pkg/amsmath
+
+
+
+
+
+% *** SPECIALIZED LIST PACKAGES ***
+%
+%\usepackage{algorithmic}
+% algorithmic.sty was written by Peter Williams and Rogerio Brito.
+% This package provides an algorithmic environment fo describing algorithms.
+% You can use the algorithmic environment in-text or within a figure
+% environment to provide for a floating algorithm. Do NOT use the algorithm
+% floating environment provided by algorithm.sty (by the same authors) or
+% algorithm2e.sty (by Christophe Fiorio) as the IEEE does not use dedicated
+% algorithm float types and packages that provide these will not provide
+% correct IEEE style captions. The latest version and documentation of
+% algorithmic.sty can be obtained at:
+% http://www.ctan.org/pkg/algorithms
+% Also of interest may be the (relatively newer and more customizable)
+% algorithmicx.sty package by Szasz Janos:
+% http://www.ctan.org/pkg/algorithmicx
+
+
+
+
+% *** ALIGNMENT PACKAGES ***
+%
+%\usepackage{array}
+% Frank Mittelbach's and David Carlisle's array.sty patches and improves
+% the standard LaTeX2e array and tabular environments to provide better
+% appearance and additional user controls. As the default LaTeX2e table
+% generation code is lacking to the point of almost being broken with
+% respect to the quality of the end results, all users are strongly
+% advised to use an enhanced (at the very least that provided by array.sty)
+% set of table tools. array.sty is already installed on most systems. The
+% latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/array
+
+
+% IEEEtran contains the IEEEeqnarray family of commands that can be used to
+% generate multiline equations as well as matrices, tables, etc., of high
+% quality.
+
+
+
+
+% *** SUBFIGURE PACKAGES ***
+%\ifCLASSOPTIONcompsoc
+%  \usepackage[caption=false,font=footnotesize,labelfont=sf,textfont=sf]{subfig}
+%\else
+%  \usepackage[caption=false,font=footnotesize]{subfig}
+%\fi
+% subfig.sty, written by Steven Douglas Cochran, is the modern replacement
+% for subfigure.sty, the latter of which is no longer maintained and is
+% incompatible with some LaTeX packages including fixltx2e. However,
+% subfig.sty requires and automatically loads Axel Sommerfeldt's caption.sty
+% which will override IEEEtran.cls' handling of captions and this will result
+% in non-IEEE style figure/table captions. To prevent this problem, be sure
+% and invoke subfig.sty's "caption=false" package option (available since
+% subfig.sty version 1.3, 2005/06/28) as this is will preserve IEEEtran.cls
+% handling of captions.
+% Note that the Computer Society format requires a sans serif font rather
+% than the serif font used in traditional IEEE formatting and thus the need
+% to invoke different subfig.sty package options depending on whether
+% compsoc mode has been enabled.
+%
+% The latest version and documentation of subfig.sty can be obtained at:
+% http://www.ctan.org/pkg/subfig
+
+
+
+
+% *** FLOAT PACKAGES ***
+%
+%\usepackage{fixltx2e}
+% fixltx2e, the successor to the earlier fix2col.sty, was written by
+% Frank Mittelbach and David Carlisle. This package corrects a few problems
+% in the LaTeX2e kernel, the most notable of which is that in current
+% LaTeX2e releases, the ordering of single and double column floats is not
+% guaranteed to be preserved. Thus, an unpatched LaTeX2e can allow a
+% single column figure to be placed prior to an earlier double column
+% figure.
+% Be aware that LaTeX2e kernels dated 2015 and later have fixltx2e.sty's
+% corrections already built into the system in which case a warning will
+% be issued if an attempt is made to load fixltx2e.sty as it is no longer
+% needed.
+% The latest version and documentation can be found at:
+% http://www.ctan.org/pkg/fixltx2e
+
+
+%\usepackage{stfloats}
+% stfloats.sty was written by Sigitas Tolusis. This package gives LaTeX2e
+% the ability to do double column floats at the bottom of the page as well
+% as the top. (e.g., "\begin{figure*}[!b]" is not normally possible in
+	% LaTeX2e). It also provides a command:
+	%\fnbelowfloat
+	% to enable the placement of footnotes below bottom floats (the standard
+	% LaTeX2e kernel puts them above bottom floats). This is an invasive package
+	% which rewrites many portions of the LaTeX2e float routines. It may not work
+	% with other packages that modify the LaTeX2e float routines. The latest
+	% version and documentation can be obtained at:
+	% http://www.ctan.org/pkg/stfloats
+	% Do not use the stfloats baselinefloat ability as the IEEE does not allow
+	% \baselineskip to stretch. Authors submitting work to the IEEE should note
+	% that the IEEE rarely uses double column equations and that authors should try
+	% to avoid such use. Do not be tempted to use the cuted.sty or midfloat.sty
+	% packages (also by Sigitas Tolusis) as the IEEE does not format its papers in
+	% such ways.
+	% Do not attempt to use stfloats with fixltx2e as they are incompatible.
+	% Instead, use Morten Hogholm'a dblfloatfix which combines the features
+	% of both fixltx2e and stfloats:
+	%
+	% \usepackage{dblfloatfix}
+	% The latest version can be found at:
+	% http://www.ctan.org/pkg/dblfloatfix
+	
+	
+	
+	
+	%\ifCLASSOPTIONcaptionsoff
+	%  \usepackage[nomarkers]{endfloat}
+	% \let\MYoriglatexcaption\caption
+	% \renewcommand{\caption}[2][\relax]{\MYoriglatexcaption[#2]{#2}}
+	%\fi
+	% endfloat.sty was written by James Darrell McCauley, Jeff Goldberg and 
+	% Axel Sommerfeldt. This package may be useful when used in conjunction with 
+	% IEEEtran.cls'  captionsoff option. Some IEEE journals/societies require that
+	% submissions have lists of figures/tables at the end of the paper and that
+	% figures/tables without any captions are placed on a page by themselves at
+	% the end of the document. If needed, the draftcls IEEEtran class option or
+	% \CLASSINPUTbaselinestretch interface can be used to increase the line
+	% spacing as well. Be sure and use the nomarkers option of endfloat to
+	% prevent endfloat from "marking" where the figures would have been placed
+	% in the text. The two hack lines of code above are a slight modification of
+	% that suggested by in the endfloat docs (section 8.4.1) to ensure that
+	% the full captions always appear in the list of figures/tables - even if
+	% the user used the short optional argument of \caption[]{}.
+	% IEEE papers do not typically make use of \caption[]'s optional argument,
+	% so this should not be an issue. A similar trick can be used to disable
+	% captions of packages such as subfig.sty that lack options to turn off
+	% the subcaptions:
+	% For subfig.sty:
+	% \let\MYorigsubfloat\subfloat
+	% \renewcommand{\subfloat}[2][\relax]{\MYorigsubfloat[]{#2}}
+	% However, the above trick will not work if both optional arguments of
+	% the \subfloat command are used. Furthermore, there needs to be a
+	% description of each subfigure *somewhere* and endfloat does not add
+	% subfigure captions to its list of figures. Thus, the best approach is to
+	% avoid the use of subfigure captions (many IEEE journals avoid them anyway)
+	% and instead reference/explain all the subfigures within the main caption.
+	% The latest version of endfloat.sty and its documentation can obtained at:
+	% http://www.ctan.org/pkg/endfloat
+	%
+	% The IEEEtran \ifCLASSOPTIONcaptionsoff conditional can also be used
+	% later in the document, say, to conditionally put the References on a 
+	% page by themselves.
+	
+	
+	
+	
+	% *** PDF, URL AND HYPERLINK PACKAGES ***
+	%
+	%\usepackage{url}
+	% url.sty was written by Donald Arseneau. It provides better support for
+	% handling and breaking URLs. url.sty is already installed on most LaTeX
+	% systems. The latest version and documentation can be obtained at:
+	% http://www.ctan.org/pkg/url
+	% Basically, \url{my_url_here}.
+	
+	
+	
+	
+	
+	% *** Do not adjust lengths that control margins, column widths, etc. ***
+	% *** Do not use packages that alter fonts (such as pslatex).         ***
+	% There should be no need to do such things with IEEEtran.cls V1.6 and later.
+	% (Unless specifically asked to do so by the journal or conference you plan
+	% to submit to, of course. )
+	
+	
+	% correct bad hyphenation here
+	\hyphenation{op-tical net-works semi-conduc-tor}
+	\usepackage{xcolor}
+	\usepackage{amsfonts}
+	\usepackage{mathrsfs}
+	\usepackage{amsfonts}
+	\usepackage{amssymb}
+	\usepackage{graphicx}
+	\usepackage{epsfig}
+	\usepackage{epstopdf}
+	\usepackage{psfrag}
+	\usepackage{mathtools}
+	\usepackage{array}
+	\usepackage{subfigure}
+	\usepackage{float}
+	\usepackage{cite,graphicx,amsmath,amssymb,color}
+	\usepackage{stmaryrd}
+	\usepackage{multirow}
+	\usepackage{subfig}
+	\usepackage{graphicx,times,amsmath} % Add all your packages here
+	\usepackage{enumerate}
+	\usepackage{makecell}
+	
+	\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+	\usepackage{lettrine}
+	\usepackage{tabu}
+	\usepackage{booktabs}
+	\usepackage{color}
+	\usepackage{bm}
+    \usepackage{fontspec}
+    \usepackage{xeCJK}
+    \setCJKmainfont{Noto Sans CJK SC}
+
+	
+	\begin{document}
+		\bibliographystyle{IEEEtran}
+		%
+		% paper title
+		% Titles are generally capitalized except for words such as a, an, and, as,
+		% at, but, by, for, in, nor, of, on, or, the, to and up, which are usually
+		% not capitalized unless they are the first or last word of the title.
+		% Linebreaks \\ can be used within to get better formatting as desired.
+		% Do not put math or special symbols in the title.
+		\title{IMU-HOI++}
+		%
+		%
+		% author names and IEEE memberships
+		% note positions of commas and nonbreaking spaces ( ~ ) LaTeX will not break
+		% a structure at a ~ so this keeps an author's name from being broken across
+		% two lines.
+		% use \thanks{} to gain access to the first footnote area
+		% a separate \thanks must be used for each paragraph as LaTeX2e's \thanks
+		% was not built to handle multiple paragraphs
+		%
+		%
+		%\IEEEcompsocitemizethanks is a special \thanks that produces the bulleted
+		% lists the Computer Society journals use for "first footnote" author
+		% affiliations. Use \IEEEcompsocthanksitem which works much like \item
+		% for each affiliation group. When not in compsoc mode,
+		% \IEEEcompsocitemizethanks becomes like \thanks and
+		% \IEEEcompsocthanksitem becomes a line break with idention. This
+		% facilitates dual compilation, although admittedly the differences in the
+		% desired content of \author between the different types of papers makes a
+		% one-size-fits-all approach a daunting prospect. For instance, compsoc 
+		% journal papers have the author affiliations above the "Manuscript
+		% received ..."  text while in non-compsoc journals this is reversed. Sigh.
+		
+		\author{XXXXXXX,~\IEEEmembership{Graduate Student Member,~IEEE,}
+                
+			
+			% <-this % stops a space
+			\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem The work was supported by the National Natural Science Foundation of China under Grant 62273229.
+				\IEEEcompsocthanksitem XXXX are with the Department
+				of Electrical and Computer Engineering, Shanghai Jiao Tong University, Shanghai, China. \protect
+				% note need leading \protect in front of \\ to get a newline within \thanks as
+				% \\ is fragile and will error, could use \hfil\break instead.
+				E-mail: {XXXXX}@sjtu.edu.cn.  
+			\IEEEcompsocthanksitem The corresponding author is XXXX.}% <-this % stops an unwanted space
+			\thanks{Manuscript received XX, 2023; revised XXX, 2024.}
+   }
+		
+		% note the % following the last \IEEEmembership and also \thanks - 
+		% these prevent an unwanted space from occurring between the last author name
+		% and the end of the author line. i.e., if you had this:
+		% 
+		% \author{....lastname \thanks{...} \thanks{...} }
+		%                     ^------------^------------^----Do not want these spaces!
+		%
+		% a space would be appended to the last name and could cause every name on that
+		% line to be shifted left slightly. This is one of those "LaTeX things". For
+		% instance, "\textbf{A} \textbf{B}" will typeset as "A B" not "AB". To get
+		% "AB" then you have to do: "\textbf{A}\textbf{B}"
+		% \thanks is no different in this regard, so shield the last } of each \thanks
+	% that ends a line with a % and do not let a space in before the next \thanks.
+	% Spaces after \IEEEmembership other than the last one are OK (and needed) as
+	% you are supposed to have spaces between the names. For what it is worth,
+	% this is a minor point as most people would not even notice if the said evil
+	% space somehow managed to creep in.
+	
+	
+	
+	% The paper headers
+	\markboth{Journal of \LaTeX\ Class Files,~Vol.~14, No.~8, August~2015}%
+	{Shell \MakeLowercase{\textit{et al.}}: Bare Demo of IEEEtran.cls for Computer Society Journals}
+	% The only time the second header will appear is for the odd numbered pages
+	% after the title page when using the twoside option.
+	% 
+	% *** Note that you probably will NOT want to include the author's ***
+	% *** name in the headers of peer review papers.                   ***
+	% You can use \ifCLASSOPTIONpeerreview for conditional compilation here if
+	% you desire.
+	
+	
+	
+	% The publisher's ID mark at the bottom of the page is less important with
+	% Computer Society journal papers as those publications place the marks
+	% outside of the main text columns and, therefore, unlike regular IEEE
+	% journals, the available text space is not reduced by their presence.
+	% If you want to put a publisher's ID mark on the page you can do it like
+	% this:
+	%\IEEEpubid{0000--0000/00\$00.00~\copyright~2015 IEEE}
+	% or like this to get the Computer Society new two part style.
+	%\IEEEpubid{\makebox[\columnwidth]{\hfill 0000--0000/00/\$00.00~\copyright~2015 IEEE}%
+		%\hspace{\columnsep}\makebox[\columnwidth]{Published by the IEEE Computer Society\hfill}}
+	% Remember, if you use this you must call \IEEEpubidadjcol in the second
+	% column for its text to clear the IEEEpubid mark (Computer Society jorunal
+	% papers don't need this extra clearance.)
+	
+	
+	
+	% use for special paper notices
+	%\IEEEspecialpapernotice{(Invited Paper)}
+	
+	
+	
+	% for Computer Society papers, we must declare the abstract and index terms
+	% PRIOR to the title within the \IEEEtitleabstractindextext IEEEtran
+	% command as these need to go into the title area created by \maketitle.
+	% As a general rule, do not put math, special symbols or citations
+	% in the abstract or keywords.
+	\IEEEtitleabstractindextext{%
+		\begin{abstract}
+			Estim.
+		\end{abstract}
+		
+		% Note that keywords are not normally used for peerreview papers.
+		\begin{IEEEkeywords}
+			Wearable sensors, activity segmentation and recognition, contrastive learning, optimal transport theory, weakly supervised learning.
+	\end{IEEEkeywords}}
+	
+	
+	% make the title area
+	\maketitle
+	
+	
+	% To allow for easy dual compilation without having to reenter the
+	% abstract/keywords data, the \IEEEtitleabstractindextext text will
+	% not be used in maketitle, but will appear (i.e., to be "transported")
+	% here as \IEEEdisplaynontitleabstractindextext when the compsoc 
+	% or transmag modes are not selected <OR> if conference mode is selected 
+	% - because all conference papers position the abstract like regular
+	% papers do.
+	\IEEEdisplaynontitleabstractindextext
+	% \IEEEdisplaynontitleabstractindextext has no effect when using
+	% compsoc or transmag under a non-conference mode.
+	
+	
+	
+	% For peer review papers, you can put extra information on the cover
+	% page as needed:
+	% \ifCLASSOPTIONpeerreview
+	% \begin{center} \bfseries EDICS Category: 3-BBND \end{center}
+	% \fi
+	%
+	% For peerreview papers, this IEEEtran command inserts a page break and
+	% creates the second title. It will be ignored for other modes.
+	\IEEEpeerreviewmaketitle
+	
+	
+	
+	%\IEEEraisesectionheading{\section{Introduction}\label{sec:introduction}}
+\section{Introduction}
+	
+\IEEEPARstart{I}{n} recent years, 
+
+% In summary, the main contributions of this article are fourfold:
+% \begin{itemize}
+% \item We propose IMU-HOI++, a purely inertial framework for coherent human–object interaction motion capture, which jointly estimates full-body human motion, 6-DoF object trajectories, and interaction states from sparse body- and object-mounted IMUs.
+
+% \item We develop a contact-conscious inertial fusion architecture that integrates human kinematics, object inertial dynamics, and hand–object contact reasoning, improving long-horizon object tracking and preserving coherent human–object motion under sparse sensing.
+
+% \item Beyond the preliminary IMU-HOI framework, IMU-HOI++ introduces a pose-prior-guided contact estimation strategy that exploits reconstructed human motion as an implicit semantic cue for interaction transitions, enabling more reliable contact estimation and object-motion recovery.
+
+% \item We further introduce training-only object-mesh supervision and comprehensive experimental analyses. The proposed supervision enhances geometry-aware interaction modeling without requiring object meshes at inference time, while extensive ablations and representation analyses validate the effectiveness of the new extensions.
+% \end{itemize}
+
+In summary, this article substantially extends our preliminary IMU-HOI framework into IMU-HOI++, with four major contributions:
+
+\begin{itemize}
+\item We present IMU-HOI++, a purely inertial framework for coherent human--object interaction motion capture, jointly recovering full-body human motion, object trajectories, and interaction states from sparse body- and object-mounted IMUs. Running causally online and mesh-free in both training and inference, IMU-HOI++ stays accurate and stable throughout minute-long interactions on which the preliminary IMU-HOI collapses, and its interaction modules plug into existing sparse-IMU mocap backbones, extending them from isolated humans to full human--object interaction.
+
+\item We introduce pose-prior-guided contact estimation, which turns the reconstructed full-body motion into a cue for hand--object interaction. By factorizing contact through object motion and reasoning over full-body pose dynamics, palm kinematics, and rotation-invariant hand--object coupling cues, it delivers clean, decisive contact transitions and the best contact F1 on all five benchmarks.
+
+\item We develop closed-loop object translation for long-horizon robustness. A shared grasp predictor reads back the estimated object state and the forearm--object relative rotation to track evolving grasps, while contact-driven fusion with an IMU-certified static gate binds the object to the hands while held and to its resting pose once released, suppressing dead-reckoning drift.
+
+\item We significantly expand the evaluation with HODome and PAHOI, stronger baselines, comprehensive ablations, representation analyses, and long-horizon robustness studies. IMU-HOI++ achieves the lowest hand--object and root-translation errors on all five benchmarks, and reduces the object and hand--object errors of the preliminary version by 67.7\% and 74.8\% on average.
+\end{itemize}
+	
+\section{Related Work}
+
+
+
+Additionally, recent studies further emphasize the integration of scene context and historical motion to produce plausible human motion~\cite{xuan2023narrator, lou2024multimodal}. 
+	
+\section{Preliminaries}
+XXXXX
+	
+	
+	
+\section{Method}
+% 增加身体部位区分 估计与不确定性估计
+% 
+
+\section{Experiments}
+
+\subsection{Experimental Setup}
+\subsubsection{Datasets and Preprocessing}
+\subsubsection{Evaluation Metrics}
+\subsubsection{Compared Methods}
+\subsubsection{Implementation Details}
+
+\subsection{Comparison with Existing Methods}
+\subsubsection{Quantitative Comparison}
+done
+%这里可以加一些IMUHOI和++的变体，相当于总体消融也合并一起
+%IMU-HOI 和 IMU-HOI++中间，补充IMU-HOI++ wo.VC, IMU-HOI++ wo.OT, IMU-HOI++ wo. refine 类似这样，我还想这张表要不然就不加人体的指标
+%或者单独加一个总体消融实验，相当于IMU-HOI的增长
+%下面那个plug-in加人体指标和HOI指标
+\subsubsection{Plug-in Performance Comparison}
+done
+\subsubsection{Qualitative Comparison}
+doing（多数据集多方法整合可视化对比）
+
+\subsection{Analysis of Pose-Prior-Guided Contact Estimation}
+\subsubsection{Ablation of Pose Priors and Contact Factorization}
+done:分离创新点和身体部位消融不明显，改为对比IMUHOI的不同接触指标
+% 分析人体姿态先验、条件接触概率等核心设计的贡献，并研究不同身体部位信息对接触预测的影响。
+\subsubsection{Analysis of Interaction Pose Encoding}
+doing: 找办法聚类可视化
+%通过特征空间聚类或降维可视化，分析不同交互状态下的 pose encoding，验证其对接触状态的区分能力
+\subsubsection{Contact Transition Characteristics}
+done，加斜率数值
+%分析接触建立和释放过程中的预测响应曲线、转换速度及边界清晰度，验证 contact prediction 的时序特性。
+\subsubsection{Downstream Sensitivity to Contact Errors}
+done
+
+\subsection{Analysis of Closed-Loop Object Translation}
+\subsubsection{Ablation of Core Components}
+done:w/o 反馈、w/o biclose，新旧模型w/o GT接触；指标增加双手交互帧误差
+
+\subsubsection{Long-Horizon Drift and Tracking Stability}
+done: 这里可以画误差和序列长度的关系，具体序列曲线放在下面mamba对比里
+
+\subsubsection{Performance across Interaction Modes}
+doing
+% 评估单手持物、双手协同、模式切换？的性能表现？
+\subsubsection{Sensitivity to Object Position Perturbations}
+done
+
+\subsection{Generalization and Practical Evaluation}
+\subsubsection{Cross-Dataset Generalization}
+done
+\subsubsection{Comparison of Temporal Modeling Architectures}
+doing: 所有指标对比以及长序列误差对比分析统计
+\subsubsection{Computational Efficiency and Latency}
+doing
+
+
+% ---------------- Table 1: Object-centric metrics ----------------
+% uniform column widths: tweak \cw if needed
+\newcommand{\cw}{0.88cm}                 % each metric column width
+\newcommand{\mw}{1.5cm}                  % Methods column width
+\newcolumntype{C}{>{\centering\arraybackslash}m{\cw}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}m{\mw}}
+
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:sota_object_metrics; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{3.1cm}  % wider Methods column in this table only (the cross rows' names)
+\caption{Comparison of object-centric performance on five HOI datasets. Numbers are lower-is-better. Best in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:sota_object_metrics}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{15}{C}}
+\toprule
+& \multicolumn{3}{c}{OMOMO} & \multicolumn{3}{c}{$IMHD^{2}$} & \multicolumn{3}{c}{BEHAVE} & \multicolumn{3}{c}{HODOME} & \multicolumn{3}{c}{PAHOI} \\
+\cmidrule(lr){2-4}
+\cmidrule(lr){5-7}
+\cmidrule(lr){8-10}
+\cmidrule(lr){11-13}
+\cmidrule(lr){14-16}
+\textbf{Methods}
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter \\
+\midrule
+
+DIP*
+& 66.63 & 68.61 & 1.90
+& 274.25 & 269.31 & 10.04
+& 88.10 & 95.99 & 2.05
+& 162.36 & 171.92 & 2.08
+& 26.61 & 31.42 & 1.05 \\
+
+TIP*
+& 34.64 & 35.81 & 1.44
+& 276.28 & 263.04 & \textbf{6.32}
+& 126.25 & 134.08 & \textbf{1.47}
+& 198.22 & 206.24 & 1.58
+& 14.97 & 17.97 & \textbf{0.95} \\
+
+TransPose*
+& 26.24 & 33.15 & \textbf{1.36}
+& 356.46 & 355.15 & 7.74
+& 84.91 & 100.96 & 1.54
+& 169.37 & 178.94 & \textbf{1.44}
+& 12.77 & 23.59 & 1.02 \\
+
+GlobalPose*
+& 18.91 & 20.51 & 1.80
+& 266.77 & 258.18 & 9.26
+& 83.90 & 97.58 & 2.40
+& 116.14 & 128.71 & 2.33
+& \textbf{8.71} & 12.05 & 1.58 \\
+
+IMUHOI
+& 17.84 & 15.04 & 5.70
+& 103.24 & 97.49 & 8.97
+& 95.45 & 79.90 & 3.24
+& 81.24 & 58.91 & 3.83
+& 12.72 & 11.02 & 2.75 \\
+
+\midrule
+IMUHOI VC + Our OT
+& 12.63 & \textbf{8.98} & 4.53
+& 35.13 & 20.65 & 14.29
+& 24.10 & 18.81 & 5.95
+& 25.34 & 16.97 & 4.33
+& 9.21 & \textbf{6.95} & 2.77 \\
+
+Our VC + IMUHOI OT
+& 15.13 & 14.37 & 3.33
+& 85.08 & 51.87 & 10.12
+& 67.84 & 76.24 & 2.05
+& 29.92 & 24.16 & 5.94
+& 11.59 & 10.90 & 1.69 \\
+
+\textbf{IMUHOI++}
+& \textbf{12.58} & 9.31 & 4.44
+& \textbf{32.11} & \textbf{16.53} & 12.24
+& \textbf{21.60} & \textbf{16.63} & 4.17
+& \textbf{24.79} & \textbf{16.67} & 4.37
+& 9.18 & 7.08 & 2.92 \\
+
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+
+
+
+
+% ---------------- Table 2: Human motion metrics ----------------
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:sota_human_metrics; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\caption{Comparison of human motion estimation performance on five HOI datasets. Numbers are lower-is-better. Best in \textbf{bold}. DIP uses ground-truth root translation, indicated by ``-''.}
+\vspace{-3mm}
+\label{tab:sota_human_metrics}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{20}{C}}
+\toprule
+& \multicolumn{4}{c}{OMOMO}
+& \multicolumn{4}{c}{$IMHD^{2}$}
+& \multicolumn{4}{c}{BEHAVE}
+& \multicolumn{4}{c}{HODOME}
+& \multicolumn{4}{c}{PAHOI} \\
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-9}
+\cmidrule(lr){10-13}
+\cmidrule(lr){14-17}
+\cmidrule(lr){18-21}
+\textbf{Methods}
+& Ang Err & Pos Err & Root & Jitter
+& Ang Err & Pos Err & Root & Jitter
+& Ang Err & Pos Err & Root & Jitter
+& Ang Err & Pos Err & Root & Jitter
+& Ang Err & Pos Err & Root & Jitter \\
+\midrule
+
+DIP*
+& 4.56 & 3.94 & - & 4.68
+& 6.51 & 6.56 & - & 3.75
+& 6.12 & 3.96 & - & 9.82
+& 7.27 & 7.82 & - & 3.43
+& 3.29 & 3.09 & - & 4.40 \\
+
+TIP*
+& 3.86 & 3.55 & 11.38 & 8.45
+& 6.01 & 5.42 & 48.87 & 6.82
+& \textbf{5.74} & 4.01 & 27.28 & 15.65
+& 5.43 & 4.22 & 28.00 & 6.14
+& 2.89 & 2.78 & 7.42 & 6.67 \\
+
+TransPose*
+& 4.62 & 3.67 & 15.28 & 7.55
+& 5.90 & 4.47 & 29.94 & 6.98
+& 6.09 & 3.67 & 23.92 & 16.85
+& 5.41 & 3.71 & 33.05 & 6.42
+& 3.11 & 2.61 & 15.16 & 7.19 \\
+
+GlobalPose*
+& \textbf{3.81} & \textbf{2.46} & 7.17 & 3.61
+& \textbf{5.74} & 4.85 & 43.12 & 3.59
+& 5.84 & \textbf{3.24} & 20.84 & 6.05
+& \textbf{5.07} & \textbf{3.17} & 23.69 & 2.91
+& \textbf{2.51} & \textbf{1.81} & 6.65 & 2.75 \\
+
+IMUHOI
+& 4.53 & 2.99 & 7.17 & \textbf{2.72}
+& 6.94 & 4.64 & 21.56 & \textbf{2.30}
+& 6.49 & 3.72 & 26.67 & \textbf{3.73}
+& 5.89 & 3.56 & 39.31 & \textbf{2.37}
+& 2.84 & 2.07 & 6.99 & \textbf{1.77} \\
+
+\textbf{IMUHOI++}
+& 4.39 & 2.99 & \textbf{5.95} & 2.93
+& 6.46 & \textbf{4.24} & \textbf{21.37} & 2.31
+& 6.32 & 3.68 & \textbf{16.19} & 3.99
+& 5.84 & 3.61 & \textbf{20.18} & 2.57
+& 2.82 & 2.06 & \textbf{5.05} & 1.91 \\
+
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+
+
+% ---------------- Table 3: plug-in ----------------
+% X* rows reuse Tables 1-2; "+ Our VC & OT" rows: our VC and OT retrained on X's frozen online pose
+% (outputs/IMUHOI++/RNN_cano/hp_plugin_20261105). Bold = better of each pair.
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:plug_backbone; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{3.1cm}
+\caption{Plugging our VC and OT modules into off-the-shelf sparse-IMU human pose estimators on five HOI datasets. X*: the method with its own object head; X* + Our VC \& OT: our VC and OT trained on the frozen online pose output of X. IMUHOI++ with its own human pose module is listed for reference. Numbers are lower-is-better. The better result of each pair is in \textbf{bold}. DIP uses ground-truth root translation, indicated by ``-''.}
+\vspace{-3mm}
+\label{tab:plug_backbone}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{20}{C}}
+\toprule
+& \multicolumn{4}{c}{OMOMO}
+& \multicolumn{4}{c}{$IMHD^{2}$}
+& \multicolumn{4}{c}{BEHAVE}
+& \multicolumn{4}{c}{HODOME}
+& \multicolumn{4}{c}{PAHOI} \\
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-9}
+\cmidrule(lr){10-13}
+\cmidrule(lr){14-17}
+\cmidrule(lr){18-21}
+\textbf{Methods}
+& Obj Err & HOI Err & Pos Err & Root
+& Obj Err & HOI Err & Pos Err & Root
+& Obj Err & HOI Err & Pos Err & Root
+& Obj Err & HOI Err & Pos Err & Root
+& Obj Err & HOI Err & Pos Err & Root \\
+\midrule
+
+DIP*
+& 66.63 & 68.61 & 3.94 & -
+& 274.25 & 269.31 & 6.56 & -
+& 88.10 & 95.99 & 3.96 & -
+& 162.36 & 171.92 & 7.82 & -
+& 26.61 & 31.42 & 3.09 & - \\
+
+DIP* +  Plug-in
+& \textbf{11.35} & \textbf{9.97} & \textbf{3.45} & -
+& \textbf{24.42} & \textbf{16.05} & \textbf{5.99} & -
+& \textbf{16.20} & \textbf{15.64} & \textbf{3.76} & -
+& \textbf{25.02} & \textbf{20.42} & \textbf{6.51} & -
+& \textbf{9.94} & \textbf{8.23} & \textbf{2.93} & - \\
+
+\midrule
+TIP*
+& 34.64 & 35.81 & 3.55 & 11.38
+& 276.28 & 263.04 & 5.42 & 48.87
+& 126.25 & 134.08 & 4.01 & 27.28
+& 198.22 & 206.24 & 4.22 & 28.00
+& 14.97 & 17.97 & 2.78 & 7.42 \\
+
+TIP* +  Plug-in
+& \textbf{14.74} & \textbf{10.07} & \textbf{3.42} & \textbf{10.61}
+& \textbf{57.15} & \textbf{15.80} & \textbf{5.39} & \textbf{48.62}
+& \textbf{28.49} & \textbf{17.00} & \textbf{3.94} & \textbf{26.94}
+& \textbf{28.73} & \textbf{16.58} & \textbf{4.15} & \textbf{27.68}
+& \textbf{10.67} & \textbf{7.78} & \textbf{2.51} & \textbf{6.73} \\
+
+\midrule
+TransPose*
+& 26.24 & 33.15 & 3.67 & 15.28
+& 356.46 & 355.15 & \textbf{4.47} & 29.94
+& 84.91 & 100.96 & 3.67 & 23.92
+& 169.37 & 178.94 & 3.71 & 33.05
+& \textbf{12.77} & 23.59 & 2.61 & 15.16 \\
+
+TransPose* +  Plug-in
+& \textbf{16.13} & \textbf{9.65} & \textbf{3.23} & \textbf{11.99}
+& \textbf{37.78} & \textbf{15.78} & 4.49 & \textbf{29.82}
+& \textbf{25.82} & \textbf{16.76} & \textbf{3.57} & \textbf{23.02}
+& \textbf{32.49} & \textbf{16.98} & \textbf{3.58} & \textbf{31.73}
+& 13.00 & \textbf{7.81} & \textbf{2.44} & \textbf{10.53} \\
+
+\midrule
+GlobalPose*
+& 18.91 & 20.51 & 2.46 & 7.17
+& 266.77 & 258.18 & \textbf{4.85} & 43.12
+& 83.90 & 97.58 & 3.24 & 20.84
+& 116.14 & 128.71 & 3.17 & 23.69
+& \textbf{8.71} & 12.05 & 1.81 & 6.65 \\
+
+GlobalPose* +  Plug-in
+& \textbf{11.38} & \textbf{8.42} & \textbf{2.42} & \textbf{6.71}
+& \textbf{48.22} & \textbf{15.47} & \textbf{4.85} & \textbf{42.32}
+& \textbf{23.76} & \textbf{16.73} & \textbf{3.19} & \textbf{20.52}
+& \textbf{25.37} & \textbf{16.69} & \textbf{3.14} & \textbf{23.44}
+& 9.19 & \textbf{6.92} & \textbf{1.80} & \textbf{5.90} \\
+
+\midrule
+\textbf{IMUHOI++}
+& 12.58 & 9.31 & 2.99 & 5.95
+& 32.11 & 16.53 & 4.24 & 21.37
+& 21.60 & 16.63 & 3.68 & 16.19
+& 24.79 & 16.67 & 3.61 & 20.18
+& 9.18 & 7.08 & 2.06 & 5.05 \\
+
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+% ---------------- Table ? ----------------
+% vc abalation
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:vc_ablation; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\caption{Effect of the VC module. IMUHOI: our pipeline with the VC of IMUHOI. Best in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:vc_ablation}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\small
+\begin{tabular}{l*{10}{c}}
+\toprule
+& \multicolumn{2}{c}{OMOMO}
+& \multicolumn{2}{c}{$IMHD^{2}$}
+& \multicolumn{2}{c}{BEHAVE}
+& \multicolumn{2}{c}{HODOME}
+& \multicolumn{2}{c}{PAHOI} \\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+\cmidrule(lr){8-9}
+\cmidrule(lr){10-11}
+\textbf{Metrics}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours} \\
+\midrule
+
+Left-hand F1 $\uparrow$
+& 90.9 & \textbf{95.5}
+& 81.3 & \textbf{90.5}
+& 80.2 & \textbf{84.2}
+& 87.2 & \textbf{91.0}
+& 91.5 & \textbf{92.8} \\
+
+Right-hand F1 $\uparrow$
+& 91.6 & \textbf{95.8}
+& 94.7 & \textbf{96.1}
+& 79.9 & \textbf{84.5}
+& 89.7 & \textbf{91.9}
+& \textbf{92.9} & 92.8 \\
+
+Obj-motion F1 $\uparrow$
+& 95.4 & \textbf{98.1}
+& 69.9 & \textbf{70.7}
+& 89.5 & \textbf{92.1}
+& 89.2 & \textbf{93.7}
+& 95.1 & \textbf{96.1} \\
+
+Joint Acc $\uparrow$
+& 82.5 & \textbf{90.7}
+& 72.9 & \textbf{85.0}
+& 72.1 & \textbf{79.9}
+& 82.9 & \textbf{88.5}
+& 86.6 & \textbf{88.4} \\
+
+Seg-F1@50 $\uparrow$
+& 58.3 & \textbf{84.2}
+& 9.9 & \textbf{36.9}
+& 16.5 & \textbf{34.1}
+& 33.6 & \textbf{44.4}
+& 82.0 & \textbf{82.2} \\
+
+Event F1 $\uparrow$
+& 53.6 & \textbf{81.5}
+& 4.1 & \textbf{22.5}
+& 13.2 & \textbf{29.6}
+& 23.5 & \textbf{32.8}
+& 77.0 & \textbf{77.2} \\
+
+Obj Err (cm) $\downarrow$
+& 12.63 & \textbf{12.58}
+& 35.13 & \textbf{32.11}
+& 24.10 & \textbf{21.60}
+& 25.34 & \textbf{24.79}
+& 9.21 & \textbf{9.18} \\
+
+HOI Err (cm) $\downarrow$
+& \textbf{8.98} & 9.31
+& 20.65 & \textbf{16.53}
+& 18.81 & \textbf{16.63}
+& 16.97 & \textbf{16.67}
+& \textbf{6.95} & 7.08 \\
+
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table*}
+
+
+% ---------------- Figure 5.3.3 ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/vc_response_curves.pdf}
+  \caption{Contact response around ground-truth interaction events on OMOMO, BEHAVE and HODOME.
+  Each curve averages the predicted probability (hand contact in the first two columns, object motion in the
+  last two) over all test events, aligned at the ground-truth onset or offset (frame 0, 30\,fps); bands show
+  95\% confidence intervals from a sequence-level bootstrap. The gray band marks the 10-frame look-ahead, in
+  which the sliding window already contains the event. IMUHOI++ w/ IMUHOI VC replaces only our VC module with
+  that of IMUHOI. Numbers give the peak slope of each curve (probability per frame; steepest 5-frame
+  least-squares slope within $[-10, +15]$ frames, drawn as a tangent); the factor in parentheses is IMUHOI++
+  relative to IMUHOI.}
+  \label{fig:vc_response}
+\end{figure*}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/contact_sensitivity_obj.pdf}
+  \caption{Sensitivity of IMUHOI++ to contact errors. We replace the contact output of the VC with corrupted
+    contact and plot the resulting increase in Obj Err (cm). Top: ground-truth (GT) contact with every onset or
+    every release shifted by up to 30 frames (1\,s); negative shifts are early. Bottom: flicker, i.e., random
+    3--10-frame runs inverted on a growing fraction of the frames, applied to GT contact (increase over exact GT
+    contact) or to the VC's own prediction (increase over the real VC). Dotted line: gap between the real VC and
+    exact GT contact. Bands: 95\% bootstrap intervals over test sequences.}
+  \label{fig:contact_sensitivity}
+\end{figure*}
+
+% ---------------- Table ? ----------------
+% 泛化性分析
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:cross_dataset; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\caption{Cross-dataset generalization of our method: trained on OMOMO only and tested on the OMOMO test set and on each other dataset without fine-tuning. Lower is better.}
+\vspace{-3mm}
+\label{tab:cross_dataset}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\small
+\begin{tabular}{l*{7}{c}}
+\toprule
+\textbf{Dataset} & Obj Err & HOI Err & MPJPE & MPJRE & Root Err & Jitter & Obj Jitter \\
+& (cm) & (cm) & (cm) & (deg) & (cm) & (mm/f$^2$) & (mm/f$^2$) \\
+\midrule
+OMOMO & 12.58 & 9.31 & 2.99 & 4.39 & 5.95 & 2.93 & 4.44 \\
+IMHD & 50.76 & 31.84 & 9.68 & 12.59 & 28.28 & 3.68 & 22.45 \\
+BEHAVE & 32.49 & 26.38 & 7.06 & 9.13 & 27.88 & 5.02 & 8.39 \\
+HODome & 35.71 & 26.84 & 7.98 & 11.02 & 27.42 & 3.35 & 6.29 \\
+PAHOI & 19.24 & 14.63 & 5.16 & 6.56 & 10.39 & 2.68 & 3.48 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+% ---------------- Table ? ----------------
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:ablation_heads; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\caption{Ablation of the OT module on five HOI datasets. Lower is better; best in \textbf{bold}. w/o adaptive expert fusion: a shared predictor with fixed closed-form fusion weights replaces the per-hand FK experts, the learned four-way gate guided by the closed-form physical prior, and the fused-HOI loss. w/o object-state modelling: no closed-loop object-state feedback (forearm--object rotation, FK $\alpha$--$\beta$ filter), no static candidate with its IMU stationarity gate, and no bimanual closure. Bi-HOI: HOI Err on the frames in which both hands are in GT contact. IMUHOI as in Table~\ref{tab:sota_object_metrics}.}
+\vspace{-3mm}
+\label{tab:ablation_heads}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l*{20}{c}}
+\toprule
+& \multicolumn{4}{c}{OMOMO} & \multicolumn{4}{c}{$IMHD^{2}$} & \multicolumn{4}{c}{BEHAVE} & \multicolumn{4}{c}{HODOME} & \multicolumn{4}{c}{PAHOI} \\
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-9}
+\cmidrule(lr){10-13}
+\cmidrule(lr){14-17}
+\cmidrule(lr){18-21}
+\textbf{Methods}
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter \\
+\midrule
+IMUHOI
+& 17.84 & 15.04 & 15.28 & 5.70
+& 103.24 & 97.49 & 46.72 & \textbf{8.97}
+& 95.45 & 79.90 & 75.64 & \textbf{3.24}
+& 81.24 & 58.91 & 59.94 & \textbf{3.83}
+& 12.72 & 11.02 & 12.42 & \textbf{2.75} \\
+\midrule
+w/o adaptive expert fusion
+& 13.33 & 10.48 & 11.09 & 4.79
+& 31.78 & 16.43 & 16.63 & 12.89
+& 22.88 & 17.14 & \textbf{15.19} & 5.75
+& 25.96 & 17.99 & 16.69 & 5.29
+& 9.64 & 8.20 & 8.96 & 3.21 \\
+w/o object-state modelling
+& 13.62 & 10.64 & 11.28 & 7.21
+& \textbf{30.96} & \textbf{15.79} & 17.22 & 27.02
+& 27.31 & 21.47 & 20.52 & 6.90
+& 28.48 & 21.02 & 20.02 & 15.99
+& 9.32 & 7.25 & \textbf{7.90} & 4.26 \\
+\textbf{IMUHOI++}
+& \textbf{12.58} & \textbf{9.31} & \textbf{9.82} & \textbf{4.44}
+& 32.11 & 16.53 & \textbf{16.44} & 12.24
+& \textbf{21.60} & \textbf{16.63} & 15.36 & 4.17
+& \textbf{24.79} & \textbf{16.67} & \textbf{15.86} & 4.37
+& \textbf{9.18} & \textbf{7.08} & 8.01 & 2.92 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+% ---------------- Figure: long-horizon drift ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/drift_long_horizon.pdf}
+  \caption{Errors over time on the three datasets with minute-long test sequences (IMHD 15, BEHAVE 59 and HODOME
+    36 sequences). For each sequence, the per-frame Obj Err, HOI Err (ground-truth contact frames only) and Root
+    Err are averaged in 1-s bins; lines show the median over sequences and bands the interquartile range (IMUHOI++
+    and IMUHOI). Curves end once fewer than 10 sequences (or 20\% of them, whichever is more) remain. Models and
+    protocol as in Table~\ref{tab:sota_object_metrics}; the two cross pipelines exchange the VC or the OT stage
+    between IMUHOI and IMUHOI++. IMUHOI trains its OT stage jointly with the pose network, so the pipelines with
+    IMUHOI's OT also differ in Root Err.}
+  \label{fig:drift}
+\end{figure*}
+
+% ---------------- Table: long-horizon drift (generated: paper_table.tex) ----------------
+% B1 long-horizon drift (experiments/08_error_drift_curves, scripts/drift_b1/make_paper_drift.py);
+% medians over test sequences; same checkpoints as tab:sota_object_metrics (new full, seed 42, final).
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{3.1cm}  % wide Methods column (the swap rows' names), as in tab:sota_object_metrics
+\caption{Long-horizon drift on the three datasets with minute-long test sequences (median length 47--60\,s). 10\,s and 45\,s: error of each sequence averaged over the 1-s window ending at that time, in cm. Slope: least-squares slope of a sequence's per-frame error after its first 2\,s, in cm per 100 frames (HOI Err on ground-truth contact frames only). All values are medians over test sequences; models and protocol as in Table~\ref{tab:sota_object_metrics}. Lowest error in \textbf{bold}. On IMHD, the Obj Err of IMUHOI exceeds 40\,cm within the first 5\,s and then saturates, which keeps its slope low.}
+\vspace{-3mm}
+\label{tab:drift}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{15}{C}}
+\toprule
+& \multicolumn{5}{c}{$IMHD^{2}$} & \multicolumn{5}{c}{BEHAVE} & \multicolumn{5}{c}{HODOME} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(lr){12-16}
+& \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} & \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} & \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}\cmidrule(lr){12-14}\cmidrule(lr){15-16}
+\textbf{Methods}
+& 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope \\
+\midrule
+IMUHOI
+& 54.77 & 82.26 & 0.34 & 60.01 & 0.04
+& 50.55 & 96.53 & 4.70 & 41.15 & 1.39
+& 41.92 & 68.71 & 3.03 & 26.30 & $-$0.10 \\
+\midrule
+IMUHOI VC + Our OT
+& 21.99 & 33.91 & 0.73 & 14.19 & $-$0.01
+& 19.01 & 30.74 & 1.26 & 22.19 & 0.24
+& \textbf{16.52} & 29.88 & 1.07 & 14.09 & 0.06 \\
+Our VC + IMUHOI OT
+& 32.32 & 86.54 & 5.05 & 21.62 & 0.13
+& 34.59 & 73.75 & 4.35 & 55.70 & 3.94
+& 21.96 & 32.90 & 1.24 & 18.83 & $-$0.03 \\
+\textbf{IMUHOI++}
+& \textbf{19.72} & \textbf{29.40} & 0.78 & \textbf{12.74} & 0.02
+& \textbf{15.30} & \textbf{29.36} & 1.37 & \textbf{18.93} & 0.21
+& 16.78 & \textbf{27.40} & 1.07 & \textbf{12.76} & 0.05 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+%---------------- Figure: object-state perturbation ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/perturbation_recovery.pdf}
+  \caption{Recovery from a displaced object state. At a random frame, the published object position is displaced by
+    20\,cm in a random direction, and $r$ is the fraction of the displacement retained in the closed-loop object
+    state (median over events; bands: interquartile range). All methods share the same events; panel titles give
+    their number. (a) Events with a hand in ground-truth contact at the injection, against the time since the
+    injection (logarithmic axis). Dotted lines mark multiples of 59 frames, where the sliding window starts at the
+    displaced frame or at a frame displaced by an earlier echo. (b) Events without contact at the injection, aligned
+    to the next ground-truth contact onset; datasets with fewer than 30 events that reach contact within 10\,s are
+    not plotted. Curves end where fewer than half of the events remain observable. w/o object-state modelling as in
+    Table~\ref{tab:ablation_heads}.}
+  \label{fig:perturbation}
+\end{figure*}
+
+
+
+	
+\bibliography{ref}
+	
+	
+	% if have a single appendix:
+	%\appendix[Proof of the Zonklar Equations]
+	% or
+	%\appendix  % for no appendix heading
+	% do not use \section anymore after \appendix, only \section*
+	% is possibly needed
+	
+	% use appendices with more than one appendix
+	% then use \section to start each appendix
+	% you must declare a \section before using any
+	% \subsection or using \label (\appendices by itself
+	% starts a section numbered zero.)
+	%
+	
+	
+	%\appendices
+	%\section{Proof of the First Zonklar Equation}
+	%Appendix one text goes here.
+	
+	% you can choose not to have a title for an appendix
+	% if you want by leaving the argument blank
+	%\section{}
+	%Appendix two text goes here.
+	
+	
+	% use section* for acknowledgment
+	\ifCLASSOPTIONcompsoc
+	% The Computer Society usually uses the plural form
+	%\section*{Acknowledgments}
+	%\else
+	% regular IEEE prefers the singular form
+	%\section*{Acknowledgment}
+	%\fi
+	
+	
+	
+	% Can use something like this to put references on a page
+	% by themselves when using endfloat and the captionsoff option.
+	\ifCLASSOPTIONcaptionsoff
+	\newpage
+	\fi
+	
+	
+	
+	% trigger a \newpage just before the given reference
+	% number - used to balance the columns on the last page
+	% adjust value as needed - may need to be readjusted if
+	% the document is modified later
+	%\IEEEtriggeratref{8}
+	% The "triggered" command can be changed if desired:
+	%\IEEEtriggercmd{\enlargethispage{-5in}}
+	
+	% references section
+	
+	% can use a bibliography generated by BibTeX as a .bbl file
+	% BibTeX documentation can be easily obtained at:
+	% http://mirror.ctan.org/biblio/bibtex/contrib/doc/
+	% The IEEEtran BibTeX style support page is at:
+	% http://www.michaelshell.org/tex/ieeetran/bibtex/
+	%\bibliographystyle{IEEEtran}
+	% argument is your BibTeX string definitions and bibliography database(s)
+	%\bibliography{IEEEabrv,../bib/paper}
+	%
+	% <OR> manually copy in the resultant .bbl file
+	% set second argument of \begin to the number of references
+	% (used to reserve space for the reference number labels box)
+	% \begin{thebibliography}{1}
+		
+		% \bibitem{IEEEhowto:kopka}
+		% H.~Kopka and P.~W. Daly, \emph{A Guide to \LaTeX}, 3rd~ed.\hskip 1em plus
+		%   0.5em minus 0.4em\relax Harlow, England: Addison-Wesley, 1999.
+		
+		% \end{thebibliography}
+	
+	% biography section
+	% 
+	% If you have an EPS/PDF photo (graphicx package needed) extra braces are
+	% needed around the contents of the optional argument to biography to prevent
+	% the LaTeX parser from getting confused when it sees the complicated
+	% \includegraphics command within an optional argument. (You could create
+	% your own custom macro containing the \includegraphics command to make things
+	% simpler here.)
+	%\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{mshell}}]{Michael Shell}
+	% or if you just want to reserve a space for a photo:
+	
+	% \begin{IEEEbiography}{Michael Shell}
+		% Biography text here.
+		% \end{IEEEbiography}
+	
+	% if you will not have a photo at all:
+	% \begin{IEEEbiographynophoto}{John Doe}
+		% Biography text here.
+		% \end{IEEEbiographynophoto}
+	
+	% insert where needed to balance the two columns on the last page with
+	% biographies
+	%\newpage
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{xspc1}}]{Songpengcheng Xia}
+	% 	(Student Member. IEEE) received the B.S. degree in navigation engineering from Wuhan University, Wuhan, China, in 2019. He is currently pursuing the Ph.D. degree with Shanghai Jiao Tong University, Shanghai, China. His current research interests include machine learning, inertial navigation, multi-sensor fusion and sensor-based human activity recognition.
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Lei_Chu}}]{Lei Chu}
+	% 	(Senior Member, IEEE) received the
+	% 	Ph.D. degree from Shanghai Jiao Tong University
+	% 	(SJTU) in December 2019. He has been a full-time
+	% 	Research Scholar with the University of Southern
+	% 	California, Los Angeles, CA, USA, hosted by
+	% 	Prof. Andreas F. Molisch, since 2021. Before that,
+	% 	he was a senior research associate with the School of Electronics, Information, and Electrical Engineering,
+	% 	SJTU. He has contributed
+	% 	to three book chapters, authored over fifty papers in refereed
+	% 	journals/conferences, and issued several patents. His current research focuses on merging learning theory with neural network optimization for wireless communications and intelligent sensing. He serves as a regular reviewer for dozens of IEEE journals and
+	% 	conferences. He is an associate/academic editor for \textit{IET Electrical Systems in Transportation, Wiley Journal of Sensors, Journal of Artificial Intelligence and Big Data}.
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Ling_Pei}}]{Ling Pei}
+	% 	(Senior Member, IEEE) received the Ph.D. degree from Southeast University, Nanjing, China, in 2007. From 2007 to 2013, he was a Specialist Research Scientist with the Finnish Geospatial Research Institute. He is currently a Professor at the School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University. He has authored or co-authored over 100 scientific papers. He is also an inventor of 25 patents and pending patents. His main research is in the areas of indoor/outdoor seamless positioning, ubiquitous computing, wireless positioning, Bio-inspired navigation, context-aware applications, location-based services, and navigation of unmanned systems. Dr. Pei was a recipient of the Shanghai Pujiang Talent in 2014 and ranked as the World's Top 2\% scientists by Stanford University in 2022.
+	% \end{IEEEbiography}
+
+ %        \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{YJR.jpg}}]{Jiarui Yang}
+	% 	(Student Member, IEEE) received the B.S. degree in telecommunication engineering from Politecnico di Torino, Turin, Italy in 2018. He received the M.S. degree in communication systems from KTH Royal Institute of Technology, Stockholm, Sweden in 2021. He is currently working toward the Ph.D. degree in information and communication engineering with Shanghai Jiao Tong University, Shanghai, China. His research interests include machine learning, deep learning, and human pose estimation.
+
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Wenxian_Yu}}]{Wenxian Yu}
+	% 	(Senior Member, IEEE) received the B.S., M.S., and Ph.D. degrees from the National University of Defense Technology, Changsha, China, in 1985, 1988, and 1993, respectively.
+	% 	From 1996 to 2008, he was a Professor with the College of Electronic Science and Engineering, National University of Defense Technology, where he was also the Deputy Head of the College and an Assistant Director of the National Key Laboratory of Automatic Target Recognition. From 2009 to 2011, he was the Executive Dean of the School of Electronic, Information, and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, China. He is currently a Yangtze River Scholar Distinguished Professor. His research interests include remote sensing information processing, automatic target recognition, multisensor data fusion, etc.
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Caiming_Qiu}}]{Robert C. Qiu}
+	% 	(IEEE S'93-M'96-SM'01-F'14) received the Ph.D.
+	% 	degree in electrical engineering from New York University. He joined the School of Electronic Information and Communications, Huazhong University of Science and Technology, China, as a full Professor since 2020. He holds dozens of patents and authored over 100 journal papers and 100 conference papers. He has 15 contributions to 3GPP and IEEE standards bodies. In 1998 he developed the first three courses on 3G for
+	% Bell Labs researchers. He started as an Associate Professor in 2003 in the Department of Electrical and Computer Engineering, Center for Manufacturing Research, Tennessee Technological University, Cookeville, Tennessee, where he became a Professor in 2008. He served as an adjunct professor in Polytechnic University, Brooklyn, New York. He was elected a Fellow of IEEE in 2015 for his contributions to ultra-wideband wireless communications. His current interests are random matrix theory based theoretical analysis for deep learning and its applications.
+		
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiographynophoto}{Author1_Songpengcheng_Xia}
+		% Biography text here.
+		% \end{IEEEbiographynophoto}
+	
+	% You can push biographies down or up by placing
+	% a \vfill before or after them. The appropriate
+	% use of \vfill depends on what kind of text is
+	% on the last page and whether or not the columns
+	% are being equalized.
+	
+	%\vfill
+	
+	% Can be used to pull up biographies so that the bottom of the last one
+	% is flush with the other column.
+	%\enlargethispage{-5in}
+	
+	
+	
+	% that's all folks
+\end{document}
+
+
