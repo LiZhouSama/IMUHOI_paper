@@ -1,5 +1,7 @@
 # OT ablation of the new full (final checkpoints)
 
+> 2026-11-21：PAHOI 各行来自物体对齐修复前的语料，已作废，不要引用（见 `../14_pahoi_object_alignment_fix/README.md`）。
+
 cm (jitter mm/frame²); mean ± std over replicate units (machine / training seed) in which all trained rows exist; Δ = per-sequence paired difference to the new full, averaged over units. imuhoi3b: server OT-ablation report, single run.
 
 | Dataset | Row | Obj | HOI | Bi-Obj | Bi-HOI | Jitter | ΔObj | ΔHOI | Units |

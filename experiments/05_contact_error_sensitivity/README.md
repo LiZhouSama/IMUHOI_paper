@@ -7,6 +7,65 @@
 - 2026-11-06 晚：补 IMHD、PAHOI、HODOME（各 36 个条件，只跑 IMUHOI++）；拆成主文精简表和附录完整表，新增翻转剂量-反应图。
 - 2026-11-07：两张表去掉整段平移和预测翻转（数值仍在 `results_ours.json`，预测翻转仍在图里）；只移起始 / 只移结束加了 30 帧（五个数据集共 20 个运行）。
 - 2026-11-09：新增合并图 `contact_sensitivity_{obj,hoi}`，时刻误差和翻转放在一张图里，每张只放一个指标（obj 为主文候选）。
+- 2026-11-18：论文版换成新 full（OT `v2c_lg_static_biclose`），并在在线 HP 初值 bug 修复后重跑，见下面"论文版"一节。旧 full 的表、图和 `results_ours.json` 移到了 `old_full_v2_armrot_biclose/`。
+
+## 论文版 `fig:contact_sensitivity`（2026-11-18：新 full + 在线 HP 初值修复）
+
+论文图现在用新 full：VC-v5ar + OT `v2c_lg_static_biclose`，seed 42，final 检查点。
+- 11-14 论文换成新 full 时，在服务器上跑过 135 个扰动条件，结果在 `outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/sensitivity/`，当时没有写进本文件夹（见 `experiments/09_ot_combination_search/paper_refresh_20261113.md`）。
+- 11-18 修复在线 HP 初值 bug 后，在本机重跑了全部 140 个条件：5 个数据集 × 28 个条件（精确 GT、真实 VC、只移起始 / 只移结束 ±5 / 10 / 15 / 30 帧、GT 翻转和预测翻转各 1 / 2 / 5 / 10 / 20%）。
+  - 每个任务都通过了校验。各数据集的真实 VC（p00）与主表重评逐值一致。
+  - 整段平移和缩短 / 延长不在图里，新 full 没有重跑。
+- 命令在 `outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/specs/sens__<ds>_<条件>.json`，结果在同一批次的 `runs/sens/<ds>_<条件>/`。
+- 分析脚本 `scripts/paper_hpfix/analyze_sensitivity_hpfix.py` 与 11-14 的 `scripts/paper_newfull/analyze_sensitivity.py` 相同，表和图仍由本文件夹原来的脚本生成。
+
+文件（本文件夹顶层都是论文版）：
+- `contact_sensitivity_obj.pdf` / `.png`：论文图 `fig:contact_sensitivity`，需要上传到 Overleaf 的 `Figures/`。
+- `contact_sensitivity_hoi.pdf` / `.png`：HOI 版本，补充材料用。
+- `paper_table_main.md` / `.tex` 和 `paper_table_full.md` / `.tex`：主文精简表和附录完整表。论文目前没有用这两张表。
+- `results_ours.json`：全部数值和区间。
+- `paper_20261118/claims_prefix_20261114.txt`、`claims_hpfix_20261118.txt`：下面各条说法的计算结果，修复前后各一份，由 `scripts/paper_hpfix/sensitivity_claims.py pre|post` 生成。
+
+| | OMOMO | BEHAVE | IMHD | PAHOI | HODOME |
+|---|---|---|---|---|---|
+| 精确 GT 接触，物体 / HOI（cm） | 11.06 / 8.32 | 19.88 / 14.35 | 29.55 / 15.13 | 8.39 / 6.67 | 24.21 / 15.82 |
+| 真实 VC 减精确 GT，物体 / HOI | +0.40 / +0.27 | +1.53 / +2.25 | +2.56 / +1.33 | +0.02 / +0.22 | +0.67 / +0.86 |
+| 同上，修复前（11-14） | +0.39 / +0.34 | +1.42 / +1.96 | +2.54 / +1.44 | — | +0.81 / +1.07 |
+| 真实 VC 的接触 F1（三路平均） | 96.7 | 87.2 | 86.0 | 94.0 | 92.7 |
+| 相当于多少 GT 翻转，物体 / HOI | 0.5% / 1.4% | 4.4% / 7.8% | 11.6% / 9.2% | 0.1% / 2.4% | 1.9% / 7.9% |
+
+**PAHOI 列（2026-11-21）**：PAHOI 的 28 个条件在物体对齐修复后的语料和重训模型上重跑（见 [`14`](../14_pahoi_object_alignment_fix/README.md)），本文件夹的图、两张表、`results_ours.json` 和 `paper_20261118/claims_hpfix_20261118.txt` 已换成新值，其余四个数据集不变。PAHOI 的接触段变少变长（352 → 292 段），起始推迟或结束提前 30 帧时整段消失的段从 13% 降到 1%；论文图 `contact_sensitivity_obj.pdf` 需要重新上传。表中"修复前"一行的 PAHOI 来自有 bug 的语料，已删除。
+
+**与修复前（11-14）相比，图的形状和结论都不变。**
+- 精确 GT 接触下的绝对误差，OMOMO 降得最多：物体 12.19 → 11.06，HOI 8.97 → 8.32。其余数据集的变化都在 0.33 cm 以内。
+- 修复改善的是 HP，与接触无关，所以增量基本不变。270 个增量（27 个条件 × 5 个数据集 × 物体 / HOI）的变化中位数为 0.03 cm，最大 0.41 cm（OMOMO 结束提前 30 帧，物体 +8.99 → +9.40）。
+
+**论文可用的说法（新 full，修复后）**。下面"对论文的影响"一节是按旧 full 写的，这里逐条重算：
+- **接触已不是主要误差来源**：换成精确 GT 接触，OMOMO、BEHAVE、PAHOI、HODOME 的物体误差最多改善 1.53 cm，HOI 最多 2.25 cm（都是 BEHAVE）。PAHOI 上没有差别（+0.02 / +0.22，物体区间 [−0.15, +0.18]）。IMHD 为 +2.56 / +1.33，区间很宽（物体 [+0.11, +7.02]）。新 full 没有重做留一法，第 5 节"由一条序列决定"的结论只对旧 full 验证过。
+- **±5 帧几乎无影响**：只移起始或只移结束 5 帧，物体代价不超过 0.36 cm，HOI 不超过 0.38 cm。旧 full 的 0.54 / 0.29 cm 还包括整段平移和缩短 / 延长。
+- **结束时刻更关键（物体误差）**：
+  - 15 帧时，五个数据集最贵的单一事件错误都在结束端。
+  - 30 帧时，四个数据集在结束端。HODOME 上起始提前（+1.19）、结束推迟（+1.15）、结束提前（+1.13）基本持平。
+  - 修复前 30 帧时五个数据集都在结束端，HODOME 是结束推迟 +1.54。
+- **1 s 的缺接触最贵**：
+  - OMOMO 结束提前 30 帧为 +9.40 / +5.36，起始推迟 30 帧为 +8.01 / +8.49，都超过 20% 的 GT 翻转（+6.56 / +3.66）。
+  - PAHOI 结束提前 30 帧（+7.52 / +5.91）也超过 20% 的 GT 翻转（+4.97 / +3.91）。
+- **翻转是关键失败模式**：
+  - OMOMO 上 1% 的翻转（+0.71）是真实 VC 全部接触代价（+0.40）的 1.8 倍。PAHOI 上真实 VC 几乎没有代价（+0.02），而 1% 的翻转就有 +0.20。
+  - 与 ±10 帧内最大的时刻误差（只移起始 / 结束）相比，2% 的翻转在 OMOMO、IMHD、HODOME 上更贵，在 BEHAVE 和 PAHOI 上不是（+0.50 对 +0.63，+0.38 对 +0.44）。5% 的翻转是这个时刻误差的 1.6–3.6 倍。旧 full 的"除 IMHD 外"不再适用。
+  - 预测翻转与 GT 翻转在同一组帧上配对比较（预测减 GT）。10% 以内，所有格子的差都不超过 0.97 cm（BEHAVE 10% 的物体，区间含 0）。
+  - 显著的格子只在 OMOMO 和 PAHOI 上：OMOMO 的物体各档都为负（−0.07 到 −0.61），20% 的 HOI 也为负（−0.20），即在真实预测上略便宜；PAHOI 10% 的物体和 HOI 为正（+0.32 / +0.26），即在真实预测上略贵。其余三个数据集都不显著。
+  - 所以"在真实预测上代价基本不变"仍然成立。
+- **帧级 F1 不反映下游代价**：
+  - 与真实 VC 同 F1 的 GT 翻转，物体代价在 OMOMO 上是真实 VC 的 6.2 倍，在 BEHAVE 上是 2.9 倍。HODOME 和 IMHD 只有 1.4 和 1.3 倍。PAHOI 上真实 VC 几乎没有代价（+0.02，同 F1 的翻转为 +1.69）。
+  - 旧 full 的"2.5–7 倍（OMOMO、BEHAVE、HODOME）"在新 full 上只对 OMOMO、BEHAVE 成立。修复前 HODOME 也是 1.4 倍。
+- **GT 接触不是 OT 的最优输入**：起始推迟 5 帧时，五个数据集的物体误差都略有下降（−0.05 到 −0.34）。
+
+论文正文里这一小节目前只有图（`docs/latex.tex` 中是 "done" 占位），图注里没有结果数字，所以论文只需要换图。
+
+以下第 1–5 节、"对论文的影响"、"局限"和两个附录都是旧 full（VC-v5ar + OT-v2_armrot_biclose，11-05 到 11-09）的分析，对应的表、图和 `results_ours.json` 在 `old_full_v2_armrot_biclose/`。
+
+> 2026-11-21：这些旧 full 分析里 PAHOI 的数字（表格的 PAHOI 列、各条里的 PAHOI）来自物体对齐修复前的语料，已作废，不要引用；`old_full_v2_armrot_biclose/` 里的表和 JSON 同理。PAHOI 在修复后的结果只有上面的论文版（新 full）。
 
 ## 问题
 
@@ -54,13 +113,15 @@ CVPR 审稿人 7TmV 问过：接触估计的准确性如何，出错时对后续
 
 ## 结果
 
+旧 full 的分析。本节到附录 B 提到的表、图和 `results_ours.json` 都在 `old_full_v2_armrot_biclose/` 下（2026-11-18 移入），文件名相对于这个子文件夹。
+
 - **主文表** `paper_table_main.md` / `.tex`：17 行。第一行是精确 GT 接触下的物体 / HOI 误差，其余是增量；包括真实 VC，只移起始、只移结束各提前 / 推迟 5 / 15 / 30 帧，1 / 5 / 20% 的 GT 翻转。五个数据集并排。
 - **附录完整表** `paper_table_full.md` / `.tex`：29 个条件（真实 VC；只移起始、只移结束 ±5 / 10 / 15 / 30 帧；缩短 / 延长 5 / 10 / 15 帧；GT 翻转 1–20%），每格为"值（增量）"，列出注入接触的 F1、Obj、HOI 和物体 jitter。tex 为三个 table*：OMOMO + BEHAVE、IMHD + PAHOI、HODOME。md 末尾附每个 Obj / HOI 增量的 95% 区间。
 - 两张表都不列整段平移和预测翻转（用户 11-07 的要求）。下面第 2、3 节仍引用它们，数值在 `results_ours.json`。
 - **图** `flicker_dose_response.pdf` / `.png`：翻转比例对增量的剂量-反应曲线。两行（物体、HOI）× 五个数据集；蓝实线 GT 翻转、橙虚线预测翻转、带为 95% 区间，灰点线为真实 VC 离精确 GT 的差距。横坐标是实测翻转比例。
 - **图** `event_shift_response.pdf` / `.png`（11-07）：只移起始（紫实线）和只移结束（绿虚线）的增量随平移量变化，−30 到 +30 帧（负为提前，0 为精确 GT），布局、区间带和真实 VC 点线与翻转图相同。配色用参考调色板第 7 / 6 槽，与翻转图的蓝 / 橙分开。
 - **合并图** `contact_sensitivity_obj.pdf` / `.png`（11-09，主文候选）和 `contact_sensitivity_hoi.pdf` / `.png`（补充材料）：每张一个指标。上行是只移起始 / 只移结束，下行是 GT 翻转 / 预测翻转；十个子图共用 y 轴，所以时刻误差和翻转的代价可以直接比较。配色、区间带和真实 VC 点线与上面两张图相同。
-  - 三张图的列顺序都与主文对比表（`experiments/06_vc_module_ablation/sota_object_table.tex`）一致：OMOMO、IMHD、BEHAVE、HODOME、PAHOI。y 轴用表里的指标名 Obj Err / HOI Err。两张表仍是旧顺序。
+  - 三张图的列顺序都与主文对比表（`experiments/06_vc_module_ablation/old_full_v2_armrot_biclose/sota_object_table.tex`）一致：OMOMO、IMHD、BEHAVE、HODOME、PAHOI。y 轴用表里的指标名 Obj Err / HOI Err。两张表仍是旧顺序。
   - 图注和 LaTeX（11-09 初稿）：`\begin{figure*}[!t]`、`\includegraphics[width=\textwidth]{contact_sensitivity_obj.pdf}`、`\label{fig:contact_sensitivity}`。
   - 只放一个指标的依据：物体增量与 HOI 增量的相关系数，在 5 档 GT 翻转上 ≥ 0.98（五个数据集），在 16 个只移起始 / 结束的条件上为 0.82–0.95（IMHD 为 0.23）。
   - 两个指标的系统差别在于缺接触和多接触。结束推迟（多接触）时物体被手多带一段，物体误差上升，HOI 几乎不变（30 帧时 HOI ≤ +1.72）。HOI 上起始推迟 30 帧与结束提前 30 帧相当（OMOMO +5.65 / +5.02），所以"结束端更贵"只对物体误差成立。HOI 上成立的说法是缺接触最贵。
@@ -183,6 +244,8 @@ CVPR 审稿人 7TmV 问过：接触估计的准确性如何，出错时对后续
 
 ## 对论文的影响
 
+这一节是按旧 full 写的。论文图现在用新 full，按它重算的结果见上面"论文版"一节的"论文可用的说法"，其中有几条的数字或适用范围变了（PAHOI 的"8 倍"、"除 IMHD 外"、同 F1 翻转的"2.5–7 倍"、30 帧时 HODOME 的结束端）。
+
 可以写的：
 - **接触已不是主要误差来源**：换成完美接触，OMOMO、BEHAVE、PAHOI、HODOME 的物体误差最多改善 1.58 cm，HOI 最多 1.70 cm；PAHOI 上没有差别。IMHD 为 2.54 / 2.07，表里照列。
 - **时刻误差容忍度高**：五个数据集上，±5 帧以内无论错在起始、结束还是两端，物体代价不超过 0.54 cm，HOI 不超过 0.29 cm。
@@ -259,12 +322,22 @@ CVPR 审稿人 7TmV 问过：接触估计的准确性如何，出错时对后续
 
 ## 文件
 
+顶层是论文版（新 full + 在线 HP 初值修复，2026-11-18），见上面"论文版"一节：
+- `contact_sensitivity_{obj,hoi}.pdf` / `.png`：论文图 `fig:contact_sensitivity`（obj）和补充材料版本（hoi）。
 - `paper_table_main.md` / `.tex`：主文精简表，五个数据集，17 行，`\label{tab:contact_sensitivity}`。
-- `paper_table_full.md` / `.tex`：附录完整表，29 个条件；tex 为三个 table*（`tab:contact_sensitivity_full{a,b,c}`），只在超出版心时缩小；md 另附增量的 95% 区间。
-- `flicker_dose_response.pdf` / `.png`：翻转剂量-反应图。
-- `event_shift_response.pdf` / `.png`：只移起始 / 只移结束的增量随平移量变化。
-- `contact_sensitivity_{obj,hoi}.pdf` / `.png`：时刻误差和翻转的合并图，每张一个指标（obj 为主文候选，hoi 为补充材料）。
+- `paper_table_full.md` / `.tex`：附录完整表，23 行（精确 GT、真实 VC、只移起始 / 只移结束 ±5 / 10 / 15 / 30 帧、GT 翻转 1–20%）；tex 为三个 table*（`tab:contact_sensitivity_full{a,b,c}`）；md 另附增量的 95% 区间。
+- `results_ours.json`：表和图用到的所有数值、区间和实际翻转比例，包括预测翻转。
+- `paper_20261118/`："论文可用的说法"的计算结果，修复前后各一份。
+
+`old_full_v2_armrot_biclose/` 是旧 full（11-05 到 11-09）的版本：
+- `paper_table_main.md` / `.tex`：主文精简表，17 行。
+- `paper_table_full.md` / `.tex`：附录完整表，29 个条件；tex 为三个 table*，只在超出版心时缩小；md 另附增量的 95% 区间。
+- `flicker_dose_response.pdf` / `.png`：翻转剂量-反应图（只有旧 full 有）。
+- `event_shift_response.pdf` / `.png`：只移起始 / 只移结束的增量随平移量变化（只有旧 full 有）。
+- `contact_sensitivity_{obj,hoi}.pdf` / `.png`：时刻误差和翻转的合并图，每张一个指标。
 - `results_ours.json`：表和图用到的所有数值、区间和实际翻转比例。
+
+其余：
 - `imuhoivc/`：附录 A，对照 IMUHOI VC + our OT（11-05 的论文表，`omomo/`、`behave/` 下为 summary、results 和图）。
 - `imuhoi3b/`：附录 B，对照三分支。
 - `run_a3.sh`：10-28 的 40 次运行，IMUHOI++ 和三分支的平移与翻转。
@@ -286,6 +359,11 @@ CVPR 审稿人 7TmV 问过：接触估计的准确性如何，出错时对后续
 重新生成：
 
 ```bash
+# 论文版（2026-11-18，新 full + HP 初值修复）。140 个任务由批次 worker 跑（scripts/paper_hpfix/run_job.py），然后在 CPU 上：
+python scripts/paper_hpfix/make_views.py
+python scripts/paper_hpfix/analyze_sensitivity_hpfix.py --plot   # 写到 outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/results/sensitivity，再复制到本文件夹顶层
+python scripts/paper_hpfix/sensitivity_claims.py post            # 论文可用的说法；pre 为 11-14 的服务器结果
+# 以下为旧 full。注意：这几个脚本把输出写到本文件夹顶层，会覆盖论文版文件；重跑前先备份顶层文件，跑完再移到 old_full_v2_armrot_biclose/
 # GPU：一次只能跑一个 GPU 任务。OMOMO / BEHAVE 每个任务约 4.5–5 分钟；IMHD / PAHOI / HODOME 的 108 个共约 2.4 小时；30 帧的 20 个约 55 分钟
 cp experiments/05_contact_error_sensitivity/run_a3b/{run_job.sh,worker.sh} outputs/IMUHOI++/RNN_cano/vc_contact_oracle_20261105/
 sed -n '219,238p' experiments/05_contact_error_sensitivity/run_a3b/queue_all.txt > outputs/IMUHOI++/RNN_cano/vc_contact_oracle_20261105/queue.txt  # 只跑 30 帧的 20 个；111–218 行为三个新数据集；全部则复制整个文件

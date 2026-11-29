@@ -31,8 +31,8 @@ from scipy.spatial.transform import Rotation
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BADMINTON_ROOT_DEFAULT = Path("/mnt/d/a_WORK/Projects/PhD/tasks/badminton")
-DEFAULT_FIT_SCRIPT = BADMINTON_ROOT_DEFAULT / "fit_noitom_smplh.py"
-DEFAULT_NOITOM_CSV = BADMINTON_ROOT_DEFAULT / "noitom_badmin/output_noitom_csv/take006_chr02.csv"
+DEFAULT_FIT_SCRIPT = BADMINTON_ROOT_DEFAULT / "legacy/noitom/fit_noitom_smplh.py"
+DEFAULT_NOITOM_CSV = BADMINTON_ROOT_DEFAULT / "output/noitom_badmin/output_noitom_csv/take006_chr02.csv"
 DEFAULT_BODY_MODEL = Path("/mnt/d/a_WORK/Projects/PhD/datasets/smpl_models/smplh/neutral/model.npz")
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "test/noitom_retarget_diagnostics"
 

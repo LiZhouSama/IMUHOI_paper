@@ -1797,6 +1797,23 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
                     context, state, known_pos, known_weights, scan_start
                 )
         scan_stop = seq_len if scan_end is None else min(int(scan_end), seq_len)
+        # Replay only complete closed-loop training windows. A known prefix
+        # carries external publication state and follows the original scan.
+        segment_frames = int(getattr(self.cfg, 'ot_scan_checkpoint_frames', 0) or 0)
+        if (segment_frames > 0 and self.training and torch.is_grad_enabled()
+                and self._state_feedback_enabled() and not fast_known_prefix
+                and known_obj_trans_prefix is None and known_gating_weights_prefix is None
+                and scan_start == 0 and scan_stop == seq_len):
+            # cuDNN RNN dropout has a private RNG buffer which PyTorch's
+            # checkpoint cannot rewind. Never silently change the LSTM backend.
+            if (known_pos.is_cuda and torch.backends.cudnn.enabled
+                    and any(isinstance(m, nn.LSTM) for m in self.object_trans_head.modules())):
+                raise ValueError("ot_scan_checkpoint_frames > 0 cannot replay fused cuDNN CUDA LSTM "
+                                 "training; use k=0 (or explicitly select the native PyTorch backend)")
+            from model.mamba2.ot_scan_checkpoint import checkpoint_ot_scan
+            return checkpoint_ot_scan(self._predict_step, context, state, known_pos, known_mask,
+                                      known_weights, known_weights_mask, segment_frames)
+
         collected = {}
         for time_index in range(scan_start, scan_stop):
             frame_output, state = self._predict_step(

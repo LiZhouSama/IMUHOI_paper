@@ -79,6 +79,10 @@ class V2ObjectTransModule(BaseObjectTransModule):
                 gate_layers=getattr(cfg, 'object_trans_gate_num_layers', None),
                 gate_count=self.gate_count if self.v2_fusion == 'learned' else 0)
 
+        if str(getattr(cfg, "recurrent_core", "lstm")).lower() != "lstm":
+            from model.mamba2 import apply_recurrent_core
+            apply_recurrent_core(self, cfg)
+
     def _predictor_hidden(self, rnn_state):
         if self.three_heads:
             if self.object_trans_head.gate_count and not bool(getattr(self.cfg, 'object_trans_biclose_fk_context', False)):

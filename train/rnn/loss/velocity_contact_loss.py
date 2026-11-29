@@ -101,7 +101,13 @@ class VelocityContactLoss:
     @staticmethod
     def _focal_binary(pred, target, alpha=0.25, gamma=2.0, eps=1e-6, mask=None):
         """Binary focal loss on probabilities."""
-        pred = pred.clamp(min=eps, max=1 - eps)
+        # Under bf16 AMP ``1 - eps`` rounds to exactly 1.0, so the upper clamp was
+        # a no-op and a saturated probability gave log(1 - p) = -inf (loss inf for
+        # target 0, nan for target 1).  Cap at the largest value below 1 the dtype
+        # can hold; identical to ``1 - eps`` in fp32, and in bf16 it only changes
+        # elements that were exactly 1.0.
+        upper = min(1.0 - eps, 1.0 - torch.finfo(pred.dtype).eps / 2)
+        pred = pred.clamp(min=eps, max=upper)
         pos_term = -alpha * (1 - pred) ** gamma * target * torch.log(pred)
         neg_term = -(1 - alpha) * pred ** gamma * (1 - target) * torch.log(1 - pred)
         loss = pos_term + neg_term

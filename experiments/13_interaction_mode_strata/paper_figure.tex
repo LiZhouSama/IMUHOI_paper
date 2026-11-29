@@ -1,0 +1,17 @@
+% ---------------- Figure 5.4.3 (performance across interaction modes) ----------------
+% 2026-11-26: experiments/13_interaction_mode_strata (scripts/b4_modes/plot_mode_figure.py --paper)
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/interaction_modes.pdf}
+  \caption{Performance of IMUHOI++ across interaction modes. Top: one test segment for each hand configuration and
+    motion mode, shown by three key frames from left to right. The estimated body (colored by motion mode) and
+    object (dark) are drawn over the ground truth (gray), so the gray that remains visible is the error in the world
+    frame; the numbers are the Obj Err and the HOI Err over the shown frames. Every example is taken from the middle
+    of the error distribution of its mode: both of its errors lie within the interquartile range of the hand-contact
+    segments of this mode on the dataset. Bottom: Obj Err and HOI Err over the frames of each hand configuration and
+    of each motion mode on the five datasets, with 95\% confidence intervals from a bootstrap over sequences. The
+    dotted line is the mean over all hand-contact frames of the dataset. A mode that does not occur in a dataset
+    leaves its slot empty, and a mode with fewer than five sequences or 500 frames is drawn pale.}
+  \label{fig:interaction_modes}
+\end{figure*}
+

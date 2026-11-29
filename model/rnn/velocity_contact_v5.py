@@ -211,6 +211,10 @@ class V5VelocityContactModule(V4VelocityContactModule):
                 torch.tensor(self.ablation_code, dtype=torch.int64),
             )
 
+        if str(getattr(cfg, "recurrent_core", "lstm")).lower() != "lstm":
+            from model.mamba2 import apply_recurrent_core
+            apply_recurrent_core(self, cfg)
+
     @property
     def ablation_code(self) -> int:
         """Bit 0: no pose prior, 1: direct contact, 2-6: dropped BODY_GROUPS, 7: no coupling,

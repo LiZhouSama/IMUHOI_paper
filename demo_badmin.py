@@ -31,9 +31,9 @@ from scipy.spatial.transform import Rotation, Slerp
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 BADMINTON_ROOT_DEFAULT = Path("/mnt/d/a_WORK/Projects/PhD/tasks/badminton")
-DEFAULT_NOITOM_CSV = BADMINTON_ROOT_DEFAULT / "noitom_badmin/output_noitom_csv/take002_chr02.csv"
+DEFAULT_NOITOM_CSV = BADMINTON_ROOT_DEFAULT / "output/noitom_badmin/output_noitom_csv/take002_chr02.csv"
 DEFAULT_SYNC_CSV = BADMINTON_ROOT_DEFAULT / "output/20260427_234926/sync.csv"
-DEFAULT_RACKET_OBJ = BADMINTON_ROOT_DEFAULT / "obj/badminton_racket/Racket.obj"
+DEFAULT_RACKET_OBJ = BADMINTON_ROOT_DEFAULT / "assets/racket/Racket.obj"
 DEFAULT_BODY_MODEL = Path("/mnt/d/a_WORK/Projects/PhD/datasets/smpl_models/smplh/neutral/model.npz")
 
 NOITOM_SRC_FPS = 60.0
@@ -229,7 +229,7 @@ def resolve_device(name: str) -> torch.device:
 
 
 def load_fit_module(badminton_root: Path):
-    module_path = badminton_root / "fit_noitom_smplh.py"
+    module_path = badminton_root / "legacy/noitom/fit_noitom_smplh.py"
     if not module_path.is_file():
         raise FileNotFoundError(f"Cannot find badminton fit script: {module_path}")
     spec = importlib.util.spec_from_file_location("badminton_fit_noitom_smplh", module_path)
@@ -750,7 +750,7 @@ def build_object_inputs(
     )
     acc_mps2 = smooth_imu_acceleration(acc_mps2, smooth_n=4)
 
-    # sync.csv is written by run_dual_sensor_sage.py with quat_human_wxyz,
+    # sync.csv is written by the badminton dual-sensor capture with quat_human_wxyz,
     # which already includes the initial racket-to-human orientation.  Keep it
     # absolute here to match fit_noitom_smplh.py visualization semantics.
     rot_tensor = torch.tensor(rotmats, dtype=torch.float32)

@@ -137,6 +137,8 @@ def make_table(metrics):
     def fmt(ds, key, kind, horizon, tex):
         v = cell(metrics, ds, key, kind, horizon)
         text = f"{v:.2f}"
+        if text == "-0.00":
+            text = "0.00"  # a slope that rounds to zero carries no sign
         if tex and text.startswith("-"):
             text = "$-$" + text[1:]  # typographic minus, not a hyphen
         if horizon != "slope" and v == best[(ds, kind, horizon)]:

@@ -1,0 +1,66 @@
+% =====================================================================================================
+% Interaction pose encoding -- paper version (2026-11-22), experiments/15_pose_encoding_map.
+% Model: IMUHOI++ of tab:sota_object_metrics (new full, post HP fix); the feature dump reproduces the main-table
+% evaluation of every dataset exactly. Numbers: results/separability.{json,md}; figures from
+% scripts/pose_encoding/plot_encoding_map.py.
+% Overleaf: upload figures/pose_encoding_map.pdf and figures/pose_encoding_phase.pdf to Figures/.
+% The two figure blocks (Part 2) are already in docs/latex.tex; the text (Part 1) is a draft and is not.
+% 2026-11-23: phase labels corrected (release frames of contacts cut by the end of a recording are not used); the
+% phase numbers below are the corrected ones.  The user chose the OMOMO-only phase figure for the paper; the
+% five-dataset version (figures/pose_encoding_phase_all.pdf) is a record only.
+% =====================================================================================================
+
+% ----- Part 1: text, replaces "doing" under \subsubsection{Analysis of Interaction Pose Encoding} -----
+\subsubsection{Analysis of Interaction Pose Encoding}
+The pose features $\mathbf b_t$ are computed from the HP output alone (Section~\ref{sec:vc_pose}), and no object
+signal enters their encoder. We examine what they encode by comparing them with what the encoder receives. On every
+test set, we take the frames published by the sliding window, label each frame with its ground-truth contact
+configuration (no contact, left hand, right hand, or both hands), and draw up to 1500 frames per configuration.
+Fig.~\ref{fig:pose_encoding} embeds these frames from the encoder input and from $\mathbf b_t$. In the input, the
+configurations overlap. In $\mathbf b_t$, they occupy separate regions, most clearly on OMOMO, IMHD, and PAHOI.
+
+We measure the separation with a nearest-neighbor vote that cannot rely on the identity of a person. A frame is
+assigned the configuration of its 15 nearest frames from other subjects, and we report the balanced accuracy. The
+accuracy of $\mathbf b_t$ is 0.58--0.86 on the five datasets against 0.45--0.65 for the encoder input, and the
+difference of 0.13--0.21 is significant on every dataset. Two references locate the source of this gain. The joint
+positions without their dynamics reach 0.52--0.70, so the posture alone already indicates the active hand in part.
+An untrained copy of the encoder reaches 0.42--0.61 on average over five initializations and stays below its own
+input for each of them, so the recurrent architecture and its temporal context do not create the separation.
+Training does: under the losses of Section~\ref{sec:vc_pose}, the encoder extracts from the body motion which hand
+moves the object. The frames closest to the center of each region show the corresponding interactions
+(Fig.~\ref{fig:pose_encoding}, bottom).
+
+The encoding also resolves the course of an interaction. On OMOMO, the same vote over six contact phases reaches
+0.64 with $\mathbf b_t$ and 0.48 with the input (Fig.~\ref{fig:pose_encoding_phase}). The gain concentrates on the
+two transitions that the endpoint and anticipation heads supervise: the first 15 frames of a contact are recognized
+in 64\% of the cases instead of 33\%, and the last 15 frames in 48\% instead of 29\%. On BEHAVE, HODOME, and PAHOI,
+the gain is smaller (0.03--0.05) and significant on BEHAVE and PAHOI. The motion mode of a contact, such as
+lifting, pushing, or dragging, is separated equally well in the input and in $\mathbf b_t$ (differences of at most
+0.04, none significant). The encoder therefore sharpens the interaction state that it is trained to expose and
+leaves the type of manipulation as the pose stream provides it.
+
+% ----- Part 2: figures (already inserted in docs/latex.tex before Figure 5.3.3) -----
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/pose_encoding_map.pdf}
+  \caption{Interaction pose encoding on five HOI datasets. Each dot is a test frame published by the sliding
+  window, embedded by t-SNE from the input of the pose encoder (top) or from the pose features $\mathbf b_t$
+  (middle) and colored by its ground-truth contact configuration; up to 1500 frames are drawn per configuration.
+  The numbers and the bars give the balanced accuracy of a vote among the 15 nearest frames of other subjects, for
+  the joint positions alone (posture only), the encoder input, an untrained copy of the encoder (mean and range
+  over five initializations), and $\mathbf b_t$. IMHD has too few frames without contact for a fourth class.
+  Bottom: ground-truth body and object of the OMOMO frames closest to the center of each configuration in the
+  space of $\mathbf b_t$, two frames with different objects per configuration.}
+  \label{fig:pose_encoding}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/pose_encoding_phase.pdf}
+  \caption{Contact phases in the pose encoding on OMOMO. Left: the two maps of Fig.~\ref{fig:pose_encoding},
+  recomputed on frames balanced over six ground-truth contact phases and colored by phase; the number is the
+  balanced accuracy of the nearest-neighbor vote over the six phases. Right: share of the frames of each phase that
+  the vote assigns to this phase. Approach and post-release are the 15 frames before the onset of a hand contact
+  and after its release; onset and release are the first and the last 15 frames of the contact.}
+  \label{fig:pose_encoding_phase}
+\end{figure*}

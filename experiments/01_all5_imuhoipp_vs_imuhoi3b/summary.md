@@ -1,5 +1,7 @@
 # IMUHOI++ vs original IMUHOI (three-branch) on five datasets
 
+> 2026-11-21：PAHOI 各行来自物体对齐修复前的语料，已作废，不要引用（见 `../14_pahoi_object_alignment_fix/README.md`）。
+
 IMUHOI++ = HP -> VC-v5ar -> OT-v2 (forearm/object rotation + bimanual closure, fixed fusion) -> joint VC+OT (HP frozen).
 IMUHOI = HP -> VC-IMUHOI -> OT-IMUHOI with the paper's three candidates (left FK, right FK, IMU integration) -> joint HP+OT (VC frozen).
 

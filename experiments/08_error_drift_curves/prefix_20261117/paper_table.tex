@@ -1,0 +1,43 @@
+% B1 long-horizon drift (experiments/08_error_drift_curves, scripts/drift_b1/make_paper_drift.py);
+% medians over test sequences; same checkpoints as tab:sota_object_metrics (new full, seed 42, final).
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{3.1cm}  % wide Methods column (the swap rows' names), as in tab:sota_object_metrics
+\caption{Long-horizon drift on the three datasets with minute-long test sequences (median length 47--60\,s). 10\,s and 45\,s: error of each sequence averaged over the 1-s window ending at that time, in cm. Slope: least-squares slope of a sequence's per-frame error after its first 2\,s, in cm per 100 frames (HOI Err on ground-truth contact frames only). All values are medians over test sequences; models and protocol as in Table~\ref{tab:sota_object_metrics}. Lowest error in \textbf{bold}. On IMHD, the Obj Err of IMUHOI exceeds 40\,cm within the first 5\,s and then saturates, which keeps its slope low.}
+\vspace{-3mm}
+\label{tab:drift}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{15}{C}}
+\toprule
+& \multicolumn{5}{c}{$IMHD^{2}$} & \multicolumn{5}{c}{BEHAVE} & \multicolumn{5}{c}{HODOME} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(lr){12-16}
+& \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} & \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} & \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}\cmidrule(lr){12-14}\cmidrule(lr){15-16}
+\textbf{Methods}
+& 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope \\
+\midrule
+IMUHOI
+& 54.77 & 82.26 & 0.34 & 60.01 & 0.04
+& 50.55 & 96.53 & 4.70 & 41.15 & 1.39
+& 41.92 & 68.71 & 3.03 & 26.30 & $-$0.10 \\
+\midrule
+IMUHOI VC + Our OT
+& 21.99 & 33.91 & 0.73 & 14.19 & $-$0.01
+& 19.01 & 30.74 & 1.26 & 22.19 & 0.24
+& \textbf{16.52} & 29.88 & 1.07 & 14.09 & 0.06 \\
+Our VC + IMUHOI OT
+& 32.32 & 86.54 & 5.05 & 21.62 & 0.13
+& 34.59 & 73.75 & 4.35 & 55.70 & 3.94
+& 21.96 & 32.90 & 1.24 & 18.83 & $-$0.03 \\
+\textbf{IMUHOI++}
+& \textbf{19.72} & \textbf{29.40} & 0.78 & \textbf{12.74} & 0.02
+& \textbf{15.30} & \textbf{29.36} & 1.37 & \textbf{18.93} & 0.21
+& 16.78 & \textbf{27.40} & 1.07 & \textbf{12.76} & 0.05 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}

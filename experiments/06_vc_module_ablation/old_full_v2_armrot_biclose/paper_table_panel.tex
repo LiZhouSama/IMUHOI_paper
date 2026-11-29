@@ -1,0 +1,88 @@
+\begin{table*}[t]
+\centering
+\caption{Effect of the VC module. IMUHOI: our pipeline with the VC of IMUHOI. Best in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:vc_ablation}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\small
+\begin{tabular}{l*{10}{c}}
+\toprule
+& \multicolumn{2}{c}{OMOMO}
+& \multicolumn{2}{c}{$IMHD^{2}$}
+& \multicolumn{2}{c}{BEHAVE}
+& \multicolumn{2}{c}{HODOME}
+& \multicolumn{2}{c}{PAHOI} \\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+\cmidrule(lr){8-9}
+\cmidrule(lr){10-11}
+\textbf{Metrics}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours} \\
+\midrule
+
+Left-hand F1 $\uparrow$
+& 90.5 & \textbf{95.5}
+& 73.3 & \textbf{87.7}
+& 79.5 & \textbf{83.8}
+& 87.3 & \textbf{92.1}
+& 91.3 & \textbf{94.1} \\
+
+Right-hand F1 $\uparrow$
+& 90.9 & \textbf{95.8}
+& 92.8 & \textbf{96.5}
+& 79.8 & \textbf{84.5}
+& 89.3 & \textbf{92.7}
+& 93.2 & \textbf{93.5} \\
+
+Obj-motion F1 $\uparrow$
+& 95.0 & \textbf{98.1}
+& 69.5 & \textbf{70.8}
+& 88.9 & \textbf{92.2}
+& 88.6 & \textbf{94.0}
+& 95.2 & \textbf{96.3} \\
+
+Joint Acc $\uparrow$
+& 81.8 & \textbf{90.7}
+& 65.5 & \textbf{81.8}
+& 71.2 & \textbf{79.8}
+& 83.3 & \textbf{88.6}
+& 86.2 & \textbf{88.7} \\
+
+Seg-F1@50 $\uparrow$
+& 55.5 & \textbf{83.3}
+& 7.7 & \textbf{29.0}
+& 12.9 & \textbf{34.8}
+& 36.1 & \textbf{46.1}
+& 82.1 & \textbf{82.6} \\
+
+Event F1 $\uparrow$
+& 51.9 & \textbf{80.8}
+& 4.1 & \textbf{18.5}
+& 11.9 & \textbf{30.2}
+& 24.4 & \textbf{36.7}
+& 76.2 & \textbf{77.5} \\
+
+Obj Err (cm) $\downarrow$
+& 13.98 & \textbf{13.34}
+& 34.28 & \textbf{32.69}
+& 25.89 & \textbf{22.93}
+& 28.21 & \textbf{26.66}
+& \textbf{9.94} & 9.95 \\
+
+HOI Err (cm) $\downarrow$
+& 10.66 & \textbf{10.48}
+& 20.12 & \textbf{17.23}
+& 18.94 & \textbf{17.19}
+& \textbf{17.75} & 17.99
+& \textbf{7.88} & 8.06 \\
+
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table*}

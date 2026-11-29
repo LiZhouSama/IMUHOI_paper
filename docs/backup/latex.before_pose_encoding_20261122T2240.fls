@@ -1,0 +1,7 @@
+PWD /mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/docs/backup
+INPUT /etc/texmf/web2c/texmf.cnf
+INPUT /usr/share/texmf/web2c/texmf.cnf
+INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
+INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
+INPUT /mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/docs/backup/latex.before_pose_encoding_20261122T2240.tex
+OUTPUT latex.before_pose_encoding_20261122T2240.log

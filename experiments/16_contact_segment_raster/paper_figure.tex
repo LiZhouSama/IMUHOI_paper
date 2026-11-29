@@ -1,0 +1,19 @@
+% DISCARDED 2026-11-23: the user rejected this figure; kept for the record only, do not add it to the paper.
+% =====================================================================================================
+% Contact segment raster -- candidate figure (2026-11-22), experiments/16_contact_segment_raster.
+% Pipelines and probabilities: paper_hpfix_20261118/runs/probs/{imuhoivc,full} (the two rows of tab:vc_ablation).
+% Figure from scripts/vc_probe/plot_contact_raster.py; numbers in raster_stats.md.
+% Overleaf: upload contact_segment_raster.pdf to Figures/. NOT yet in docs/latex.tex.
+% =====================================================================================================
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/contact_segment_raster.pdf}
+  \caption{Published hand-contact probability on every ground-truth contact segment of the five test sets. Each row
+  is one contact segment of one hand that lasts at least 1\,s, and the rows of a panel are sorted by duration. A row
+  runs from 1\,s before the ground-truth onset to 1\,s after the ground-truth release. The contact itself is
+  resampled to a common width, and margin frames that belong to a neighboring contact of the same hand are masked
+  (gray). A perfect estimate fills the band between the two lines and leaves the margins blank. The numbers above a
+  panel give the mean probability inside the segments and in the margins. IMUHOI++ w/ IMUHOI VC replaces only our
+  VC module with that of IMUHOI.}
+  \label{fig:contact_raster}
+\end{figure*}

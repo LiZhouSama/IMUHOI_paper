@@ -1,5 +1,7 @@
 # 五数据集双手 HOI 误差预算与因果回放
 
+> 2026-11-21：本文中 PAHOI 的结果数字来自物体对齐修复前的语料（预处理把逐帧的 SMPL 骨盆与 BVH 髋部之差加到了物体上），已作废，不要引用；修复和重训见 `experiments/14_pahoi_object_alignment_fix/README.md`。
+
 日期：2026-09-11。承接 [物体分支交接文档](hoi_object_branch_handoff.md) 和 [双手 FK 历史分析](bimanual_fk_analysis_export_20260904.md)。本文全部使用 canonical 数据，不沿用旧骨架的 oracle 数字。
 
 ## 1. 结论与适用范围

@@ -1,0 +1,154 @@
+% =====================================================================================================
+% Backbone x context length (LSTM vs Mamba-2) -- paper version (2026-11-29), experiments/18_backbone_context_length.
+% Cells: one full HP -> VC -> OT+joint chain per (dataset, backbone, W), seed 42, final checkpoints, trained on
+% complete training sequences (processed_split_data_*/train) with 48k frames per step (batch 800*60/W; OMOMO HP
+% 200*60/W). Online eval with the cell's own W, lookahead 10. Numbers: README 8.9 and paper_table.md, generated
+% by make_paper_table.py from the per-frame exports (eval_*_final_frames.npz); every number in the text was
+% checked against those files and against eval_*_final.json / *_records.json (HP root, MPJPE).
+% Machines (not in the text; cross-GPU differences measured earlier at 0.1-0.7 cm): BEHAVE L60 server A100,
+% L120/L240 server 3090, M60/M240 local 4080S, M120 server; PAHOI all on the server (LSTM 3090, Mamba A100);
+% IMHD L120 server A100; all other cells local 4080S.
+% Citation to add to the .bib (Mamba-2):
+%   @inproceedings{dao2024transformers,
+%     title     = {Transformers are {SSMs}: Generalized Models and Efficient Algorithms Through Structured
+%                  State Space Duality},
+%     author    = {Dao, Tri and Gu, Albert},
+%     booktitle = {Proceedings of the International Conference on Machine Learning (ICML)},
+%     year      = {2024}}
+% =====================================================================================================
+
+% ----- Part 1: text, replaces "doing: ..." under \subsubsection{Comparison of Temporal Modeling Architectures} -----
+\subsubsection{Comparison of Temporal Modeling Architectures}
+\label{sec:backbone_context}
+Online inference estimates every frame from a window of $W$ frames whose recurrences start from the published
+stream (Section~\ref{sec:online}). The recurrent cores of HP, VC, and OT therefore process exactly $W$ frames,
+whatever the length of the recording, and the temporal context available to them is set by the window length
+rather than by the sequence length. We test whether a state-space model makes better use of a longer context than
+the LSTM by replacing every LSTM and GRU core of the three modules with Mamba-2 blocks~\cite{dao2024transformers}.
+Each Mamba-2 core keeps the number of layers of the core it replaces. Its blocks are pre-normalized residual blocks
+with a state size of 16, a head dimension of 16, and an expansion factor of 2, and one width factor keeps the
+parameter count of every module within 3\% of its LSTM version. A learned initial state becomes a rank-4 initial
+state of the state-space recursion, each bidirectional core runs one stack of blocks in each direction, and the
+closed-loop heads of OT step the recursion frame by frame.
+
+Both architectures are trained as complete pipelines with $W\in\{60,120,240\}$. On OMOMO and PAHOI, where 10\% and
+20\% of the test sequences exceed 240 frames, we use $W\in\{60,120\}$. Every optimization step processes the same
+number of frames as at $W=60$, so the batch size scales with $60/W$, and all other settings follow
+Section~\ref{sec:schedule}. The pipelines are trained on complete training sequences, from which windows of every
+$W$ can be drawn, with one seed per configuration. The LSTM at $W=60$ is therefore retrained, and its errors differ
+from those in Table~\ref{tab:sota_object_metrics}. Each pipeline is evaluated online with its own $W$ and a
+lookahead of $D=10$. The warm-up block publishes the first $W$ frames of a sequence from a single pass that starts
+at $\mathcal S_0$, so these frames are estimated differently for every $W$. Table~\ref{tab:backbone_context}
+therefore reports steady-state frames, $t\geq480$ ($t\geq120$ on OMOMO and PAHOI), which every $W$ publishes from
+sliding windows. Sequences without such frames drop out, leaving 946 of the 1173 OMOMO and 105 of the 113 PAHOI
+test sequences. The differences between the architectures are paired by test sequence and assessed with a
+bootstrap over sequences. The change of this difference from $W=60$ to the largest $W$ is the interaction of
+architecture and window length, and a negative interaction means that the longer window benefits Mamba-2 more
+than the LSTM.
+
+Mamba-2 does not improve object tracking at any window length. Its Obj Err exceeds that of the LSTM in 12 of the 13
+configurations, significantly in four, and its Root Err is higher in the same 12, significantly in eight. The two
+differences share their sign in every configuration, and the root gap originates in HP. Over all published frames,
+the Mamba-2 HP raises the root error by 0.6 to 4.3\,cm in these 12 configurations and lowers it only in the
+remaining one, IMHD at $W=240$. The body pose itself is unaffected, with MPJPE differences below 0.2\,cm. Because OT
+binds the object to the hands, the object follows the root trajectory of the pose stage, the same dependence that
+dominates the long-horizon object error in Fig.~\ref{fig:drift}.
+
+The HOI Err shows no consistent effect of the architecture. Its differences range from $-1.26$ to $+0.98$\,cm, and
+only the one on OMOMO at $W=60$ is significant, in favor of the LSTM. On BEHAVE, the HOI Err of Mamba-2 falls from
+16.99 to 15.64\,cm as $W$ grows from 60 to 240, while that of the LSTM stays between 16.68 and 17.16\,cm, which
+gives a significant interaction of $-1.57$\,cm. OMOMO shows a smaller interaction of $-0.45$\,cm. HODOME, whose test
+sequences all exceed 1700 frames, does not reproduce this trend: its HOI Err difference stays at $+0.98$, $+0.60$,
+and $+0.98$\,cm across the three windows. The interactions on PAHOI and IMHD are $-0.23$ and $-0.01$\,cm.
+
+Longer windows narrow the object gap without reversing it. The Obj Err interaction is negative on all five
+datasets. On OMOMO, BEHAVE, HODOME, and PAHOI, it amounts to $-0.46$ to $-0.92$\,cm, none of these values is
+significant, and Mamba-2 keeps the higher Obj Err at the largest $W$ on all four. PAHOI shows the clearest
+narrowing, in the root: its Root Err gap shrinks significantly from 2.09 to 0.81\,cm, and its Obj Err gap from
+1.32 to 0.45\,cm. IMHD is the only dataset on which Mamba-2 reaches a lower Obj Err, at $W=240$, with an interaction
+of $-7.85$\,cm whose interval ends at $-0.01$\,cm. Three of its 15 test sequences contribute $-7.05$\,cm of this
+interaction. On each of them, the HP root error spans 17 to 30\,cm across the six trained pipelines, and the
+largest error falls on Mamba-2 at $W=60$ for two of them and on the LSTM at $W=240$ for the third. The reversal on
+IMHD therefore reflects the variability of single HP training runs on minute-long sequences rather than an effect
+of the window length.
+
+On the same GPU, a Mamba-2 pipeline takes 1.2 to 2.1 times as long to train as its LSTM counterpart, and an OT
+epoch 1.6 to 2.7 times as long. At matched parameter count, the state-space cores neither turn a longer window into
+a lower object error nor change the hand--object relation, and their object error differences follow the root
+error of HP. IMU-HOI++ therefore keeps the LSTM.
+
+% ----- Part 2: float, place with the other floats (e.g. after tab:drift). Generated: paper_table.tex -----
+% Generated by experiments/18_backbone_context_length/make_paper_table.py (final checkpoints); README 8.9.
+% Steady-state sequences: OMOMO 946, IMHD² 15, BEHAVE 59, HODOME 36, PAHOI 105. Single training seed (42) per cell.
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{1.3cm}
+\caption{LSTM and Mamba-2 recurrent cores under different window lengths $W$ on five HOI datasets. Every recurrent core of HP, VC, and OT is either an LSTM (GRU) or a Mamba-2 block of matched parameter count, and each pipeline is trained and evaluated online with its own $W$. Errors in cm on steady-state frames, $t\geq480$ ($t\geq120$ on OMOMO and PAHOI), averaged per test sequence and then over sequences. $^{\dagger}$: the difference of a Mamba-2 entry from the LSTM at the same $W$ is significant (its 95\% paired-bootstrap interval over test sequences excludes zero). Numbers are lower-is-better. The better result of each pair is in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:backbone_context}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cL*{15}{C}}
+\toprule
+&
+& \multicolumn{3}{c}{OMOMO}
+& \multicolumn{3}{c}{$IMHD^{2}$}
+& \multicolumn{3}{c}{BEHAVE}
+& \multicolumn{3}{c}{HODOME}
+& \multicolumn{3}{c}{PAHOI} \\
+\cmidrule(lr){3-5}
+\cmidrule(lr){6-8}
+\cmidrule(lr){9-11}
+\cmidrule(lr){12-14}
+\cmidrule(lr){15-17}
+$W$ & \textbf{Backbone}
+& Obj Err & HOI Err & Root
+& Obj Err & HOI Err & Root
+& Obj Err & HOI Err & Root
+& Obj Err & HOI Err & Root
+& Obj Err & HOI Err & Root \\
+\midrule
+\multirow{2}{*}{60} & LSTM
+& \textbf{15.76} & \textbf{9.47} & \textbf{9.09}
+& \textbf{33.40} & 16.74 & \textbf{23.55}
+& \textbf{24.30} & \textbf{16.68} & \textbf{18.82}
+& \textbf{27.09} & \textbf{16.56} & \textbf{22.55}
+& \textbf{12.55} & \textbf{7.00} & \textbf{7.44} \\
+ & Mamba-2
+& 18.07$^{\dagger}$ & 10.14$^{\dagger}$ & 10.35$^{\dagger}$
+& 38.80$^{\dagger}$ & \textbf{16.36} & 29.06$^{\dagger}$
+& 25.74 & 16.99 & 21.48$^{\dagger}$
+& 28.26 & 17.54 & 23.96
+& 13.88$^{\dagger}$ & 7.04 & 9.53$^{\dagger}$ \\
+\midrule
+\multirow{2}{*}{120} & LSTM
+& \textbf{14.99} & \textbf{9.34} & \textbf{8.62}
+& \textbf{31.75} & 15.95 & \textbf{21.66}
+& \textbf{24.41} & 17.16 & \textbf{18.85}
+& \textbf{26.46} & \textbf{16.27} & \textbf{21.48}
+& \textbf{11.38} & 7.33 & \textbf{6.34} \\
+ & Mamba-2
+& 16.83$^{\dagger}$ & 9.55 & 10.05$^{\dagger}$
+& 34.67 & \textbf{14.80} & 25.69
+& 25.74 & \textbf{16.09} & 21.70$^{\dagger}$
+& 29.32 & 16.87 & 26.20$^{\dagger}$
+& 11.83 & \textbf{7.15} & 7.14$^{\dagger}$ \\
+\midrule
+\multirow{2}{*}{240} & LSTM
+& - & - & -
+& 35.19 & 15.31 & 25.16
+& \textbf{24.43} & 16.91 & \textbf{18.31}
+& \textbf{26.91} & \textbf{15.67} & \textbf{22.72}
+& - & - & - \\
+ & Mamba-2
+& - & - & -
+& \textbf{32.75} & \textbf{14.92} & \textbf{23.94}
+& 24.95 & \textbf{15.64} & 20.70
+& 27.18 & 16.66 & 23.09
+& - & - & - \\
+\bottomrule
+\end{tabular}}
+\vspace{-0.6em}
+\end{table*}

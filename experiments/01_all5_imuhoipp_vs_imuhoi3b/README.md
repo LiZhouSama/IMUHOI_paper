@@ -1,6 +1,10 @@
 # 01 五数据集主对比：IMUHOI++ vs 原版三分支 IMUHOI
 
+> 2026-11-21：PAHOI 的物体平移有预处理 bug，语料已重建、模型已重训（见 [`14`](../14_pahoi_object_alignment_fix/README.md)）。本文件以及 `metrics.csv`、`metrics.json`、`summary.md` 里的 PAHOI 数字来自修复前的语料，已作废，不要引用；本实验在 PAHOI 上的原始运行已移出仓库。修复后的 PAHOI 对比见论文主表（`docs/latex.tex`）和 14。
+
 日期：2026-10-10（IMHD/PAHOI/HODome）、2026-10-12（补齐 OMOMO，汇总五个数据集）。
+
+> 2026-11-18：本实验用的是旧 full（`v2_armrot_biclose`），而且是在线 HP 初值 bug 修复前的结果，没有重跑，已被论文主表取代。论文当前数值（新 full，修复后）见 `docs/latex.tex` 的 `tab:sota_object_metrics` / `tab:sota_human_metrics` 和 `experiments/12_hp_online_vinit_bug/README.md` 第 6 节。修复对 IMUHOI 三分支同样有效（它也用 `HumanPoseModule` 在线推理）。
 
 ## 问题
 

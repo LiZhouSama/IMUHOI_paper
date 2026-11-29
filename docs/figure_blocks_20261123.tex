@@ -1,0 +1,42 @@
+% Figure blocks only (no body text), identical to the blocks in docs/latex.tex as of 2026-11-23.
+% Sources: experiments/17_topdown_trajectories and experiments/15_pose_encoding_map.
+
+% ----- Top-down object trajectories (Sec. 5.2.3). Upload: Figures/topdown_object_trajectories.pdf -----
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/topdown_object_trajectories.pdf}
+  \caption{Qualitative comparison of the object trajectories, seen from above, on one test sequence of each
+  dataset. Each panel overlays the ground-truth path of the object (gray) and the path published by one method
+  (colored) in the horizontal plane. The duration of the sequence is given on the left, and the number is the
+  Obj Err of the method over the plotted frames. The panels of a row share one scale, which follows the extent of
+  the ground-truth path, and a path that drifts beyond the panel is cut at its border. DIP* uses the ground-truth
+  root translation.}
+  \label{fig:topdown_traj}
+\end{figure*}
+
+% ----- Interaction pose encoding, five datasets (Sec. 5.3.2). Upload: Figures/pose_encoding_map.pdf -----
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/pose_encoding_map.pdf}
+  \caption{Interaction pose encoding on five HOI datasets. Each dot is a test frame published by the sliding
+  window, embedded by t-SNE from the input of the pose encoder (top) or from the pose features $\mathbf b_t$
+  (middle) and colored by its ground-truth contact configuration; up to 1500 frames are drawn per configuration.
+  The numbers and the bars give the balanced accuracy of a vote among the 15 nearest frames of other subjects, for
+  the joint positions alone (posture only), the encoder input, an untrained copy of the encoder (mean and range
+  over five initializations), and $\mathbf b_t$. IMHD has too few frames without contact for a fourth class.
+  Bottom: ground-truth body and object of the OMOMO frames closest to the center of each configuration in the
+  space of $\mathbf b_t$, two frames with different objects per configuration.}
+  \label{fig:pose_encoding}
+\end{figure*}
+
+% ----- Contact phases on OMOMO (Sec. 5.3.2). Upload: Figures/pose_encoding_phase.pdf -----
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/pose_encoding_phase.pdf}
+  \caption{Contact phases in the pose encoding on OMOMO. Left: the two maps of Fig.~\ref{fig:pose_encoding},
+  recomputed on frames balanced over six ground-truth contact phases and colored by phase; the number is the
+  balanced accuracy of the nearest-neighbor vote over the six phases. Right: share of the frames of each phase that
+  the vote assigns to this phase. Approach and post-release are the 15 frames before the onset of a hand contact
+  and after its release; onset and release are the first and the last 15 frames of the contact.}
+  \label{fig:pose_encoding_phase}
+\end{figure*}

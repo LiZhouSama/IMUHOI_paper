@@ -1,0 +1,39 @@
+NOTE 2026-11-21: the PAHOI lines below come from the pre-fix PAHOI corpus (object alignment bug); do not use them.
+===== pre =====
+omomo   exactGT 12.19/8.97 realVC gap +0.39/+0.34 CI obj [+0.21,+0.61] F1 96.5 jit -0.27 | equiv GT flicker obj 0.5% HOI 1.7%
+behave  exactGT 20.18/14.68 realVC gap +1.42/+1.96 CI obj [+0.51,+2.54] F1 86.9 jit -0.43 | equiv GT flicker obj 4.0% HOI 7.0%
+imhd    exactGT 29.57/15.09 realVC gap +2.54/+1.44 CI obj [+0.15,+6.89] F1 85.8 jit +1.19 | equiv GT flicker obj 11.4% HOI 9.6%
+pahoi   exactGT 9.10/6.99 realVC gap +0.07/+0.10 CI obj [-0.15,+0.33] F1 93.9 jit -0.25 | equiv GT flicker obj 0.1% HOI 0.7%
+hodome  exactGT 23.98/15.60 realVC gap +0.81/+1.07 CI obj [-0.81,+2.39] F1 92.2 jit +0.21 | equiv GT flicker obj 2.6% HOI 8.1%
+max +-5 obj_trans_err_fusion_refine (0.3227732650052759, 'omomo', 'on-5')
+max +-5 hoi_err_fusion (0.3573045101896533, 'omomo', 'on-5')
+K=15 omomo   most expensive rel-15 +2.53 | on-15 +0.78 on15 +1.71 rel-15 +2.53 rel15 +0.57
+K=15 behave  most expensive rel15 +1.76 | on-15 +0.67 on15 +0.12 rel-15 +0.89 rel15 +1.76
+K=15 imhd    most expensive rel15 +1.13 | on-15 +0.21 on15 -0.03 rel-15 +0.10 rel15 +1.13
+K=15 pahoi   most expensive rel15 +1.56 | on-15 +0.89 on15 +0.13 rel-15 +1.09 rel15 +1.56
+K=15 hodome  most expensive rel15 +1.01 | on-15 +0.65 on15 -0.06 rel-15 +0.01 rel15 +1.01
+K=30 omomo   most expensive rel-30 +8.99 | on-30 +1.31 on30 +7.97 rel-30 +8.99 rel30 +0.82
+K=30 behave  most expensive rel30 +3.94 | on-30 +1.38 on30 +1.98 rel-30 +3.27 rel30 +3.94
+K=30 imhd    most expensive rel30 +1.93 | on-30 +0.51 on30 +0.11 rel-30 +0.96 rel30 +1.93
+K=30 pahoi   most expensive rel-30 +7.61 | on-30 +2.72 on30 +2.41 rel-30 +7.61 rel30 +3.14
+K=30 hodome  most expensive rel30 +1.54 | on-30 +1.33 on30 +0.34 rel-30 +1.18 rel30 +1.54
+omomo   f01 +0.71 (x1.8 of real VC +0.39) f02 +1.36 f05 +2.68 max+-10 +0.74 f02>max10 True f05/max10 3.6 | f20 +6.53/+3.69
+behave  f01 +0.10 (x0.1 of real VC +1.42) f02 +0.61 f05 +1.85 max+-10 +0.69 f02>max10 False f05/max10 2.7 | f20 +6.12/+5.51
+imhd    f01 +0.35 (x0.1 of real VC +2.54) f02 +0.61 f05 +1.08 max+-10 +0.48 f02>max10 True f05/max10 2.3 | f20 +4.51/+4.09
+pahoi   f01 +0.62 (x8.3 of real VC +0.07) f02 +1.08 f05 +2.91 max+-10 +0.63 f02>max10 True f05/max10 4.6 | f20 +7.89/+4.09
+hodome  f01 +0.27 (x0.3 of real VC +0.81) f02 +0.77 f05 +0.98 max+-10 +0.82 f02>max10 False f05/max10 1.2 | f20 +5.21/+4.52
+omomo   rel-30 +8.99/+5.34 F1 80.6 | on30 +7.97/+8.33 | f20 F1 85.7
+behave  rel-30 +3.27/+3.06 F1 87.3 | on30 +1.98/+3.39 | f20 F1 79.9
+imhd    rel-30 +0.96/+0.53 F1 86.9 | on30 +0.11/+0.37 | f20 F1 82.9
+pahoi   rel-30 +7.61/+5.71 F1 77.6 | on30 +2.41/+4.23 | f20 F1 83.0
+hodome  rel-30 +1.18/+0.81 F1 89.4 | on30 +0.34/+0.97 | f20 F1 79.2
+omomo   same-F1 (96.5) GT flicker 4.5% cost +2.54/+0.76 vs real VC +0.39/+0.34 ratio obj 6.5
+behave  same-F1 (86.9) GT flicker 11.3% cost +4.45/+3.23 vs real VC +1.42/+1.96 ratio obj 3.1
+imhd    same-F1 (85.8) GT flicker 14.7% cost +3.46/+2.98 vs real VC +2.54/+1.44 ratio obj 1.4
+pahoi   same-F1 (93.9) GT flicker 6.8% cost +3.75/+1.68 vs real VC +0.07/+0.10 ratio obj 50.6
+hodome  same-F1 (92.2) GT flicker 5.6% cost +1.15/+0.27 vs real VC +0.81/+1.07 ratio obj 1.4
+omomo   pred-GT 01%O -0.07*[-0.14,-0.01] 01%H -0.01 [-0.04,+0.01] 02%O -0.15*[-0.29,-0.04] 02%H -0.07 [-0.17,+0.00] 05%O -0.26*[-0.45,-0.10] 05%H -0.02 [-0.15,+0.10] 10%O -0.35*[-0.56,-0.15] 10%H -0.08 [-0.24,+0.06] 20%O -0.59*[-0.81,-0.37] 20%H -0.23*[-0.42,-0.04]
+behave  pred-GT 01%O +0.04 [-0.28,+0.36] 01%H +0.04 [-0.24,+0.35] 02%O -0.14 [-0.67,+0.35] 02%H -0.20 [-0.82,+0.38] 05%O -0.50 [-1.69,+0.41] 05%H -0.43 [-1.30,+0.33] 10%O -0.78 [-1.94,+0.21] 10%H -0.30 [-1.21,+0.60] 20%O -0.37 [-1.51,+0.66] 20%H -0.25 [-1.62,+1.06]
+imhd    pred-GT 01%O -0.38 [-1.27,+0.08] 01%H -0.01 [-0.14,+0.12] 02%O -0.50 [-1.70,+0.17] 02%H -0.13 [-0.59,+0.19] 05%O -0.69 [-2.44,+0.31] 05%H -0.16 [-0.96,+0.42] 10%O -0.77 [-2.68,+0.31] 10%H -0.25 [-1.24,+0.42] 20%O -1.47 [-4.48,+0.54] 20%H -0.77 [-2.67,+0.63]
+pahoi   pred-GT 01%O -0.01 [-0.29,+0.18] 01%H +0.06 [-0.01,+0.13] 02%O -0.03 [-0.29,+0.16] 02%H +0.05 [-0.02,+0.14] 05%O -0.25*[-0.51,-0.01] 05%H +0.05 [-0.03,+0.15] 10%O -0.12 [-0.43,+0.16] 10%H +0.21*[+0.05,+0.38] 20%O -0.21 [-0.57,+0.08] 20%H +0.15 [-0.02,+0.32]
+hodome  pred-GT 01%O +0.07 [-0.10,+0.28] 01%H -0.29 [-0.76,+0.05] 02%O -0.07 [-0.45,+0.37] 02%H -0.32 [-0.87,+0.06] 05%O -0.04 [-0.61,+0.75] 05%H +0.20 [-0.50,+1.00] 10%O +0.02 [-1.37,+1.73] 10%H +0.31 [-0.34,+1.04] 20%O -0.30 [-1.44,+1.08] 20%H -0.42 [-1.45,+0.48]

@@ -2,6 +2,55 @@
 
 日期：2026-10-30 至 11-05。对应创新点 1（HP 姿态先验，含 v5ar 的其它新增部分）和创新点 2（条件接触概率）。五个数据集的 7 行全部完成（补充行“只去姿态先验”只在 OMOMO 上做）。
 
+## 论文版 `tab:vc_ablation`（2026-11-18：新 full + 在线 HP 初值修复）
+
+论文表现在比较两行，两行只差 VC：
+- IMUHOI VC + 新 OT：seed 42，final 检查点；
+- IMUHOI++：新 full `v2c_lg_static_biclose`，seed 42，final 检查点。
+
+论文 11-14 换成新 full，见 `experiments/09_ot_combination_search/paper_refresh_20261113.md`。11-18 在线 HP 初值 bug 修复后，两行重新导出逐帧概率并重算全部指标：
+- 导出：`outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/runs/probs/<row>/<ds>/`。每个导出的物体 / HOI 误差和三个 F1 都与主表重评逐位一致。
+- 分析：`scripts/paper_hpfix/analyze_contacts_hpfix.py`，与 11-14 的 `scripts/paper_newfull/analyze_contacts.py` 相同。
+
+文件：
+- `paper_table_panel.md` / `.tex`：论文表，与 `docs/latex.tex` 中的表相同。
+- `paper_20261118/pairs.md`：29 项指标的配对比较。
+- `paper_20261118/metrics.json`：全部数值。
+
+修复前的旧 full 版本（11-05）移到了 `old_full_v2_armrot_biclose/`。
+
+| Metric | OMOMO IMUHOI | OMOMO Ours | IMHD IMUHOI | IMHD Ours | BEHAVE IMUHOI | BEHAVE Ours | HODome IMUHOI | HODome Ours | PAHOI IMUHOI | PAHOI Ours |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Left-hand F1 (%) | 91.4† | **95.8** | 81.4† | **91.3** | 80.4† | **84.6** | 87.3† | **91.7** | 91.7 | **92.1** |
+| Right-hand F1 (%) | 92.1† | **96.0** | 94.6† | **96.1** | 80.2† | **84.9** | 89.7† | **92.5** | **93.5** | 92.6 |
+| Obj-motion F1 (%) | 96.0† | **98.1** | 69.8 | **70.7** | 89.6† | **92.1** | 89.2† | **93.9** | 96.5† | **97.3** |
+| Joint Acc (%) | 83.4† | **91.2** | 73.0† | **85.4** | 72.5† | **80.5** | 83.0† | **88.8** | 89.2 | **90.5** |
+| Seg-F1@50 (%) | 63.7† | **87.6** | 10.0† | **47.8** | 16.6† | **37.3** | 33.6† | **45.4** | 82.6 | **84.5** |
+| Event F1 (%) | 58.7† | **84.7** | 4.1† | **28.1** | 13.3† | **30.8** | 24.0† | **35.1** | 76.6 | **80.9** |
+| Obj Err (cm) | 11.53 | **11.46** | 34.95† | **32.11** | 23.83† | **21.41** | 25.27 | **24.89** | **8.40** | 8.41 |
+| HOI Err (cm) | **8.28**† | 8.58 | 20.64† | **16.46** | 18.24† | **16.60** | **16.60** | 16.68 | 6.91 | **6.89** |
+
+† 表示与 IMUHOI++ 的配对 bootstrap 95% 区间不含 0。
+
+**PAHOI 两列（2026-11-21，物体对齐修复后，见 [`14`](../14_pahoi_object_alignment_fix/README.md)）**：两行都在修复后的语料上重训，概率导出与主表评测逐位一致，`paper_20261118/` 里的 `metrics.json`、`pairs.md` 和本文件夹的论文表已换成新值。
+- 我们的 VC 在 6 项接触指标中的 5 项更好，只有物体运动 F1 显著（96.5 → 97.3）。
+- 右手 F1 变为 IMUHOI VC 一列更高（93.5 对 92.6），区间含 0。
+- 物体 / HOI 误差两行打平（8.40 / 6.91 对 8.41 / 6.89），粗体位置与修复前互换。
+- `pairs.md` 的其余指标里，PAHOI 上显著的有：物体运动帧准确率、物体运动边界带准确率、起点前误报接触（17.0 对 27.4）、松手后残留接触、物体运动全部过渡的事件 F1，都是我们更好；起点后漏判接触（14.8 对 8.3）是我们更差。
+
+**与修复前（11-14 论文版）相比（在线 HP 初值修复；下面各条不涉及 PAHOI，PAHOI 的修复前数字来自有 bug 的语料，已删除）：**
+- **结论不变。** 所有接触指标仍是我们更好或持平，配对比较在 OMOMO、IMHD、BEHAVE、HODome 上基本都显著。
+- **我们的接触指标普遍变好**，因为 VC 读入的上肢姿态更准了：
+  - OMOMO 分段 F1@50 从 84.2 升到 87.6，事件 F1 从 81.5 升到 84.7；
+  - IMHD 分段 F1@50 从 36.9 升到 47.8，事件 F1 从 22.5 升到 28.1。
+- **IMUHOI VC 一列在 OMOMO 上也变好了**，例如分段 F1@50 从 58.3 升到 63.7。
+- **HOI 误差**：OMOMO 上仍是 IMUHOI VC 一列更低；HODome 上也变成 IMUHOI VC 一列略低（16.60 对 16.68，区间不显著），修复前是我们低 0.30。
+- **物体误差**：仍是 5 / 5 个数据集上我们更低，IMHD 和 BEHAVE 上显著。
+
+**下面第 1–7 节是旧 full（`v2_armrot_biclose`）在修复前的消融和分析，没有重跑。** 其中消融行（去 HP 先验、直接接触、去身体部位）需要重训，只存在于旧 full 上。
+
+> **PAHOI 注意（2026-11-21）**：第 1–7 节里所有 PAHOI 的数字（表格的 PAHOI 列、各节的 PAHOI 段落、跨数据集计数里的 PAHOI）都来自物体对齐修复前的语料，已作废，不要引用。PAHOI 的消融行没有在修复后的语料上重训，它们的原始输出（`vc_ablation_pahoi_20261101/`）和本文件夹的 `pahoi/` 已移出仓库。跨数据集的 ▲ / ▼ 计数和中位 z 是当时五个数据集一起算的，没有改动；去掉 PAHOI 后需要重算。
+
 ## 问题
 
 - 去掉 HP 先验后，接触估计和下游物体/HOI 误差会差多少？按 2026-10-31 的定义，这里的“HP 先验”连同 v5ar 中除条件接触概率以外的全部新增部分一起去掉。
@@ -38,7 +87,7 @@
 
 ## 结果
 
-括号里是相对 Full 的差值，* 表示 95% CI 不含 0。完整的置信区间、AP、精确率/召回等见各数据集子目录的 `summary.md`；论文表（只有 IMUHOI VC + our OT 和 Full 两行，第 6 节）见 `paper_table.md` / `.tex`，含全部消融行的版本见 `paper_table_all.md` / `.tex`（均由 `scripts/vc_probe/make_vc_ablation_paper_table.py` 生成）。
+括号里是相对 Full 的差值，* 表示 95% CI 不含 0。完整的置信区间、AP、精确率/召回等见各数据集子目录的 `summary.md`；旧 full 的两行论文表（只有 IMUHOI VC + our OT 和 Full 两行，第 6 节）见 `old_full_v2_armrot_biclose/paper_table.md` / `.tex`，含全部消融行的版本见 `paper_table_all.md` / `.tex`（均由 `scripts/vc_probe/make_vc_ablation_paper_table.py` 生成）。
 
 **OMOMO（1173 个测试序列）**
 
@@ -259,7 +308,7 @@ OMOMO 和 BEHAVE 上方向完全一致：
   - 代价：条件分解在起点处更保守，起点后漏判比直接估计略多（−1.8 / −4.1）。
 - **IMUHOI VC + our OT（参照行）**：联合状态准确率在 5 个数据集上都显著低于 Full（81.8 / 71.2 / 65.5 / 86.2 / 83.3 对 90.7 / 79.8 / 81.8 / 88.7 / 88.6）；分段 F1@50 和全部过渡的事件 F1 在 OMOMO、BEHAVE、IMHD、HODome 上显著更低，PAHOI 上持平（82.1 / 76.2 对 82.6 / 77.5）。分段和事件上的差距有一部分来自 7/3 协议下的抖动（见“IMUHOI VC + our OT 行”）。
 - **身体部位**：没有方向一致的指标。最多的是去左臂或右臂后“起点后漏判”在 3 个数据集上显著增加，但“起点前误判”同时下降，属于起点后移而不是变差。第 3 节的结论不变。
-- **推荐的论文表列**（`paper_table_panel.md` / `.tex`）：帧 F1（左 / 右 / 物体）、联合状态准确率、分段 F1@50、事件 F1（全部过渡）、物体 / HOI 误差。
+- **推荐的论文表列**（旧 full 版本见 `old_full_v2_armrot_biclose/paper_table_panel.md` / `.tex`；当前论文版见本文开头）：帧 F1（左 / 右 / 物体）、联合状态准确率、分段 F1@50、事件 F1（全部过渡）、物体 / HOI 误差。
   - 事件 F1 改用全部过渡：A1 区间 [90, T−30) 是为 ±30 帧事件曲线设计的，在 OMOMO 上只保留 685/3445 个手部过渡，PAHOI 127/350。HP 先验和条件概率两行的结论在两种定义下一致；PAHOI 身体部位行的事件结论不一致（第 3 节）。
 - **注意**：
   - 约 870 个比较（29 项 × 6 行 × 5 个数据集）里，按 5% 的水平随机就会有约 40 个显著项，身体部位行零星的显著项在这个范围内；
@@ -267,7 +316,7 @@ OMOMO 和 BEHAVE 上方向完全一致：
 
 ### 6. 论文表：IMUHOI 的 VC 对 IMUHOI++ 的 VC（2026-11-05）
 
-按 2026-11-05 的决定，论文表（`paper_table.md` / `.tex`、`paper_table_panel.md` / `.tex`）每个数据集只保留两行：IMUHOI VC + our OT 和 IMUHOI++ (full)。两行只有 VC 不同。含全部消融行的版本保存在 `paper_table_all.*`、`paper_table_panel_all.*`。
+按 2026-11-05 的决定，论文表（旧 full 版本移到了 `old_full_v2_armrot_biclose/paper_table.*`、`paper_table_panel.*`）每个数据集只保留两行：IMUHOI VC + our OT 和 IMUHOI++ (full)。两行只有 VC 不同。含全部消融行的版本保存在 `paper_table_all.*`、`paper_table_panel_all.*`。
 
 `.tex` 按论文其它表格的风格排版：`table*`、booktabs、标题在上且简短、最优值加粗、不标 †。列用自然宽度的 `l` / `c`、字号 `\small`、不用 `\resizebox`，因为论文导言区的 `L` / `C` 是定宽列，会把表头折行。两行版的行是指标（带 ↑ / ↓），大列是数据集（顺序 OMOMO、IMHD²、BEHAVE、HODOME、PAHOI），每个数据集下两小列：IMUHOI（即 IMUHOI VC + our OT）和 Ours（IMUHOI++）。`*_all` 版方法太多，改为数据集作为行组、指标作为列（列名用缩写，图注给出说明）。已用 pdflatex 在双栏版面中编译检查，无折行、无溢出。`.md` 与 `.tex` 布局相同，另保留 † 显著性标记。
 
@@ -301,7 +350,7 @@ OMOMO 和 BEHAVE 上方向完全一致：
 
 ### 7. 对象指标总表加入 VC / OT 交叉行（2026-11-08）
 
-`sota_object_table.tex`（`scripts/vc_probe/make_sota_object_table.py` 生成）在论文的对象指标表中加入两行交叉组合，每行只换一个模块，其余按保留下来的 OT 所属管线的配方重训：
+`old_full_v2_armrot_biclose/sota_object_table.tex`（`scripts/vc_probe/make_sota_object_table.py` 生成；论文当前的对象指标表见 `docs/latex.tex` 和 `experiments/12_hp_online_vinit_bug` 第 6 节）在论文的对象指标表中加入两行交叉组合，每行只换一个模块，其余按保留下来的 OT 所属管线的配方重训：
 - IMUHOI VC + Our OT：即 `imuhoivc` 行；
 - Our VC + IMUHOI OT：`run_ablation.sh <数据集> ourvc_imuhoiot`。我们 v5ar 的 VC 阶段检查点冻结，三分支 OT 加联合阶段（微调 HP+OT），编排变体与主表 IMUHOI 行相同（`vc_imuhoi_ot_3branch`）。生成的配置与 IMUHOI 行只差 `velocity_contact_arch`（以及 OMOMO、BEHAVE 上我们 VC 的 `v5_*` 设置）；OMOMO 配置与服务器 `ot_ablation_20261102` 中同名实验完全一致（服务器结果 15.80 / 14.46，本地 15.13 / 14.37）。
 
@@ -351,8 +400,9 @@ python scripts/vc_probe/contact_metric_panel.py --variants full imuhoivc \
 
 ## 文件
 
-- `omomo/`、`behave/`、`imhd/`、`pahoi/`、`hodome/`：`summary.md`（完整表格和置信区间）、`metrics.json`、`ablation_deltas.png`（相对 Full 的差值和 95% CI）。
-- `paper_table.md` / `.tex`、`paper_table_panel.md` / `.tex`：论文表，每个数据集只有 IMUHOI VC + our OT 和 IMUHOI++ (full) 两行（第 6 节）；后者用第 5 节推荐的列（`--panel`）。
+- `omomo/`、`behave/`、`imhd/`、`hodome/`（`pahoi/` 来自修复前的语料，2026-11-21 已移出仓库）：`summary.md`（完整表格和置信区间）、`metrics.json`、`ablation_deltas.png`（相对 Full 的差值和 95% CI）。
+- `paper_table_panel.md` / `.tex`、`paper_20261118/`：当前论文表（新 full，HP 初值修复后），见本文开头。
+- `old_full_v2_armrot_biclose/`：旧 full 的论文表 `paper_table.*`、`paper_table_panel.*`（第 6 节，每个数据集只有 IMUHOI VC + our OT 和 IMUHOI++ (full) 两行）和对象指标表 `sota_object_table.tex`（第 7 节）。
 - `paper_table_all.*`、`paper_table_panel_all.*`：同样两种指标集，含全部消融行（`--all_rows`；数据集为行组）。
 - `imuhoivc_vs_full/`：第 6 节两行对照的 29 项指标，`pairs.md`（两行数值、错误变化、显著性）、`summary.md`、`metrics.json`。
 - `metric_panel/`：第 5 节的补充指标面板 `summary.md`（29 项、五个数据集、全部消融行）和 `metrics.json`（`scripts/vc_probe/contact_metric_panel.py` 生成）。

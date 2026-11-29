@@ -566,9 +566,9 @@ In summary, this article substantially extends our preliminary IMU-HOI framework
 
 \item We introduce pose-prior-guided contact estimation, which turns the reconstructed full-body motion into a cue for hand--object interaction. By factorizing contact through object motion and reasoning over full-body pose dynamics, palm kinematics, and rotation-invariant hand--object coupling cues, it delivers clean, decisive contact transitions and the best contact F1 on all five benchmarks.
 
-\item We develop closed-loop object translation for long-horizon robustness. A shared grasp predictor reads back the estimated object state and the forearm--object relative rotation to track evolving grasps, while contact-driven fusion with an IMU-certified static gate binds the object to the hands while held and to its resting pose once released, suppressing dead-reckoning drift.
+\item  We develop closed-loop object translation for long-horizon robustness. Per-hand FK experts read back the published object state and the forearm–object relative rotation to track evolving grasps, and a learned gate guided by a contact-derived physical prior, together with an IMU-certified static gate and a bimanual-closure candidate, binds the object to the hands while held and to its resting pose once released, suppressing dead-reckoning drift.
 
-\item We significantly expand the evaluation with HODome and PAHOI, stronger baselines, comprehensive ablations, representation analyses, and long-horizon robustness studies. IMU-HOI++ achieves the lowest hand--object and root-translation errors on all five benchmarks, and reduces the object and hand--object errors of the preliminary version by 67.7\% and 74.8\% on average.
+\item We significantly expand the evaluation with HODome and PAHOI, stronger baselines, comprehensive ablations, representation analyses, and long-horizon robustness studies. IMU-HOI++ achieves the lowest hand--object and root-translation errors on all five benchmarks, and reduces the object and hand--object errors of the preliminary version by 69.0\% and 76.1\% on average.
 \end{itemize}
 	
 \section{Related Work}
@@ -854,11 +854,12 @@ Run HP, VC, and OT on frames $[0,W+D)$ from $\mathcal S_0$ and publish frames $0
 }
 \end{algorithm}
 
+
+
 \section{Experiments}
 
 \subsection{Experimental Setup}
 \subsubsection{Datasets and Preprocessing}
-\label{sec:exp_data}
 \subsubsection{Evaluation Metrics}
 \subsubsection{Compared Methods}
 \subsubsection{Implementation Details}
@@ -949,57 +950,57 @@ DIP*
 & 274.25 & 269.31 & 10.04
 & 88.10 & 95.99 & 2.05
 & 162.36 & 171.92 & 2.08
-& 26.61 & 31.42 & 1.05 \\
+& 25.99 & 30.39 & 0.92 \\
 
 TIP*
 & 34.64 & 35.81 & 1.44
 & 276.28 & 263.04 & \textbf{6.32}
 & 126.25 & 134.08 & \textbf{1.47}
 & 198.22 & 206.24 & 1.58
-& 14.97 & 17.97 & \textbf{0.95} \\
+& 15.01 & 17.74 & 0.88 \\
 
 TransPose*
 & 26.24 & 33.15 & \textbf{1.36}
 & 356.46 & 355.15 & 7.74
 & 84.91 & 100.96 & 1.54
 & 169.37 & 178.94 & \textbf{1.44}
-& 12.77 & 23.59 & 1.02 \\
+& 11.84 & 21.92 & \textbf{0.79} \\
 
 GlobalPose*
 & 18.91 & 20.51 & 1.80
 & 266.77 & 258.18 & 9.26
 & 83.90 & 97.58 & 2.40
 & 116.14 & 128.71 & 2.33
-& \textbf{8.71} & 12.05 & 1.58 \\
+& \textbf{8.29} & 11.72 & 1.04 \\
 
 IMUHOI
-& 17.84 & 15.04 & 5.70
-& 103.24 & 97.49 & 8.97
-& 95.45 & 79.90 & 3.24
-& 81.24 & 58.91 & 3.83
-& 12.72 & 11.02 & 2.75 \\
+& 17.17 & 14.64 & 4.37
+& 103.31 & 97.50 & 8.96
+& 95.30 & 79.60 & 3.13
+& 81.43 & 59.12 & 3.64
+& 19.71 & 21.56 & 1.08 \\
 
 \midrule
 IMUHOI VC + Our OT
-& 12.63 & \textbf{8.98} & 4.53
-& 35.13 & 20.65 & 14.29
-& 24.10 & 18.81 & 5.95
-& 25.34 & 16.97 & 4.33
-& 9.21 & \textbf{6.95} & 2.77 \\
+& 11.53 & \textbf{8.28} & 3.53
+& 34.95 & 20.64 & 14.34
+& 23.83 & 18.24 & 5.48
+& 25.27 & \textbf{16.60} & 3.78
+& 8.40 & 6.91 & 2.34 \\
 
 Our VC + IMUHOI OT
-& 15.13 & 14.37 & 3.33
-& 85.08 & 51.87 & 10.12
-& 67.84 & 76.24 & 2.05
-& 29.92 & 24.16 & 5.94
-& 11.59 & 10.90 & 1.69 \\
+& 14.46 & 13.67 & 2.71
+& 85.05 & 51.92 & 10.01
+& 67.79 & 75.69 & 2.04
+& 29.92 & 24.17 & 5.24
+& 16.99 & 20.44 & 0.86 \\
 
 \textbf{IMUHOI++}
-& \textbf{12.58} & 9.31 & 4.44
-& \textbf{32.11} & \textbf{16.53} & 12.24
-& \textbf{21.60} & \textbf{16.63} & 4.17
-& \textbf{24.79} & \textbf{16.67} & 4.37
-& 9.18 & 7.08 & 2.92 \\
+& \textbf{11.46} & 8.58 & 3.40
+& \textbf{32.11} & \textbf{16.46} & 12.03
+& \textbf{21.41} & \textbf{16.60} & 3.79
+& \textbf{24.89} & 16.68 & 3.83
+& 8.41 & \textbf{6.89} & 2.39 \\
 
 \bottomrule
 \end{tabular}%
@@ -1054,7 +1055,7 @@ TIP*
 & 6.01 & 5.42 & 48.87 & 6.82
 & \textbf{5.74} & 4.01 & 27.28 & 15.65
 & 5.43 & 4.22 & 28.00 & 6.14
-& 2.89 & 2.78 & 7.42 & 6.67 \\
+& 2.90 & 2.80 & 7.27 & 6.65 \\
 
 TransPose*
 & 4.62 & 3.67 & 15.28 & 7.55
@@ -1071,18 +1072,18 @@ GlobalPose*
 & \textbf{2.51} & \textbf{1.81} & 6.65 & 2.75 \\
 
 IMUHOI
-& 4.53 & 2.99 & 7.17 & \textbf{2.72}
-& 6.94 & 4.64 & 21.56 & \textbf{2.30}
-& 6.49 & 3.72 & 26.67 & \textbf{3.73}
-& 5.89 & 3.56 & 39.31 & \textbf{2.37}
-& 2.84 & 2.07 & 6.99 & \textbf{1.77} \\
+& 4.22 & 2.71 & 7.17 & \textbf{2.32}
+& 6.99 & 4.68 & 21.56 & \textbf{2.20}
+& 6.37 & 3.61 & 26.67 & \textbf{3.37}
+& 5.83 & 3.52 & 39.31 & \textbf{2.07}
+& 2.72 & 1.96 & 6.23 & \textbf{1.62} \\
 
 \textbf{IMUHOI++}
-& 4.39 & 2.99 & \textbf{5.95} & 2.93
-& 6.46 & \textbf{4.24} & \textbf{21.37} & 2.31
-& 6.32 & 3.68 & \textbf{16.19} & 3.99
-& 5.84 & 3.61 & \textbf{20.18} & 2.57
-& 2.82 & 2.06 & \textbf{5.05} & 1.91 \\
+& 4.07 & 2.70 & \textbf{5.94} & 2.48
+& 6.46 & \textbf{4.23} & \textbf{21.37} & 2.23
+& 6.19 & 3.56 & \textbf{16.19} & 3.60
+& 5.76 & 3.55 & \textbf{20.19} & 2.24
+& 2.72 & 1.96 & \textbf{5.20} & 1.68 \\
 
 \bottomrule
 \end{tabular}%
@@ -1131,14 +1132,14 @@ DIP*
 & 274.25 & 269.31 & 6.56 & -
 & 88.10 & 95.99 & 3.96 & -
 & 162.36 & 171.92 & 7.82 & -
-& 26.61 & 31.42 & 3.09 & - \\
+& 25.99 & 30.39 & 3.09 & - \\
 
 DIP* +  Plug-in
 & \textbf{11.35} & \textbf{9.97} & \textbf{3.45} & -
 & \textbf{24.42} & \textbf{16.05} & \textbf{5.99} & -
 & \textbf{16.20} & \textbf{15.64} & \textbf{3.76} & -
 & \textbf{25.02} & \textbf{20.42} & \textbf{6.51} & -
-& \textbf{9.94} & \textbf{8.23} & \textbf{2.93} & - \\
+& \textbf{9.09} & \textbf{8.15} & \textbf{2.91} & - \\
 
 \midrule
 TIP*
@@ -1146,14 +1147,14 @@ TIP*
 & 276.28 & 263.04 & 5.42 & 48.87
 & 126.25 & 134.08 & 4.01 & 27.28
 & 198.22 & 206.24 & 4.22 & 28.00
-& 14.97 & 17.97 & 2.78 & 7.42 \\
+& 15.01 & 17.74 & 2.80 & 7.27 \\
 
 TIP* +  Plug-in
 & \textbf{14.74} & \textbf{10.07} & \textbf{3.42} & \textbf{10.61}
 & \textbf{57.15} & \textbf{15.80} & \textbf{5.39} & \textbf{48.62}
 & \textbf{28.49} & \textbf{17.00} & \textbf{3.94} & \textbf{26.94}
 & \textbf{28.73} & \textbf{16.58} & \textbf{4.15} & \textbf{27.68}
-& \textbf{10.67} & \textbf{7.78} & \textbf{2.51} & \textbf{6.73} \\
+& \textbf{9.61} & \textbf{7.19} & \textbf{2.55} & \textbf{6.75} \\
 
 \midrule
 TransPose*
@@ -1161,14 +1162,14 @@ TransPose*
 & 356.46 & 355.15 & \textbf{4.47} & 29.94
 & 84.91 & 100.96 & 3.67 & 23.92
 & 169.37 & 178.94 & 3.71 & 33.05
-& \textbf{12.77} & 23.59 & 2.61 & 15.16 \\
+& 11.84 & 21.92 & 2.61 & 15.16 \\
 
 TransPose* +  Plug-in
 & \textbf{16.13} & \textbf{9.65} & \textbf{3.23} & \textbf{11.99}
 & \textbf{37.78} & \textbf{15.78} & 4.49 & \textbf{29.82}
 & \textbf{25.82} & \textbf{16.76} & \textbf{3.57} & \textbf{23.02}
 & \textbf{32.49} & \textbf{16.98} & \textbf{3.58} & \textbf{31.73}
-& 13.00 & \textbf{7.81} & \textbf{2.44} & \textbf{10.53} \\
+& \textbf{11.69} & \textbf{7.51} & \textbf{2.41} & \textbf{9.59} \\
 
 \midrule
 GlobalPose*
@@ -1176,22 +1177,22 @@ GlobalPose*
 & 266.77 & 258.18 & \textbf{4.85} & 43.12
 & 83.90 & 97.58 & 3.24 & 20.84
 & 116.14 & 128.71 & 3.17 & 23.69
-& \textbf{8.71} & 12.05 & 1.81 & 6.65 \\
+& \textbf{8.29} & 11.72 & 1.81 & 6.65 \\
 
 GlobalPose* +  Plug-in
 & \textbf{11.38} & \textbf{8.42} & \textbf{2.42} & \textbf{6.71}
 & \textbf{48.22} & \textbf{15.47} & \textbf{4.85} & \textbf{42.32}
 & \textbf{23.76} & \textbf{16.73} & \textbf{3.19} & \textbf{20.52}
 & \textbf{25.37} & \textbf{16.69} & \textbf{3.14} & \textbf{23.44}
-& 9.19 & \textbf{6.92} & \textbf{1.80} & \textbf{5.90} \\
+& 9.03 & \textbf{6.99} & \textbf{1.80} & \textbf{5.94} \\
 
 \midrule
 \textbf{IMUHOI++}
-& 12.58 & 9.31 & 2.99 & 5.95
-& 32.11 & 16.53 & 4.24 & 21.37
-& 21.60 & 16.63 & 3.68 & 16.19
-& 24.79 & 16.67 & 3.61 & 20.18
-& 9.18 & 7.08 & 2.06 & 5.05 \\
+& 11.46 & 8.58 & 2.70 & 5.94
+& 32.11 & 16.46 & 4.23 & 21.37
+& 21.41 & 16.60 & 3.56 & 16.19
+& 24.89 & 16.68 & 3.55 & 20.19
+& 8.41 & 6.89 & 1.96 & 5.20 \\
 
 \bottomrule
 \end{tabular}%
@@ -1230,66 +1231,107 @@ GlobalPose* +  Plug-in
 \midrule
 
 Left-hand F1 $\uparrow$
-& 90.9 & \textbf{95.5}
-& 81.3 & \textbf{90.5}
-& 80.2 & \textbf{84.2}
-& 87.2 & \textbf{91.0}
-& 91.5 & \textbf{92.8} \\
+& 91.4 & \textbf{95.8}
+& 81.4 & \textbf{91.3}
+& 80.4 & \textbf{84.6}
+& 87.3 & \textbf{91.7}
+& 91.7 & \textbf{92.1} \\
 
 Right-hand F1 $\uparrow$
-& 91.6 & \textbf{95.8}
-& 94.7 & \textbf{96.1}
-& 79.9 & \textbf{84.5}
-& 89.7 & \textbf{91.9}
-& \textbf{92.9} & 92.8 \\
+& 92.1 & \textbf{96.0}
+& 94.6 & \textbf{96.1}
+& 80.2 & \textbf{84.9}
+& 89.7 & \textbf{92.5}
+& \textbf{93.5} & 92.6 \\
 
 Obj-motion F1 $\uparrow$
-& 95.4 & \textbf{98.1}
-& 69.9 & \textbf{70.7}
-& 89.5 & \textbf{92.1}
-& 89.2 & \textbf{93.7}
-& 95.1 & \textbf{96.1} \\
+& 96.0 & \textbf{98.1}
+& 69.8 & \textbf{70.7}
+& 89.6 & \textbf{92.1}
+& 89.2 & \textbf{93.9}
+& 96.5 & \textbf{97.3} \\
 
 Joint Acc $\uparrow$
-& 82.5 & \textbf{90.7}
-& 72.9 & \textbf{85.0}
-& 72.1 & \textbf{79.9}
-& 82.9 & \textbf{88.5}
-& 86.6 & \textbf{88.4} \\
+& 83.4 & \textbf{91.2}
+& 73.0 & \textbf{85.4}
+& 72.5 & \textbf{80.5}
+& 83.0 & \textbf{88.8}
+& 89.2 & \textbf{90.5} \\
 
 Seg-F1@50 $\uparrow$
-& 58.3 & \textbf{84.2}
-& 9.9 & \textbf{36.9}
-& 16.5 & \textbf{34.1}
-& 33.6 & \textbf{44.4}
-& 82.0 & \textbf{82.2} \\
+& 63.7 & \textbf{87.6}
+& 10.0 & \textbf{47.8}
+& 16.6 & \textbf{37.3}
+& 33.6 & \textbf{45.4}
+& 82.6 & \textbf{84.5} \\
 
 Event F1 $\uparrow$
-& 53.6 & \textbf{81.5}
-& 4.1 & \textbf{22.5}
-& 13.2 & \textbf{29.6}
-& 23.5 & \textbf{32.8}
-& 77.0 & \textbf{77.2} \\
+& 58.7 & \textbf{84.7}
+& 4.1 & \textbf{28.1}
+& 13.3 & \textbf{30.8}
+& 24.0 & \textbf{35.1}
+& 76.6 & \textbf{80.9} \\
 
 Obj Err (cm) $\downarrow$
-& 12.63 & \textbf{12.58}
-& 35.13 & \textbf{32.11}
-& 24.10 & \textbf{21.60}
-& 25.34 & \textbf{24.79}
-& 9.21 & \textbf{9.18} \\
+& 11.53 & \textbf{11.46}
+& 34.95 & \textbf{32.11}
+& 23.83 & \textbf{21.41}
+& 25.27 & \textbf{24.89}
+& \textbf{8.40} & 8.41 \\
 
 HOI Err (cm) $\downarrow$
-& \textbf{8.98} & 9.31
-& 20.65 & \textbf{16.53}
-& 18.81 & \textbf{16.63}
-& 16.97 & \textbf{16.67}
-& \textbf{6.95} & 7.08 \\
+& \textbf{8.28} & 8.58
+& 20.64 & \textbf{16.46}
+& 18.24 & \textbf{16.60}
+& \textbf{16.60} & 16.68
+& 6.91 & \textbf{6.89} \\
 
 \bottomrule
 \end{tabular}
 \vspace{-0.6em}
 \end{table*}
 
+
+% ---------------- Figure 5.2.3 (qualitative comparison: top-down object trajectories) ----------------
+% 2026-11-23: experiments/17_topdown_trajectories (sentences for the text in its paper_figure.tex)
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/topdown_object_trajectories.pdf}
+  \caption{Qualitative comparison of the object trajectories, seen from above, on one test sequence of each
+  dataset. Each panel overlays the ground-truth path of the object (gray) and the path published by one method
+  (colored) in the horizontal plane. The duration of the sequence is given on the left, and the number is the
+  Obj Err of the method over the plotted frames. The panels of a row share one scale, which follows the extent of
+  the ground-truth path, and a path that drifts beyond the panel is cut at its border. DIP* uses the ground-truth
+  root translation.}
+  \label{fig:topdown_traj}
+\end{figure*}
+
+% ---------------- Figure 5.3.2 ----------------
+% 2026-11-22: experiments/15_pose_encoding_map (text draft in its paper_section.tex)
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/pose_encoding_map.pdf}
+  \caption{Interaction pose encoding on five HOI datasets. Each dot is a test frame published by the sliding
+  window, embedded by t-SNE from the input of the pose encoder (top) or from the pose features $\mathbf b_t$
+  (middle) and colored by its ground-truth contact configuration; up to 1500 frames are drawn per configuration.
+  The numbers and the bars give the balanced accuracy of a vote among the 15 nearest frames of other subjects, for
+  the joint positions alone (posture only), the encoder input, an untrained copy of the encoder (mean and range
+  over five initializations), and $\mathbf b_t$. IMHD has too few frames without contact for a fourth class.
+  Bottom: ground-truth body and object of the OMOMO frames closest to the center of each configuration in the
+  space of $\mathbf b_t$, two frames with different objects per configuration.}
+  \label{fig:pose_encoding}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/pose_encoding_phase.pdf}
+  \caption{Contact phases in the pose encoding on OMOMO. Left: the two maps of Fig.~\ref{fig:pose_encoding},
+  recomputed on frames balanced over six ground-truth contact phases and colored by phase; the number is the
+  balanced accuracy of the nearest-neighbor vote over the six phases. Right: share of the frames of each phase that
+  the vote assigns to this phase. Approach and post-release are the 15 frames before the onset of a hand contact
+  and after its release; onset and release are the first and the last 15 frames of the contact.}
+  \label{fig:pose_encoding_phase}
+\end{figure*}
 
 % ---------------- Figure 5.3.3 ----------------
 \begin{figure*}[t]
@@ -1334,11 +1376,11 @@ HOI Err (cm) $\downarrow$
 \textbf{Dataset} & Obj Err & HOI Err & MPJPE & MPJRE & Root Err & Jitter & Obj Jitter \\
 & (cm) & (cm) & (cm) & (deg) & (cm) & (mm/f$^2$) & (mm/f$^2$) \\
 \midrule
-OMOMO & 12.58 & 9.31 & 2.99 & 4.39 & 5.95 & 2.93 & 4.44 \\
-IMHD & 50.76 & 31.84 & 9.68 & 12.59 & 28.28 & 3.68 & 22.45 \\
-BEHAVE & 32.49 & 26.38 & 7.06 & 9.13 & 27.88 & 5.02 & 8.39 \\
-HODome & 35.71 & 26.84 & 7.98 & 11.02 & 27.42 & 3.35 & 6.29 \\
-PAHOI & 19.24 & 14.63 & 5.16 & 6.56 & 10.39 & 2.68 & 3.48 \\
+OMOMO & 11.46 & 8.58 & 2.70 & 4.07 & 5.94 & 2.48 & 3.40 \\
+IMHD & 51.07 & 32.50 & 9.79 & 12.65 & 28.48 & 3.29 & 21.74 \\
+BEHAVE & 32.83 & 25.21 & 6.99 & 9.03 & 27.90 & 4.52 & 7.23 \\
+HODome & 36.60 & 27.29 & 8.09 & 11.05 & 27.37 & 2.89 & 5.41 \\
+PAHOI & 16.82 & 13.87 & 5.08 & 6.43 & 10.39 & 2.37 & 2.89 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -1372,30 +1414,30 @@ PAHOI & 19.24 & 14.63 & 5.16 & 6.56 & 10.39 & 2.68 & 3.48 \\
 & Obj Err & HOI Err & Bi-HOI & Jitter \\
 \midrule
 IMUHOI
-& 17.84 & 15.04 & 15.28 & 5.70
-& 103.24 & 97.49 & 46.72 & \textbf{8.97}
-& 95.45 & 79.90 & 75.64 & \textbf{3.24}
-& 81.24 & 58.91 & 59.94 & \textbf{3.83}
-& 12.72 & 11.02 & 12.42 & \textbf{2.75} \\
+& 17.17 & 14.64 & 14.66 & 4.37
+& 103.31 & 97.50 & 46.76 & \textbf{8.96}
+& 95.30 & 79.60 & 75.18 & \textbf{3.13}
+& 81.43 & 59.12 & 60.21 & \textbf{3.64}
+& 19.71 & 21.56 & 25.97 & \textbf{1.08} \\
 \midrule
 w/o adaptive expert fusion
-& 13.33 & 10.48 & 11.09 & 4.79
-& 31.78 & 16.43 & 16.63 & 12.89
-& 22.88 & 17.14 & \textbf{15.19} & 5.75
-& 25.96 & 17.99 & 16.69 & 5.29
-& 9.64 & 8.20 & 8.96 & 3.21 \\
+& 12.26 & 9.77 & 10.17 & 3.81
+& 31.73 & 16.48 & 16.64 & 12.76
+& 22.77 & 17.04 & \textbf{14.84} & 5.20
+& 25.53 & 17.44 & 16.26 & 4.62
+& 8.56 & 7.54 & 8.20 & 2.71 \\
 w/o object-state modelling
-& 13.62 & 10.64 & 11.28 & 7.21
-& \textbf{30.96} & \textbf{15.79} & 17.22 & 27.02
-& 27.31 & 21.47 & 20.52 & 6.90
-& 28.48 & 21.02 & 20.02 & 15.99
-& 9.32 & 7.25 & \textbf{7.90} & 4.26 \\
+& 12.64 & 10.14 & 10.49 & 5.60
+& \textbf{31.07} & \textbf{15.84} & 17.27 & 25.92
+& 26.75 & 20.97 & 19.87 & 6.09
+& 27.96 & 20.89 & 20.10 & 13.82
+& 8.87 & 7.70 & 8.72 & 4.55 \\
 \textbf{IMUHOI++}
-& \textbf{12.58} & \textbf{9.31} & \textbf{9.82} & \textbf{4.44}
-& 32.11 & 16.53 & \textbf{16.44} & 12.24
-& \textbf{21.60} & \textbf{16.63} & 15.36 & 4.17
-& \textbf{24.79} & \textbf{16.67} & \textbf{15.86} & 4.37
-& \textbf{9.18} & \textbf{7.08} & 8.01 & 2.92 \\
+& \textbf{11.46} & \textbf{8.58} & \textbf{8.88} & \textbf{3.40}
+& 32.11 & 16.46 & \textbf{16.43} & 12.03
+& \textbf{21.41} & \textbf{16.60} & 15.34 & 3.79
+& \textbf{24.89} & \textbf{16.68} & \textbf{15.54} & 3.83
+& \textbf{8.41} & \textbf{6.89} & \textbf{7.66} & 2.39 \\
 \bottomrule
 \end{tabular}%
 }
@@ -1439,27 +1481,44 @@ w/o object-state modelling
 & 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope \\
 \midrule
 IMUHOI
-& 54.77 & 82.26 & 0.34 & 60.01 & 0.04
-& 50.55 & 96.53 & 4.70 & 41.15 & 1.39
-& 41.92 & 68.71 & 3.03 & 26.30 & $-$0.10 \\
+& 54.67 & 82.81 & 0.31 & 59.83 & $-$0.04
+& 50.58 & 93.70 & 5.07 & 40.51 & 1.31
+& 41.21 & 69.40 & 3.07 & 26.98 & $-$0.05 \\
 \midrule
 IMUHOI VC + Our OT
-& 21.99 & 33.91 & 0.73 & 14.19 & $-$0.01
-& 19.01 & 30.74 & 1.26 & 22.19 & 0.24
-& \textbf{16.52} & 29.88 & 1.07 & 14.09 & 0.06 \\
+& 21.77 & 33.31 & 0.74 & 13.81 & 0.00
+& 18.04 & 32.19 & 1.26 & 21.85 & 0.20
+& \textbf{17.24} & \textbf{28.61} & 1.07 & \textbf{11.68} & 0.05 \\
 Our VC + IMUHOI OT
-& 32.32 & 86.54 & 5.05 & 21.62 & 0.13
-& 34.59 & 73.75 & 4.35 & 55.70 & 3.94
-& 21.96 & 32.90 & 1.24 & 18.83 & $-$0.03 \\
+& 31.09 & 86.74 & 4.99 & 21.16 & 0.11
+& 36.87 & 71.97 & 3.78 & 55.03 & 3.81
+& 22.14 & 32.28 & 1.28 & 17.62 & $-$0.06 \\
 \textbf{IMUHOI++}
-& \textbf{19.72} & \textbf{29.40} & 0.78 & \textbf{12.74} & 0.02
-& \textbf{15.30} & \textbf{29.36} & 1.37 & \textbf{18.93} & 0.21
-& 16.78 & \textbf{27.40} & 1.07 & \textbf{12.76} & 0.05 \\
+& \textbf{20.12} & \textbf{29.47} & 0.80 & \textbf{12.27} & 0.05
+& \textbf{16.14} & \textbf{29.23} & 1.25 & \textbf{17.76} & 0.24
+& 17.95 & 29.47 & 1.34 & 13.46 & 0.02 \\
 \bottomrule
 \end{tabular}%
 }
 \vspace{-0.6em}
 \end{table*}
+
+% ---------------- Figure 5.4.3 (performance across interaction modes) ----------------
+% 2026-11-26: experiments/13_interaction_mode_strata (scripts/b4_modes/plot_mode_figure.py --paper)
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/interaction_modes.pdf}
+  \caption{Performance of IMUHOI++ across interaction modes. Top: one test segment for each hand configuration and
+    motion mode, shown by three key frames from left to right. The estimated body (colored by motion mode) and
+    object (dark) are drawn over the ground truth (gray), so the gray that remains visible is the error in the world
+    frame; the numbers are the Obj Err and the HOI Err over the shown frames. Every example is taken from the middle
+    of the error distribution of its mode: both of its errors lie within the interquartile range of the hand-contact
+    segments of this mode on the dataset. Bottom: Obj Err and HOI Err over the frames of each hand configuration and
+    of each motion mode on the five datasets, with 95\% confidence intervals from a bootstrap over sequences. The
+    dotted line is the mean over all hand-contact frames of the dataset. A mode that does not occur in a dataset
+    leaves its slot empty, and a mode with fewer than five sequences or 500 frames is drawn pale.}
+  \label{fig:interaction_modes}
+\end{figure*}
 
 %---------------- Figure: object-state perturbation ----------------
 \begin{figure*}[t]

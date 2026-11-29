@@ -1,0 +1,33 @@
+% =====================================================================================================
+% Top-down object trajectories, five datasets x six methods (2026-11-23), experiments/17_topdown_trajectories.
+% Intended place: Sec. 5.2.3 "Qualitative Comparison" (multi-dataset, multi-method comparison).
+% Methods and checkpoints: the six rows of tab:sota_object_metrics; every exported trajectory reproduces the
+% per-sequence Obj Err of the paper evaluation (largest difference below 0.0001 cm).
+% Figure from scripts/bev_traj/plot_bev.py; sequences, numbers and percentiles in selection_obj.json.
+% The sequences are qualitative examples chosen by eye among scored candidates (README): do not call them
+% typical or representative in the text.
+% Overleaf: upload topdown_object_trajectories.pdf to Figures/.
+% Part 1 is in docs/latex.tex since 2026-11-23 (float area, before Figure 5.3.2; backup
+% docs/backup/latex.before_topdown_traj_20261123T1207.tex); Part 2 is not.
+% =====================================================================================================
+
+% ----- Part 1: figure -----
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/topdown_object_trajectories.pdf}
+  \caption{Qualitative comparison of the object trajectories, seen from above, on one test sequence of each
+  dataset. Each panel overlays the ground-truth path of the object (gray) and the path published by one method
+  (colored) in the horizontal plane. The duration of the sequence is given on the left, and the number is the
+  Obj Err of the method over the plotted frames. The panels of a row share one scale, which follows the extent of
+  the ground-truth path, and a path that drifts beyond the panel is cut at its border. DIP* uses the ground-truth
+  root translation.}
+  \label{fig:topdown_traj}
+\end{figure*}
+
+% ----- Part 2: sentences for Sec. 5.2.3 (draft, not in docs/latex.tex) -----
+% Fig.~\ref{fig:topdown_traj} compares the object trajectories of all methods on one sequence of each dataset.
+% On the minute-long sequences of IMHD, BEHAVE, and HODOME, the paths of the four inertial baselines depart from
+% the ground-truth path, and the path of IMUHOI keeps its shape with visible offsets on BEHAVE and HODOME.
+% IMUHOI++ stays on the ground-truth path until the end of the sequence. On OMOMO, only IMUHOI++ reproduces both
+% turns of the path. On PAHOI, TIP* and GlobalPose* also stay close to the ground truth, and IMUHOI++ has the
+% smallest error.

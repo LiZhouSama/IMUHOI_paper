@@ -1,0 +1,59 @@
+\begin{table*}[t]
+\centering
+\caption{Ablation of the OT module on five HOI datasets. Lower is better; best in \textbf{bold}. w/o adaptive expert fusion: a shared predictor with fixed closed-form fusion weights replaces the per-hand FK experts, the learned four-way gate guided by the closed-form physical prior, and the fused-HOI loss. w/o object-state modelling: no closed-loop object-state feedback (forearm--object rotation, FK $\alpha$--$\beta$ filter), no static candidate with its IMU stationarity gate, and no bimanual closure. Bi-HOI: HOI Err on the frames in which both hands are in GT contact. IMUHOI as in Table~\ref{tab:sota_object_metrics}.}
+\vspace{-3mm}
+\label{tab:ablation_heads}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l*{20}{c}}
+\toprule
+& \multicolumn{4}{c}{OMOMO} & \multicolumn{4}{c}{$IMHD^{2}$} & \multicolumn{4}{c}{BEHAVE} & \multicolumn{4}{c}{HODOME} & \multicolumn{4}{c}{PAHOI} \\
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-9}
+\cmidrule(lr){10-13}
+\cmidrule(lr){14-17}
+\cmidrule(lr){18-21}
+\textbf{Methods}
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter \\
+\midrule
+
+IMUHOI
+& 17.17 & 14.64 & 14.66 & 4.37
+& 103.31 & 97.50 & 46.76 & \textbf{8.96}
+& 95.30 & 79.60 & 75.18 & \textbf{3.13}
+& 81.43 & 59.12 & 60.21 & \textbf{3.64}
+& 19.71 & 21.56 & 25.97 & \textbf{1.08} \\
+
+\midrule
+w/o adaptive expert fusion
+& 12.26 & 9.77 & 10.17 & 3.81
+& 31.73 & 16.48 & 16.64 & 12.76
+& 22.77 & 17.04 & \textbf{14.84} & 5.20
+& 25.53 & 17.44 & 16.26 & 4.62
+& 8.56 & 7.54 & 8.20 & 2.71 \\
+
+w/o object-state modelling
+& 12.64 & 10.14 & 10.49 & 5.60
+& \textbf{31.07} & \textbf{15.84} & 17.27 & 25.92
+& 26.75 & 20.97 & 19.87 & 6.09
+& 27.96 & 20.89 & 20.10 & 13.82
+& 8.87 & 7.70 & 8.72 & 4.55 \\
+
+\textbf{IMUHOI++}
+& \textbf{11.46} & \textbf{8.58} & \textbf{8.88} & \textbf{3.40}
+& 32.11 & 16.46 & \textbf{16.43} & 12.03
+& \textbf{21.41} & \textbf{16.60} & 15.34 & 3.79
+& \textbf{24.89} & \textbf{16.68} & \textbf{15.54} & 3.83
+& \textbf{8.41} & \textbf{6.89} & \textbf{7.66} & 2.39 \\
+
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}

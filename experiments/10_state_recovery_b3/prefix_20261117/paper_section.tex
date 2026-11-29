@@ -1,0 +1,85 @@
+% =====================================================================================================
+% B3 object-state perturbation -- paper version (2026-11-17), experiments/10_state_recovery_b3.
+% Models: IMUHOI and IMUHOI++ of tab:sota_object_metrics, w/o object-state modelling of tab:ablation_heads
+% (new full v2c_lg_static_biclose, seed 42, final ckpts; unperturbed rows reproduce the paper's per-sequence
+% Obj/HOI Err to <=0.11 cm). Figures from scripts/state_recovery_b3/plot_paper.py; numbers checked against
+% paper_curves.json (curves), mechanism.md (inference-time switches, HODOME + BEHAVE contact events).
+% Overleaf: upload perturbation_recovery.pdf (and perturbation_filter.pdf for Part 3) to Figures/.
+% =====================================================================================================
+
+% ----- Part 1: text, replaces "doing" under \subsubsection{Sensitivity to Object Position Perturbations} -----
+\subsubsection{Sensitivity to Object Position Perturbations}
+IMUHOI++ reads its own published object state back at every frame: the grasp predictor receives it as feedback,
+the $\alpha$--$\beta$ filter propagates it, and each sliding window initializes the grasp predictor and the object
+velocity of the VC from it. We therefore test whether an error in this state persists. At a random frame $t_0$, we
+displace the published object position by $\mathbf{d}$ ($\|\mathbf{d}\|=20$\,cm, random direction) and continue
+online inference. The retained fraction $r(k)=\|\tilde{\mathbf{p}}_{t_0+k}-\mathbf{p}_{t_0+k}\|/\|\mathbf{d}\|$
+compares the object positions held in the closed loop with ($\tilde{\mathbf{p}}$) and without ($\mathbf{p}$) the
+displacement; $r=1$ keeps the whole displacement and $r=0$ removes it. We draw 1664 events from the five test sets,
+split them by whether a hand is in ground-truth contact at $t_0$, and apply the same events to IMUHOI, to IMUHOI++
+without object-state modelling (Table~\ref{tab:ablation_heads}), and to IMUHOI++ (Fig.~\ref{fig:perturbation}).
+
+In contact, the per-hand FK candidates place the object from the current forearm pose and the predicted grasp, so
+the displacement barely reaches them, and IMUHOI++ reduces it below 10\% within 0.13--0.17\,s on all five
+datasets. The $\alpha$--$\beta$ filter shapes this recovery: it moves its state toward the corrected candidates with
+gain $\alpha=0.35$, which leaves $r=0.65$--$0.68$ after one frame and a 9--13\% overshoot at about 0.3\,s.
+Displacing only the fused position while keeping the filter state is corrected within one frame, and the recovery is
+linear in the displacement, with coinciding curves for 10, 20, and 40\,cm (Fig.~\ref{fig:perturbation_filter}). The
+lag buys smoothness: disabling the filter at inference changes Obj Err and HOI Err by at most 0.15\,cm on HODOME and
+BEHAVE, but raises the mean acceleration of the closed-loop object state by 71--89\%. Without object-state
+modelling, the fused candidates are published unfiltered and the displacement vanishes within one frame (six frames
+on BEHAVE). IMUHOI instead carries the displacement forward. On BEHAVE and HODOME, its gate weights the IMU candidate
+by 0.99 and 0.95 even in contact, and after 1\,s IMUHOI still retains 69\%, 35\%, and 18\% of the displacement on
+BEHAVE, IMHD, and HODOME. On the short OMOMO and PAHOI sequences, IMUHOI also recovers within five frames.
+
+A second response appears about 2\,s after the injection (dotted lines in Fig.~\ref{fig:perturbation}(a)). The
+published history is never rewritten, so 59 frames after $t_0$ the sliding window starts at the displaced frame and
+reads the displacement back through two paths: the grasp predictor is initialized from the displaced object
+position, and for three windows the velocity initialization of the VC, a three-frame backward difference of the
+published trajectory, contains a jump of $\mathbf{d}$. IMUHOI follows the second path: its IMU candidate integrates
+the spurious velocity, and the retained fraction rises again to 0.41--0.71 on IMHD, BEHAVE, and HODOME. Without
+object-state modelling, the grasp predictor follows the first path and reproduces 0.71 and 0.63 of the displacement
+on HODOME and BEHAVE, which gives an echo of 0.47 on HODOME. Each echo is published and read back one window later,
+so the echoes recur and decay slowly (0.47, 0.25, and 0.12 on HODOME). IMUHOI++ keeps the echo at or below 0.07 on
+all five datasets and shows no later echo above 0.03. Its gate weights the IMU candidate by at most 0.04 during the
+echo, which blocks the spurious velocity, and its FK candidates reproduce only 0.06 of the displacement. With the
+filter and the state feedback both disabled at inference, the grasp predictor still reproduces only 0.18--0.30 of
+it: the insensitivity to the window-start grasp is learned by the predictor, which relies on per-frame cues rather
+than on its initialization, and disabling the state feedback raises Obj Err by 4.2--4.4\,cm.
+
+Without contact, only the object IMU observes the object, and its accelerations do not determine the absolute
+position; all three methods retain the displacement until a hand reaches the object. Aligned to the next
+ground-truth contact onset (Fig.~\ref{fig:perturbation}(b)), IMUHOI++ reduces the displacement to 0.17--0.30 within
+1\,s on OMOMO, BEHAVE, and HODOME. IMUHOI recovers on OMOMO but still retains 0.94 on BEHAVE and 0.49 on HODOME.
+Errors in the published object state are therefore removed by the contact anchors instead of accumulating in the
+closed loop: object-state modelling keeps this recovery within 0.17\,s while smoothing the state, and it suppresses
+the read-back echo of the sliding window.
+
+% ----- Part 2: main-text float, place with the other floats (e.g. after fig:drift / tab:ablation_heads) -----
+% ---------------- Figure: object-state perturbation ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/perturbation_recovery.pdf}
+  \caption{Recovery from a displaced object state. At a random frame, the published object position is displaced by
+    20\,cm in a random direction, and $r$ is the fraction of the displacement retained in the closed-loop object
+    state (median over events; bands: interquartile range). All methods share the same events; panel titles give
+    their number. (a) Events with a hand in ground-truth contact at the injection, against the time since the
+    injection (logarithmic axis). Dotted lines mark multiples of 59 frames, where the sliding window starts at the
+    displaced frame or at a frame displaced by an earlier echo. (b) Events without contact at the injection, aligned
+    to the next ground-truth contact onset; datasets with fewer than 30 events that reach contact within 10\,s are
+    not plotted. Curves end where fewer than half of the events remain observable. w/o object-state modelling as in
+    Table~\ref{tab:ablation_heads}.}
+  \label{fig:perturbation}
+\end{figure*}
+
+% ----- Part 3: appendix / supplementary float. If it is left out, drop "(Fig.~\ref{fig:perturbation_filter})"
+% ----- from the second paragraph of Part 1; the sentence stands without it.
+% ---------------- Figure: displacement magnitude and alpha-beta filter ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/perturbation_filter.pdf}
+  \caption{Recovery of IMUHOI++ in contact for displacements of 10, 20, and 40\,cm (solid), and for a 20-cm
+    displacement of the fused object position alone with the $\alpha$--$\beta$ filter state kept (dashed). Events
+    and $r$ as in Fig.~\ref{fig:perturbation}(a).}
+  \label{fig:perturbation_filter}
+\end{figure*}

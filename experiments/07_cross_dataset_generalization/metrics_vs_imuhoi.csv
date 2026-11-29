@@ -1,0 +1,11 @@
+dataset,method,sequences,obj,hoi,mpjpe,mpjre,root,jitter,obj_jitter,source
+omomo,imuhoi,1173,17.174825,14.642274,2.712322,4.218536,7.171170,2.315640,4.369758,outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/runs/main/imuhoi/omomo/eval.json
+omomo,ours,1173,11.462070,8.580547,2.697794,4.074417,5.935259,2.479084,3.398505,outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/runs/main/full/omomo/eval.json
+imhd,imuhoi,15,67.404235,34.689836,9.313581,12.807736,51.769116,2.644889,44.137865,outputs/IMUHOI++/RNN_cano/cross_dataset_omomo_20261109/imuhoi3b_hpfix/eval_imhd.json
+imhd,ours,15,51.065896,32.498749,9.794394,12.647142,28.475396,3.286975,21.743573,outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/runs/cross/imhd/eval.json
+behave,imuhoi,59,52.962081,30.109185,6.693254,9.148443,39.744409,4.078818,21.988424,outputs/IMUHOI++/RNN_cano/cross_dataset_omomo_20261109/imuhoi3b_hpfix/eval_behave.json
+behave,ours,59,32.831575,25.212268,6.985998,9.025597,27.899989,4.515977,7.226493,outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/runs/cross/behave/eval.json
+hodome,imuhoi,36,58.601140,37.915236,7.694766,11.247923,37.820368,2.533379,29.480715,outputs/IMUHOI++/RNN_cano/cross_dataset_omomo_20261109/imuhoi3b_hpfix/eval_hodome.json
+hodome,ours,36,36.598278,27.289580,8.086492,11.052153,27.372528,2.887380,5.405844,outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/runs/cross/hodome/eval.json
+pahoi,imuhoi,113,20.564030,18.818220,4.926302,6.360173,9.367723,2.182629,4.783382,outputs/IMUHOI++/RNN_cano/cross_dataset_omomo_20261109/imuhoi3b_hpfix/eval_pahoi.json
+pahoi,ours,113,16.818597,13.873781,5.080221,6.427004,10.386898,2.365973,2.885713,outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/runs/cross/pahoi/eval.json

@@ -64,6 +64,10 @@ except ModuleNotFoundError:
     )
 
 
+# Object trajectory convention saved with every sequence: "mocap_world" = the FBX object pose as
+# captured (same world as the SMPL-X registration), only the human's floor shift applied.
+OBJECT_ALIGNMENT = "mocap_world"
+
 FBX_BINARY_MAGIC = b"Kaydara FBX Binary  \x00\x1a\x00"
 FBX_TICKS_PER_SECOND = 46186158000
 FRAME_LINE_RE = re.compile(
@@ -653,8 +657,14 @@ def process_pahoi_sequence(
     obj_trans_bvh_world = obj_trans.copy()
     bvh_hips_worldpos = load_bvh_hips_worldpos(seq, T)
     smpl_root_world = position_global[:, 0, :].numpy().astype(np.float32)
+    # Diagnostics only.  The SMPL-X registration, the BVH skeleton and the object FBX share the
+    # mocap world (registered palms lie 2-5 cm from the BVH palms without any shift), so the object
+    # stays where the mocap put it.  smpl_root - bvh_hips is the offset between two pelvis-joint
+    # definitions (~8 cm, rotating with the pelvis); adding it per frame (versions before
+    # OBJECT_ALIGNMENT) made untouched objects follow the person's posture and shifted held
+    # objects relative to the hands.
     bvh_to_smpl_offset = (smpl_root_world - bvh_hips_worldpos).astype(np.float32)
-    obj_trans = (obj_trans_bvh_world + bvh_to_smpl_offset).astype(np.float32)
+    obj_trans = obj_trans_bvh_world.astype(np.float32).copy()
 
     if floor_align:
         foot_floor_y = float(position_global[:, [7, 8, 10, 11], 1].min().item())
@@ -782,6 +792,7 @@ def process_pahoi_sequence(
             )
             if path is not None
         ],
+        "object_alignment": OBJECT_ALIGNMENT,
         "fbx_rotation_order": str(fbx_rotation_order),
         "fbx_key_times": torch.from_numpy(fbx_key_times[:T]).long(),
         "fbx_seconds": torch.from_numpy((fbx_key_times[:T].astype(np.float64) / FBX_TICKS_PER_SECOND).astype(np.float32)),

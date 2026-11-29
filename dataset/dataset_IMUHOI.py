@@ -317,6 +317,7 @@ class IMUDataset(Dataset):
         resolve_bimanual_contact_conflicts=False,
         random_window=True,
         require_canonical_skeleton=False,
+        test_window_tile_frames=None,
     ):
         """
         IMU数据集 - 每个epoch为每个序列随机采样一个窗口
@@ -352,6 +353,10 @@ class IMUDataset(Dataset):
         self.obj_points_sample_count = int(max(1, obj_points_sample_count))
         self.resolve_bimanual_contact_conflicts = bool(resolve_bimanual_contact_conflicts)
         self.random_window = bool(random_window)
+        self._window_tiles = None
+        if test_window_tile_frames is not None:
+            if self.full_sequence or int(test_window_tile_frames) < 1 or self.window_size < 1:
+                raise ValueError("Validation tiling requires windowed data and positive tile/window sizes")
         self.require_canonical_skeleton = bool(require_canonical_skeleton)
 
         # 查找所有目录中的序列文件，或使用显式传入的序列文件列表
@@ -400,6 +405,19 @@ class IMUDataset(Dataset):
             print(f"调试模式：使用{len(self.sequence_info)}个序列")
         elif len(self.sequence_info) == 0:
              print("警告：没有找到有效的序列，数据集为空。请检查数据和窗口参数。")
+
+        if test_window_tile_frames is not None:
+            # Index by the filtered sequence list, without repeating preloaded data.
+            k = int(test_window_tile_frames)
+            self._window_tiles = []
+            for seq_idx, info in enumerate(self.sequence_info):
+                usable = info["seq_len"] - 1  # frame zero has no previous initialization frame
+                n_tiles = min(k, usable) // self.window_size
+                span = k if usable >= k else n_tiles * self.window_size
+                first = 1 + (usable - span) // 2
+                self._window_tiles.extend(
+                    (seq_idx, first + i * self.window_size) for i in range(n_tiles)
+                )
 
     def _load_share_and_collect_info(self):
         """加载序列数据，按需共享 Tensor，并收集序列信息。"""
@@ -595,6 +613,8 @@ class IMUDataset(Dataset):
         print(f"清理IMUDataset，释放{len(self.loaded_data)}个序列的共享内存...")
         self.loaded_data.clear()
         self.sequence_info.clear()
+        if self._window_tiles is not None:
+            self._window_tiles.clear()
         
         # 强制垃圾回收
         gc.collect()
@@ -612,13 +632,13 @@ class IMUDataset(Dataset):
             pass
 
     def __len__(self):
-        # 返回独立序列的数量
-        return len(self.sequence_info)
+        return len(self.sequence_info) if self._window_tiles is None else len(self._window_tiles)
 
     def __getitem__(self, idx):
         # 1. 获取序列信息
         try:
-            seq_info = self.sequence_info[idx]
+            seq_idx, tile_start = (idx, None) if self._window_tiles is None else self._window_tiles[idx]
+            seq_info = self.sequence_info[seq_idx]
             file_path = seq_info["file_path"]
             seq_name = seq_info["seq_name"]
             seq_len = seq_info["seq_len"]
@@ -636,7 +656,9 @@ class IMUDataset(Dataset):
             # 随机生成 start_idx（窗口模式）
             # 有效 start_idx 范围：[1, seq_len - window_size] (包含两端)
             max_start_idx = seq_len - self.window_size
-            if self.random_window:
+            if tile_start is not None:
+                start_idx = tile_start
+            elif self.random_window:
                 start_idx = torch.randint(1, max_start_idx + 1, (1,)).item()
             else:
                 start_idx = 1 + (max_start_idx - 1) // 2

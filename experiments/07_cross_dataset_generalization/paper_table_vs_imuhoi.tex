@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\caption{Cross-dataset generalization: both methods are trained on OMOMO only and tested on the OMOMO test set and on each other dataset without fine-tuning. Lower is better; the better value per dataset is in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:cross_dataset}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\small
+\begin{tabular}{ll*{7}{c}}
+\toprule
+\textbf{Dataset} & \textbf{Method} & Obj Err & HOI Err & MPJPE & MPJRE & Root Err & Jitter & Obj Jitter \\
+& & (cm) & (cm) & (cm) & (deg) & (cm) & (mm/f$^2$) & (mm/f$^2$) \\
+\midrule
+\multirow{2}{*}{OMOMO} & IMUHOI & 17.17 & 14.64 & 2.71 & 4.22 & 7.17 & \textbf{2.32} & 4.37 \\
+ & \textbf{IMUHOI++} & \textbf{11.46} & \textbf{8.58} & \textbf{2.70} & \textbf{4.07} & \textbf{5.94} & 2.48 & \textbf{3.40} \\
+\midrule
+\multirow{2}{*}{IMHD} & IMUHOI & 67.40 & 34.69 & \textbf{9.31} & 12.81 & 51.77 & \textbf{2.64} & 44.14 \\
+ & \textbf{IMUHOI++} & \textbf{51.07} & \textbf{32.50} & 9.79 & \textbf{12.65} & \textbf{28.48} & 3.29 & \textbf{21.74} \\
+\midrule
+\multirow{2}{*}{BEHAVE} & IMUHOI & 52.96 & 30.11 & \textbf{6.69} & 9.15 & 39.74 & \textbf{4.08} & 21.99 \\
+ & \textbf{IMUHOI++} & \textbf{32.83} & \textbf{25.21} & 6.99 & \textbf{9.03} & \textbf{27.90} & 4.52 & \textbf{7.23} \\
+\midrule
+\multirow{2}{*}{HODome} & IMUHOI & 58.60 & 37.92 & \textbf{7.69} & 11.25 & 37.82 & \textbf{2.53} & 29.48 \\
+ & \textbf{IMUHOI++} & \textbf{36.60} & \textbf{27.29} & 8.09 & \textbf{11.05} & \textbf{27.37} & 2.89 & \textbf{5.41} \\
+\midrule
+\multirow{2}{*}{PAHOI} & IMUHOI & 20.56 & 18.82 & \textbf{4.93} & \textbf{6.36} & \textbf{9.37} & \textbf{2.18} & 4.78 \\
+ & \textbf{IMUHOI++} & \textbf{16.82} & \textbf{13.87} & 5.08 & 6.43 & 10.39 & 2.37 & \textbf{2.89} \\
+\bottomrule
+\end{tabular}
+\end{table*}

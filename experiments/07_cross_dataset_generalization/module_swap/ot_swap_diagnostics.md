@@ -1,5 +1,7 @@
 # OMOMO 训练的 OT 在其他数据集上哪里变差
 
+> 2026-11-21：PAHOI 的各项来自物体对齐修复前的语料和模型，已作废，不要引用（见 `../../14_pahoi_object_alignment_fix/README.md`）；均值里含 PAHOI 的部分同理。
+
 对比全 own（in-domain）与只把 OT 换成 OMOMO 训练（HP、VC 保持 own）。数值为逐序列均值（cm）。
 
 | Dataset | Obj 全帧 | Obj 接触帧 | Obj 非接触帧 | refine 前 Obj | refine 贡献 | 前 10% 帧 Obj | 漂移斜率 (cm/100 帧) |

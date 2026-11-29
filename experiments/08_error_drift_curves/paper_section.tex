@@ -1,7 +1,9 @@
 % =====================================================================================================
-% B1 long-horizon drift -- paper version (2026-11-17), experiments/08_error_drift_curves.
+% B1 long-horizon drift -- paper version (2026-11-17; numbers redone 2026-11-18 after the online HP v_init fix),
+% experiments/08_error_drift_curves.
 % Models: exactly those of tab:sota_object_metrics (new full v2c_lg_static_biclose, seed 42, final ckpts;
-% every eval re-run reproduced the table's Obj/HOI Err to 0.000 cm). Figure + table from
+% re-evaluated with the fixed HP in paper_hpfix_20261118; per-frame errors re-average to the table's Obj/HOI Err
+% within 1e-3 cm). Figure + table from
 % scripts/drift_b1/make_paper_drift.py; every number in the text was checked against drift_metrics.json.
 % Overleaf: upload drift_long_horizon.pdf to Figures/.
 % =====================================================================================================
@@ -16,21 +18,21 @@ method by its errors at 10\,s and 45\,s and by its drift slope, the least-square
 its first 2\,s.
 
 IMUHOI++ keeps the hand--object relation stable throughout minute-long interactions: its HOI Err stays between
-12.1 and 18.9\,cm from 10\,s to 45\,s, with drift slopes of 0.02--0.21\,cm per 100 frames. Its Obj Err grows by
-only 0.78--1.37\,cm per 100 frames and reaches 27.4--29.4\,cm at 45\,s, whereas IMUHOI reaches 68.7--96.5\,cm. On
-BEHAVE and HODOME the Obj Err of IMUHOI grows 3.4$\times$ and 2.8$\times$ faster than that of IMUHOI++; on IMHD it
+11.8 and 17.8\,cm from 10\,s to 45\,s, with drift slopes of 0.02--0.24\,cm per 100 frames. Its Obj Err grows by
+only 0.80--1.34\,cm per 100 frames and reaches 29.2--29.5\,cm at 45\,s, whereas IMUHOI reaches 69.4--93.7\,cm. On
+BEHAVE and HODOME the Obj Err of IMUHOI grows 4.1$\times$ and 2.3$\times$ faster than that of IMUHOI++; on IMHD it
 exceeds 40\,cm within the first 5\,s and stays there, which yields a lower slope but a 2.8$\times$ larger error at
-45\,s. The HOI Err of IMUHOI already reaches 29.5--47.2\,cm at 10\,s and remains at 26.3--60.0\,cm at 45\,s.
+45\,s. The HOI Err of IMUHOI already reaches 28.9--46.9\,cm at 10\,s and remains at 27.0--59.8\,cm at 45\,s.
 
 The two cross pipelines, which exchange the VC or the OT stage between the two systems, trace this stability to our
-OT. With IMUHOI's VC, our OT stays 1.4--4.5\,cm above IMUHOI++ at 45\,s, and its drift slopes differ from those of
-IMUHOI++ by at most 0.11 (Obj Err) and 0.03\,cm per 100 frames (HOI Err). With our VC, IMUHOI's OT still drifts to
-86.5\,cm on IMHD and 73.8\,cm on BEHAVE at 45\,s, at 5.05 and 4.35\,cm per 100 frames; only on HODOME does our VC
-alone hold it at 32.9\,cm.
+OT. With IMUHOI's VC, our OT stays within 3.8\,cm of IMUHOI++ at 45\,s, and its drift slopes differ from those of
+IMUHOI++ by at most 0.27 (Obj Err) and 0.05\,cm per 100 frames (HOI Err). With our VC, IMUHOI's OT still drifts to
+86.7\,cm on IMHD and 72.0\,cm on BEHAVE at 45\,s, at 4.99 and 3.78\,cm per 100 frames; only on HODOME does our VC
+alone hold it at 32.3\,cm.
 
 The residual object drift of IMUHOI++ is inherited from the estimated human root (bottom row of
 Fig.~\ref{fig:drift}). Its Obj Err and Root Err grow together, and its median Obj Err exceeds its median Root Err by
-only 2.2--13.2\,cm at 10, 30 and 45\,s, against 21.7--71.6\,cm for IMUHOI, whose objects drift away from the hands.
+only 4.5--11.6\,cm at 10, 30 and 45\,s, against 22.3--70.3\,cm for IMUHOI, whose objects drift away from the hands.
 With the object bound to the hands, the long-horizon object error of IMUHOI++ is dominated by the root drift of the
 pose stage rather than by object tracking.
 
@@ -72,22 +74,22 @@ pose stage rather than by object tracking.
 & 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope \\
 \midrule
 IMUHOI
-& 54.77 & 82.26 & 0.34 & 60.01 & 0.04
-& 50.55 & 96.53 & 4.70 & 41.15 & 1.39
-& 41.92 & 68.71 & 3.03 & 26.30 & $-$0.10 \\
+& 54.67 & 82.81 & 0.31 & 59.83 & $-$0.04
+& 50.58 & 93.70 & 5.07 & 40.51 & 1.31
+& 41.21 & 69.40 & 3.07 & 26.98 & $-$0.05 \\
 \midrule
 IMUHOI VC + Our OT
-& 21.99 & 33.91 & 0.73 & 14.19 & $-$0.01
-& 19.01 & 30.74 & 1.26 & 22.19 & 0.24
-& \textbf{16.52} & 29.88 & 1.07 & 14.09 & 0.06 \\
+& 21.77 & 33.31 & 0.74 & 13.81 & 0.00
+& 18.04 & 32.19 & 1.26 & 21.85 & 0.20
+& \textbf{17.24} & \textbf{28.61} & 1.07 & \textbf{11.68} & 0.05 \\
 Our VC + IMUHOI OT
-& 32.32 & 86.54 & 5.05 & 21.62 & 0.13
-& 34.59 & 73.75 & 4.35 & 55.70 & 3.94
-& 21.96 & 32.90 & 1.24 & 18.83 & $-$0.03 \\
+& 31.09 & 86.74 & 4.99 & 21.16 & 0.11
+& 36.87 & 71.97 & 3.78 & 55.03 & 3.81
+& 22.14 & 32.28 & 1.28 & 17.62 & $-$0.06 \\
 \textbf{IMUHOI++}
-& \textbf{19.72} & \textbf{29.40} & 0.78 & \textbf{12.74} & 0.02
-& \textbf{15.30} & \textbf{29.36} & 1.37 & \textbf{18.93} & 0.21
-& 16.78 & \textbf{27.40} & 1.07 & \textbf{12.76} & 0.05 \\
+& \textbf{20.12} & \textbf{29.47} & 0.80 & \textbf{12.27} & 0.05
+& \textbf{16.14} & \textbf{29.23} & 1.25 & \textbf{17.76} & 0.24
+& 17.95 & 29.47 & 1.34 & 13.46 & 0.02 \\
 \bottomrule
 \end{tabular}%
 }

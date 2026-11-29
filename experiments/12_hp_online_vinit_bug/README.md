@@ -1,5 +1,7 @@
 # 在线 HP 初值索引 bug 与 VC 训练时的 HP 平滑（2026-11-17）
 
+> 2026-11-21：PAHOI 的物体平移有预处理 bug（见 [`14`](../14_pahoi_object_alignment_fix/README.md)）。本文件里 PAHOI 的数字（修复在线 HP 初值前后的对比、表格的 PAHOI 行）来自修复前的语料，已作废，不要引用；`results/` 和 `scripts/` 里的 PAHOI 文件已移出仓库。在线 HP 初值修复本身对 PAHOI 的处理不变：修复后语料上的论文评测同样用修复后的代码。
+
 本文核对两件事：
 1. 主表在 OMOMO / BEHAVE 上用的 VC，训练时 HP 平滑是否关闭；
 2. 在线 HP 初值的索引 bug 是否真实存在，以及它对结果有多大影响。
@@ -168,3 +170,135 @@ HPINIT_FIX=1 python experiments/12_hp_online_vinit_bug/scripts/run_eval_hpinit.p
 - `argv_omomo_sm7.json`、`run_fix_eval.sh`：修复协议下的评测。
 - `compare_runs.py`：汇总指标和逐序列配对 bootstrap。用法 `python compare_runs.py omomo A.json B.json`，需要同名的 `_records.json`。
 - `results/omomo_sm7_{base,fix}.json`、`results/*_records.json.gz`、`results/compare_omomo_{bugon,fix}.txt`。
+
+## 6. 修复与论文重评（2026-11-18）
+
+**结论**：在线 HP 初值 bug 已在代码中修复，论文中所有依赖 `HumanPoseModule` 在线推理的表和图都用修复后的代码按原命令重评，并已写回 `docs/latex.tex`。论文的结论和排名都不变：
+- 主表 IMUHOI++ 在 OMOMO 上物体 / HOI 误差降 1.12 / 0.73 cm，PAHOI 降 0.37 / 0.16 cm，其余三个数据集基本不变。
+- 人体抖动和物体抖动在全部数据集上都下降。
+- 引言里的百分比从 67.7% / 74.8% 变为 68.1% / 75.1%。
+
+### 6.1 代码修复
+
+- `model/rnn/human_pose.py` 新增 `HumanPoseModule._v_init_to_name_table`，在 `forward()` 开头调用。
+  - 输入是发布格式的 8 向量 `v_init` 时，按名字映射回 6 名称表，即取位置 [0, 1, 2, 3, 6, 7]；名字重复时取第一次出现，也就是下肢 SubPoser 的那一个。
+  - 训练和离线推理传入的是 6 向量，不受影响，所以不需要重训。
+- 测试：`test/test_rnn_human_pose_online_state.py`、`test_rnn_hp_smoothing_and_vc_init.py`、`test_rnn_vc_ot_compat.py`、`test_contact_segment_endpoints.py` 共 79 项全部通过。
+- 修复后的 OMOMO 评测（`codefix/omomo_codefix.json`）与第 2 节运行时替换的实测（`results/omomo_fix.json`）逐位一致。
+
+### 6.2 重评批次与校验
+
+- 批次根目录：`outputs/IMUHOI++/RNN_cano/paper_hpfix_20261118/`。
+  - `specs/<job>.json`：任务定义；
+  - `runs/<group>/...`：输出、`run.log` 和 `verification.json`；
+  - `queue/`：worker 的状态和日志；
+  - `results/`：表、图和分析结果。
+- 脚本都在 `scripts/paper_hpfix/`：
+  - `build_jobs.py`、`merge_inventory.py`：生成任务队列。
+  - `run_job.py`：运行并校验一个任务。`--verify-only` 只校验已有输出，不重跑。
+  - `status.py`：查看进度，`--wait` 等待指定组完成。
+  - `legacy_vinit.py`：关闭修复，复现修复前的结果。
+  - `make_views.py`：把输出整理成分析脚本要读的目录结构。
+  - `make_tables.py`：生成论文表格。
+  - `sync_latex.py`：把表格和引言百分比写进 `docs/latex.tex`。
+  - `analyze_{contacts,drift,b3,sensitivity}_hpfix.py`：各图表的分析。
+  - `b3_readme_tables.py`：生成 B3 README 的表格。
+- 队列共 217 个任务，单 GPU、单 lane 依次运行：
+
+  | 组 | 任务数 | 内容 |
+  |---|---|---|
+  | main | 20 | 主表 4 行 × 5 个数据集，同时导出逐帧误差 |
+  | drift | 1 | OMOMO IMUHOI++ 的逐帧误差 |
+  | abl | 10 | 两个 OT 消融 × 5 |
+  | cross | 4 | OMOMO 训练、4 个目标数据集 |
+  | probs | 13 | 逐帧概率：full、imuhoivc × 5，IMUHOI × 3 |
+  | b3 / b3mech | 15 / 6 | 状态扰动；机制对照 |
+  | sens | 140 | 接触误差敏感性：p00 + 27 个条件，× 5 |
+  | legacy | 8 | 修复前代码的复现检查 |
+
+- 每个任务都按原命令重跑（路径换成本机）。`run_job.py` 逐项核对以下几点，全部通过才写 `job.done`：
+  - 评测协议与原评测相同，指向同一文件内容的路径视为相同；
+  - 序列集合相同；
+  - 指标有限；
+  - 有参照的任务与参照的差在容差内（0.01 cm，F1 1e-4）：
+    - 主表 IMUHOI++ 的参照是第 2 节的实测；
+    - 概率导出和敏感性 p00 的参照是主表重评。
+- **修复前代码的复现**：8 个 legacy 任务用 `legacy_vinit.py` 关闭修复后重跑：
+  - 6 个评测逐位复现原值，只有跨数据集 PAHOI 与服务器原值差 0.0016 cm；
+  - 2 个 B3 任务的全部结果数组相同。
+  - 所以下面的数值变化全部来自修复，与换机器、换代码版本无关。
+- 217 个任务在 2026-11-19 凌晨全部完成，全部通过校验。
+- **两次校验误报**，都用 `--verify-only` 重新核对，没有重跑：
+  - full 行在 BEHAVE / IMHD / HODome 上的概率导出：
+    - 误报原因：原评测用 `ot_combo` 下的原始 checkpoint，新任务用 `paper_newfull/assets` 下的拷贝（逐字节相同）；body model 路径一个相对、一个绝对。
+    - 修正：协议核对改为比较文件内容。
+  - 两个 legacy B3 任务：
+    - 误报原因：比较了 `meta/elapsed_s`（运行耗时）和 `meta/argv`（命令行）。
+    - 修正：这两项是运行元数据，已排除。
+
+### 6.3 论文表格
+
+主表 IMUHOI++（修复前 → 修复后）：
+
+| 数据集 | Obj Err | HOI Err | MPJPE | MPJRE | Root Err | Jitter | Obj Jitter |
+|---|---|---|---|---|---|---|---|
+| OMOMO | 12.58 → 11.46 | 9.31 → 8.58 | 2.99 → 2.70 | 4.39 → 4.07 | 5.95 → 5.94 | 2.93 → 2.48 | 4.44 → 3.40 |
+| IMHD | 32.11 → 32.11 | 16.53 → 16.46 | 4.24 → 4.23 | 6.46 → 6.46 | 21.37 → 21.37 | 2.31 → 2.23 | 12.24 → 12.03 |
+| BEHAVE | 21.60 → 21.41 | 16.63 → 16.60 | 3.68 → 3.56 | 6.32 → 6.19 | 16.19 → 16.19 | 3.99 → 3.60 | 4.17 → 3.79 |
+| HODome | 24.79 → 24.89 | 16.67 → 16.68 | 3.61 → 3.55 | 5.84 → 5.76 | 20.18 → 20.19 | 2.57 → 2.24 | 4.37 → 3.83 |
+| PAHOI | 9.18 → 8.80 | 7.08 → 6.92 | 2.06 → 1.96 | 2.82 → 2.72 | 5.05 → 5.07 | 1.91 → 1.76 | 2.92 → 2.59 |
+
+改动范围（每一格的前后值见 `hpfix_20261118/changes.md`，来源见 `hpfix_20261118/sources.json`）：
+- **`tab:sota_object_metrics`**：IMUHOI、IMUHOI VC + Our OT、Our VC + IMUHOI OT、IMUHOI++ 四行。DIP\* / TIP\* / TransPose\* / GlobalPose\* 用各自的框架评测，不受影响，保持原样。
+- **`tab:sota_human_metrics`**：IMUHOI 和 IMUHOI++ 两行。
+- **`tab:plug_backbone`**：只有 IMUHOI++ 参照行。插件行用的 `ExternalHumanPoseModule` 不读 `v_init`，不受影响。
+- **`tab:vc_ablation`**：两列都变（见 `experiments/06_vc_module_ablation`）。
+- **`tab:cross_dataset`**：五行都变（见 `experiments/07_cross_dataset_generalization`）。
+- **`tab:ablation_heads`**：四行都变（见 `experiments/09_ot_combination_search` 第 7.1 节）。
+- **`tab:drift`**：四行都变（见 `experiments/08_error_drift_curves`）。
+
+**正文里的数字和说法：**
+- **引言贡献点的百分比**：按 1 − Σ_ds IMUHOI++ / Σ_ds IMUHOI 在五个数据集上计算（11-14 的 67.7% / 74.8% 也用这个公式），物体 68.14%、HOI 75.08%，写为 68.1% / 75.1%。
+- **"lowest hand–object and root-translation errors on all five benchmarks"**：仍然成立。对照方法是 DIP\*、TIP\*、TransPose\*、GlobalPose\*、IMUHOI，IMHD 的根节点误差 21.37 对 21.56 是最小的差距。
+  - 插件行和 IMUHOI VC + Our OT 交叉行都用了我们的模块，修复前就不计入这一说法。
+- **"best contact F1 on all five benchmarks"**：
+  - PAHOI 右手 F1 两列都显示 92.9，表中两者加粗；未取整时是 92.85 对 IMUHOI VC 的 92.91。
+  - 修复前是 92.8 对 92.9，那时这句话在这一格上本来就不成立。
+  - 其余 14 格都是我们更高。
+
+**加粗位置的变化**（差距都不显著）：
+- 主表 HODome HOI：现在是 IMUHOI VC + Our OT 最低（16.60 对 16.68）。
+- VC 表 HODome HOI：同上。
+- `tab:drift` HODome 的 10 s / 45 s 物体误差和 45 s HOI 误差：现在是 IMUHOI VC + Our OT 最低（−0.7 / −0.9 / −1.8 cm，配对区间都含 0）。
+- 消融表 IMHD HOI：w/o 自适应专家融合与新 full 的先后翻转（16.48 对 16.46），加粗仍在 w/o 物体状态建模（15.84）。
+
+`docs/latex.tex` 的修改：
+- 只替换了表格数据行和引言里的两个百分比，用户在 11-18 上午对贡献点的修改都保留了。
+- 修改前的备份为 `docs/backup/latex.before_hpfix_20261118T142406.tex`（六张表 + 百分比）和 `latex.before_hpfix_20261118T145120.tex`（VC 表）。
+- 本地用 IEEEtran 编译检查：12 页，没有错误、未定义引用或溢出。
+
+### 6.4 论文图
+
+图片需要手动上传到 Overleaf 的 `Figures/`：
+
+| 图 | 文件 | 变化 |
+|---|---|---|
+| `fig:vc_response` | `experiments/03_vc_contact_event_timing/response_curves/vc_response_curves.pdf` | 结论不变：松手的峰值斜率在三个数据集上都是我们陡 1.2–2.2 倍 |
+| `fig:drift` | `experiments/08_error_drift_curves/drift_long_horizon.pdf` | 结论不变；HODome 上 IMUHOI VC + Our OT 的曲线与 IMUHOI++ 交叠 |
+| `fig:contact_sensitivity` | `experiments/05_contact_error_sensitivity/contact_sensitivity_obj.pdf` | 结论不变。精确 GT 接触下 OMOMO 的物体误差 12.19 → 11.06；270 个增量的变化中位数 0.03 cm，最大 0.41 cm。几条文字说法的适用范围变了，见 05 的"论文版"一节 |
+| `fig:perturbation` | `experiments/10_state_recovery_b3/perturbation_recovery.pdf`（附录图 `perturbation_filter.pdf` 也已更新） | 结论不变。w/o 状态建模在 HODome 上的回声 0.47 → 0.41；`paper_section.tex` 的数字已更新 |
+
+### 6.5 没有重跑的实验
+
+以下实验都不在论文里，或者已被论文版取代。各自 README 顶部已注明“修复前”：
+- 01：旧 full 的五数据集对比。
+- 02：交互方式探针。
+- 04：身体部位剔除和积分梯度。
+- 11：定性候选。注意 `outputs/qualitative_20261117/overlay/` 的合图是修复前渲染的，正式用图需要用修复后的代码重新渲染。
+- 03 的事件分析和 11-05 的五数据集响应曲线（旧 full）。
+- 05 的第 1–5 节和附录 A / B（旧 full，含整段平移和缩短 / 延长）。
+- 06 的消融行：需要重训，只存在于旧 full 上。
+- 07 的模块互换（旧 full）。
+- 09 的 3 单元均值：另外两个单元的检查点大多在服务器上。修复对三行的影响相近，相对比较应当不变。
+
+第 5 节的平滑重训检验不受影响：它本来就同时报告了修复前后两种协议。

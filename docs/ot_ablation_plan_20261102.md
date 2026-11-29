@@ -1,5 +1,7 @@
 # OT 模块消融实验方案（服务器端执行）
 
+> 2026-11-21：本文中 PAHOI 的结果数字来自物体对齐修复前的语料（预处理把逐帧的 SMPL 骨盆与 BVH 髋部之差加到了物体上），已作废，不要引用；修复和重训见 `experiments/14_pahoi_object_alignment_fix/README.md`。
+
 编写：2026-11-02（本地 WSL 机器上的 agent，交给服务器 `llz@202.120.59.70:/disk2/mmzhou/IMUHOI` 上的 agent 执行）；
 2026-11-03 修订：IMU 噪声 key 修复（1.1、1.3、1.4、4.3、7、8 节）。
 项目根目录在服务器上就是 `/disk2/mmzhou/IMUHOI`，下文所有路径都相对它。代码注释用英文，汇报用简体中文。

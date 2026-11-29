@@ -1,0 +1,10 @@
+Mamba-2 SSD scan Triton kernels and softplus.py from mamba-ssm 2.2.2
+(https://github.com/state-spaces/mamba), Copyright (c) 2024 Tri Dao and
+Albert Gu. Licensed under the Apache License, Version 2.0; see LICENSE.
+
+Local changes: only the function dependency closure of mamba_chunk_scan_combined
+is included. Imports are package-relative; tl.dot precision is selected locally
+in precision.py. compat.py supplies a torch 1.x timer for Triton 3.1 autotuning.
+The stable log-decay-gradient kernel uses a tile-aligned loop bound for the
+trailing zero-fill and strides the full cumsum column offset. Without the
+alignment fix a wide autotune tile can overwrite a neighboring partial sum.

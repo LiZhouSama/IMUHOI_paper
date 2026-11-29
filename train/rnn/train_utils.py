@@ -13,7 +13,7 @@ from easydict import EasyDict as edict
 from datetime import datetime
 import torch
 from torch import optim
-from torch.utils.data import DataLoader, RandomSampler
+from torch.utils.data import DataLoader, RandomSampler, WeightedRandomSampler
 try:
     from torch.utils.tensorboard.writer import SummaryWriter
 except Exception:
@@ -358,8 +358,21 @@ def create_dataloaders(cfg, project_root=None):
     # schedule, learning rate and epoch budget all stay valid while every step
     # averages over k times as many windows.
     windows_per_sequence = max(1, int(getattr(cfg, "windows_per_sequence", 1)))
+    # Opt-in exact epoch size for length sampling: the draws are independent of
+    # the sequence count, so steps/epoch = windows_per_epoch // batch can be set
+    # directly (an integer number of windows per sequence cannot always hit the
+    # reference step count once a longer window filters out short sequences).
+    windows_per_epoch = getattr(cfg, "train_windows_per_epoch", None)
     train_sampler = None
-    if windows_per_sequence > 1:
+    if getattr(cfg, "train_window_sampling", None) == "length":
+        # Uniform over all eligible (sequence, start) pairs, not over sequences.
+        train_sampler = WeightedRandomSampler(
+            [info["seq_len"] - train_window for info in train_dataset.sequence_info],
+            num_samples=(int(windows_per_epoch) if windows_per_epoch
+                         else windows_per_sequence * len(train_dataset)),
+            replacement=True,
+        )
+    elif windows_per_sequence > 1:
         train_sampler = RandomSampler(
             train_dataset,
             replacement=True,
@@ -399,16 +412,21 @@ def create_dataloaders(cfg, project_root=None):
             resolve_bimanual_contact_conflicts=resolve_bimanual_contact_conflicts,
             require_canonical_skeleton=bool(getattr(cfg, "require_canonical_skeleton", False)),
             random_window=not bool(getattr(cfg, "deterministic_test_windows", False)),
+            test_window_tile_frames=getattr(cfg, "test_window_tile_frames", None),
         )
         if len(test_dataset) > 0:
+            # Opt-in: validation in the main process (test_num_workers: 0) avoids
+            # the intermittent WSL worker SIGSEGV seen with validation workers.
+            # Windows and noise are deterministic, so the batches are identical.
+            test_workers = int(getattr(cfg, "test_num_workers", cfg.num_workers))
             test_loader = DataLoader(
                 test_dataset,
                 batch_size=cfg.batch_size,
                 shuffle=False,
-                num_workers=cfg.num_workers,
+                num_workers=test_workers,
                 pin_memory=pin_memory,
                 drop_last=False,
-                persistent_workers=persistent_workers,
+                persistent_workers=persistent_workers and test_workers > 0,
             )
             print(f"测试数据集大小: {len(test_dataset)}")
     
@@ -795,6 +813,7 @@ class BaseTrainer:
         train_loss = 0
         loss_components = {}
         
+        hp_clip = float(getattr(self.cfg, "hp_gradient_clip", 0.) or 0.)
         train_iter = tqdm(self.train_loader, desc=f'Epoch {epoch}', leave=False)
         
         for batch in train_iter:
@@ -809,10 +828,18 @@ class BaseTrainer:
 
             if self.scaler.is_enabled():
                 self.scaler.scale(total_loss).backward()
+                if hp_clip > 0:
+                    self.scaler.unscale_(self.optimizer)
+            else:
+                total_loss.backward()
+            if hp_clip > 0:
+                torch.nn.utils.clip_grad_norm_(
+                    (p for p in self.model.parameters() if p.requires_grad), hp_clip
+                )
+            if self.scaler.is_enabled():
                 self.scaler.step(self.optimizer)
                 self.scaler.update()
             else:
-                total_loss.backward()
                 self.optimizer.step()
             
             train_loss += total_loss.item()

@@ -208,8 +208,27 @@ class HumanPoseModule(nn.Module):
         self._generate_indices_list()
         self.hand_joint_indices = tuple(WRIST_JOINT_INDICES)
 
+        if str(getattr(cfg, "recurrent_core", "lstm")).lower() != "lstm":
+            from model.mamba2 import apply_recurrent_core
+            apply_recurrent_core(self, cfg)
+
     def _find_indices(self, names, pool):
         return [pool.index(name) for name in names]
+
+    def _v_init_to_name_table(self, v_init):
+        """Map a published-layout velocity initializer to the ``v_names`` table.
+
+        Online windows rebuild ``v_init`` from the published ``v_pred``, which concatenates the
+        SubPoser outputs in poser order: [Root, LeftFoot, RightFoot, Head | Root, Head | LeftHand,
+        RightHand].  Training and offline inference pass the ``v_names`` layout [Root, LeftFoot,
+        RightFoot, Head, LeftHand, RightHand], and every SubPoser indexes ``v_init`` by that table.
+        Without this mapping the upper-limb SubPoser read the trunk poser's Root/Head velocities
+        instead of the wrists.  A duplicated name takes its first occurrence (lower-body poser).
+        """
+        pred_names = [name for config in self.posers_config for name in config["velocity"]]
+        if v_init.dim() != 3 or v_init.shape[1] != len(pred_names) or len(pred_names) == len(self.v_names):
+            return v_init
+        return v_init[:, [pred_names.index(name) for name in self.v_names], :]
 
     def _generate_indices_list(self):
         self.indices = []
@@ -594,7 +613,7 @@ class HumanPoseModule(nn.Module):
             dict: 包含预测的姿态、速度和手部位置
         """
         human_imu = data_dict['human_imu']
-        v_init = data_dict['v_init']
+        v_init = self._v_init_to_name_table(data_dict['v_init'])
         p_init = data_dict['p_init']
         trans_init = data_dict.get('trans_init')
         trans_gt = data_dict.get('trans_gt')
