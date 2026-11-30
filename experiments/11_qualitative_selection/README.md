@@ -1,5 +1,10 @@
 # Qualitative comparison candidate selection
 
+> 2026-11-29: rebuilt on the current paper results (fixed online HP, fixed PAHOI corpus). See [`REBUILD_20261129.md`](REBUILD_20261129.md):
+> PAHOI re-screened (`pahoi_fixed_20261129/`), IMUHOI++ / IMUHOI re-exported for all rows, 150 / 150 exports verified against the paper
+> per-sequence errors, final figure `qualitative_overlay.{pdf,png}` (in `docs/latex.tex` as `fig:qualitative`, Sec. 5.2.3; upload the PDF to
+> Overleaf `Figures/`). The two notes below describe the 11-17 outputs, which the rebuild supersedes.
+
 > 2026-11-21: PAHOI object-alignment fix (see [`14`](../14_pahoi_object_alignment_fix/README.md)). The PAHOI candidates and numbers below were screened on the pre-fix corpus and models and are invalid. The PAHOI renders, overlays, predictions and verification files under `outputs/qualitative_20261117/`, and the three composite figures that contain a PAHOI panel (`overlay/figure_{best,first}_per_dataset`, `overlay/figure_all_candidates`), were moved out of the repository. Re-screen PAHOI on the fixed corpus and rebuild the composite before using it; the per-dataset renders of the other four datasets are unchanged.
 
 > 2026-11-18: the candidates were screened on paper-row errors from before the online HP v_init fix (`experiments/12_hp_online_vinit_bug`). After the fix the IMUHOI++ errors drop by about 1 cm on OMOMO and change little elsewhere, so the ranking may shift slightly. Render any final panel with the fixed code (current `model/rnn/human_pose.py`); the overlay figure in `outputs/qualitative_20261117/overlay/` was rendered before the fix.

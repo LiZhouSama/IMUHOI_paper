@@ -18,6 +18,9 @@ import numpy as np
 
 DATASETS = ('omomo', 'behave', 'imhd', 'pahoi', 'hodome')
 METHODS = ('dip18', 'globalpose', 'tip', 'transpose')
+DEFAULT_RUNS = {'ours_newfull': '{dataset}/ours_newfull', 'imuhoi3b': '{dataset}/imuhoi3b'}
+# README audit paragraph of the default (2026-11-17) sources, kept verbatim.
+AUDIT_DEFAULT = 'The source of current **ours** is `outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/inputs/full_sources.json`, whose `original_files.reference.json` resolves the final `v2c_lg_static_biclose_s42` paper row. The `imuhoi++` rows in `experiments/01_all5_imuhoipp_vs_imuhoi3b/metrics.csv` are **obsolete old-full** rows and intentionally not used as the current ours reference. This is a version difference, not a mismatch in the requested frame caches. IMUHOI uses the **best** `imuhoi3b` rows of that CSV. All current NPZs\' sequence names, frame counts, CSR offsets and GT contacts are required to be byte-for-byte equal across the two methods. All sequences\' object/contact-HOI means are reconstructed; macro means and obj/HOI/root/MPJPE are compared to the corresponding authoritative references. **Historical MPJRE mismatch found and resolved:** the October IMUHOI reference JSONs use the old noncanonical axis-angle conversion, while the current drift JSONs use canonical float64 conversion. Current IMUHOI MPJRE is therefore checked against the current paper human table (`docs/latex.tex:804-809`, rounded to two decimals), not the obsolete October angular values. Exact old/current values are reported below. This affects angular metric bookkeeping only: object/HOI/root/MPJPE match the original reference exactly. Current ours MPJRE also matches its current reference. Any unresolved failing dataset is stopped and omitted, never silently replaced.'
 SERIES = ('obj_err_cm', 'root_err_cm', 'hand_err_cm', 'hoi_rel_err_cm', 'gt_contact')
 
 
@@ -48,8 +51,64 @@ def load_npz(path, dataset):
         return {key[len(dataset) + 1:]: source[key] for key in source.files if key.startswith(dataset + '/')}
 
 
-def validate(a, b, ds, drift, source, paper_rows, args):
+def paper_table_row(latex, label, row_pattern, width):
+    """Numbers of one method row of a five-dataset paper table (docs/latex.tex)."""
+    import re
+    marker = latex.index('\\label{' + label + '}')
+    match = re.search(r'(?m)^' + row_pattern + r'\s*\n(.*?)\\\\', latex[marker:], re.S)
+    if match is None:
+        raise ValueError(f'{label}: missing paper row {row_pattern}')
+    values = [float(x) for x in re.findall(r'(?<![A-Za-z])\d+\.\d+', match.group(1))]
+    if len(values) != 5 * width:
+        raise ValueError(f'{label}: cannot resolve paper row {row_pattern}')
+    return values
+
+
+def validate_explicit(a, b, ds, run_dirs, refs, args):
+    """Reference check for explicitly given post-fix paper rows (--ours-reference/--imuhoi-reference).
+
+    Both the current evaluation and its reference use the canonical float64
+    axis-angle conversion, so every metric including MPJRE is compared directly.
+    """
+    report = []
+    metric_names = ('obj_trans_err_fusion_refine', 'hoi_err_fusion', 'root_trans_err', 'mpjpe', 'mpjre_angle')
+    order = ('omomo', 'imhd', 'behave', 'hodome', 'pahoi').index(ds)
+    latex = (args.repo / 'docs/latex.tex').read_text() if args.check_paper_tables else None
+    for method, data in (('ours_newfull', a), ('imuhoi3b', b)):
+        payload = read_json(run_dirs[method] / 'eval.json')
+        ref_payload = read_json(refs[method])
+        if payload.get('hoi_metric_protocol') != 'contact_palm':
+            raise ValueError(f'{method}: frame-array scoring requires contact_palm')
+        current, reference = payload['results'][ds], ref_payload['results'][ds]
+        for key in metric_names:
+            close(current[key], reference[key], f'{method} vs reference {key}', args.metric_atol)
+        for protocol in ('online_window', 'online_lookahead', 'human_pose_smoothing_half_width',
+                         'online_obj_vel_init_diff_frames', 'seed', 'simulate_imu_noise', 'simulate_imu_noise_seed'):
+            if payload.get(protocol) != ref_payload.get(protocol):
+                raise ValueError(f'{method}: paper protocol differs for {protocol}')
+        close(finite_mean(data['obj_err_seq_cm']), current['obj_trans_err_fusion_refine'], f'{method} NPZ obj macro', args.metric_atol)
+        close(finite_mean(data['hoi_err_seq_cm']), current['hoi_err_fusion'], f'{method} NPZ HOI macro', args.metric_atol)
+        for i, (lo, hi) in enumerate(zip(data['offsets'][:-1], data['offsets'][1:])):
+            close(finite_mean(data['obj_err_cm'][lo:hi]), data['obj_err_seq_cm'][i], f'{method}/{data["seq_name"][i]} obj reconstruction', args.metric_atol)
+            contact = data['gt_contact'][lo:hi]
+            close(finite_mean(data['hoi_rel_err_cm'][lo:hi][contact]), data['hoi_err_seq_cm'][i], f'{method}/{data["seq_name"][i]} HOI reconstruction', args.metric_atol)
+        report.append(f'{method}: obj {current["obj_trans_err_fusion_refine"]:.8f}, HOI {current["hoi_err_fusion"]:.8f} cm; frames `{run_dirs[method] / "frames.npz"}`; reference `{refs[method]}`')
+        if latex is not None:
+            pattern = r'(?:\\textbf\{)?IMUHOI\+\+\}?' if method == 'ours_newfull' else r'IMUHOI'
+            obj_row = paper_table_row(latex, 'tab:sota_object_metrics', pattern, 3)
+            human_row = paper_table_row(latex, 'tab:sota_human_metrics', pattern, 4)
+            paper = {'obj_trans_err_fusion_refine': obj_row[3 * order], 'hoi_err_fusion': obj_row[3 * order + 1],
+                     'mpjre_angle': human_row[4 * order], 'mpjpe': human_row[4 * order + 1], 'root_trans_err': human_row[4 * order + 2]}
+            for key, value in paper.items():
+                close(current[key], value, f'{method} vs docs/latex.tex {key} (2 decimals)', 0.0051)
+            report.append(f'{method}: obj/HOI/MPJRE/MPJPE/root equal the current docs/latex.tex tables to two decimals ({paper["obj_trans_err_fusion_refine"]:.2f} / {paper["hoi_err_fusion"]:.2f} / {paper["mpjre_angle"]:.2f} / {paper["mpjpe"]:.2f} / {paper["root_trans_err"]:.2f}).')
+    return report
+
+
+def validate(a, b, ds, drift, source, paper_rows, args, run_dirs=None, refs=None):
     """Fail closed per dataset: no candidate generation after a failed check."""
+    if run_dirs is None:
+        run_dirs = {'ours_newfull': drift / ds / 'ours_newfull', 'imuhoi3b': drift / ds / 'imuhoi3b'}
     for method, data in (('ours_newfull', a), ('imuhoi3b', b)):
         names = data['seq_name'].tolist()
         if len(set(names)) != len(names):
@@ -67,6 +126,8 @@ def validate(a, b, ds, drift, source, paper_rows, args):
     for key in ('seq_name', 'num_frames', 'offsets', 'gt_contact'):
         if not np.array_equal(a[key], b[key]):
             raise ValueError(f'ours vs IMUHOI {key} differs')
+    if refs is not None:
+        return validate_explicit(a, b, ds, run_dirs, refs, args)
     best = [row for row in paper_rows if row['dataset'] == ds and row['method'] == 'imuhoi3b' and row['checkpoint'] == 'best']
     if len(best) != 1:
         raise ValueError('Missing/ambiguous IMUHOI best paper row')
@@ -310,7 +371,24 @@ def main():
     parser.add_argument('--diversity-penalty', type=float, default=0.5)
     parser.add_argument('--metric-atol', type=float, default=0.0001)
     parser.add_argument('--no-single-hand-fallback', action='store_true')
+    # Optional source overrides (added 2026-11-29). The defaults reproduce the 2026-11-17 run.
+    parser.add_argument('--frames-root', type=Path, default=None,
+                        help='Root of the per-frame error runs (default: outputs/IMUHOI++/RNN_cano/drift_b1_20261110)')
+    parser.add_argument('--ours-run', default=DEFAULT_RUNS['ours_newfull'],
+                        help='Run directory of ours below --frames-root; {dataset} is substituted')
+    parser.add_argument('--imuhoi-run', default=DEFAULT_RUNS['imuhoi3b'],
+                        help='Run directory of IMUHOI below --frames-root; {dataset} is substituted')
+    parser.add_argument('--ours-reference', default=None,
+                        help='Reference eval JSON of ours ({dataset} substituted); requires --imuhoi-reference')
+    parser.add_argument('--imuhoi-reference', default=None,
+                        help='Reference eval JSON of IMUHOI ({dataset} substituted); requires --ours-reference')
+    parser.add_argument('--check-paper-tables', action='store_true',
+                        help='With explicit references: also require the rows to equal docs/latex.tex to two decimals')
     args = parser.parse_args()
+    if (args.ours_reference is None) != (args.imuhoi_reference is None):
+        parser.error('--ours-reference and --imuhoi-reference must be given together')
+    if args.check_paper_tables and args.ours_reference is None:
+        parser.error('--check-paper-tables requires explicit references')
     if args.fps != 30:
         parser.error('The stored evaluation is 30 fps; do not rescale frame indices')
     if not 0 <= args.root_quantile <= 1 or min(args.window_seconds) < args.min_run_seconds:
@@ -320,18 +398,31 @@ def main():
     for filename in ('candidates.csv', 'README.md'):
         if (output / filename).exists():
             parser.error(f'Refusing to overwrite existing {output / filename}; choose a new output directory')
-    drift = args.repo / 'outputs/IMUHOI++/RNN_cano/drift_b1_20261110'
-    sources = read_json(args.repo / 'outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/inputs/full_sources.json')
-    with (args.repo / 'experiments/01_all5_imuhoipp_vs_imuhoi3b/metrics.csv').open() as stream:
-        paper_rows = list(csv.DictReader(stream))
+    def in_repo(path):
+        path = Path(path)
+        return path if path.is_absolute() else args.repo / path
+
+    drift = in_repo(args.frames_root) if args.frames_root is not None else args.repo / 'outputs/IMUHOI++/RNN_cano/drift_b1_20261110'
+    explicit = args.ours_reference is not None
+    sources, paper_rows = {}, []
+    if not explicit:
+        sources = read_json(args.repo / 'outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/inputs/full_sources.json')
+        with (args.repo / 'experiments/01_all5_imuhoipp_vs_imuhoi3b/metrics.csv').open() as stream:
+            paper_rows = list(csv.DictReader(stream))
     all_rows, sections, errors = [], [], []
     for ds in args.datasets:
         args.dataset = ds
         try:
-            a = load_npz(drift / ds / 'ours_newfull/frames.npz', ds)
-            b = load_npz(drift / ds / 'imuhoi3b/frames.npz', ds)
-            verification = validate(a, b, ds, drift, sources[ds], paper_rows, args)
-            records = read_json(drift / ds / 'ours_newfull/records.json')['datasets'][ds]
+            run_dirs = {'ours_newfull': drift / args.ours_run.format(dataset=ds),
+                        'imuhoi3b': drift / args.imuhoi_run.format(dataset=ds)}
+            refs = None
+            if explicit:
+                refs = {'ours_newfull': in_repo(args.ours_reference.format(dataset=ds)),
+                        'imuhoi3b': in_repo(args.imuhoi_reference.format(dataset=ds))}
+            a = load_npz(run_dirs['ours_newfull'] / 'frames.npz', ds)
+            b = load_npz(run_dirs['imuhoi3b'] / 'frames.npz', ds)
+            verification = validate(a, b, ds, drift, None if explicit else sources[ds], paper_rows, args, run_dirs, refs)
+            records = read_json(run_dirs['ours_newfull'] / 'records.json')['datasets'][ds]
             metadata = {row['seq_name']: row for row in records}
             if set(metadata) != set(a['seq_name'].tolist()):
                 raise ValueError('records.json sequence set differs')
@@ -352,8 +443,8 @@ def main():
             add_baselines(selected, baselines)
             for rank, row in enumerate(selected, 1):
                 row['rank'] = rank
-                row['ours_frames_npz'] = str(drift / ds / 'ours_newfull/frames.npz')
-                row['imuhoi_frames_npz'] = str(drift / ds / 'imuhoi3b/frames.npz')
+                row['ours_frames_npz'] = str(run_dirs['ours_newfull'] / 'frames.npz')
+                row['imuhoi_frames_npz'] = str(run_dirs['imuhoi3b'] / 'frames.npz')
                 if not Path(row['seq_path']).is_file():
                     raise ValueError(f'Missing render input {row["seq_path"]}')
             all_rows.extend(selected)
@@ -388,7 +479,23 @@ def main():
     command_args = [str(args.repo / 'scripts/qual_select/select_candidates.py')]
     # Reproduction uses the explicitly recorded settings; output must be new.
     command_args += ['--repo', str(args.repo), '--output-dir', 'experiments/11_qualitative_selection_reproduction', '--datasets', *args.datasets]
-    settings = {key: value for key, value in vars(args).items() if key not in ('repo', 'output_dir', 'dataset', 'datasets')}
+    # Source overrides are recorded (and added to the reproduction command) only when used,
+    # so a default run writes exactly the 2026-11-17 text.
+    overrides = {'frames_root': None, 'ours_run': DEFAULT_RUNS['ours_newfull'], 'imuhoi_run': DEFAULT_RUNS['imuhoi3b'],
+                 'ours_reference': None, 'imuhoi_reference': None, 'check_paper_tables': False}
+    settings = {key: value for key, value in vars(args).items() if key not in ('repo', 'output_dir', 'dataset', 'datasets')
+                and not (key in overrides and value == overrides[key])}
+    for key in overrides:
+        if key in settings:
+            settings[key] = settings[key] if isinstance(settings[key], bool) else str(settings[key])
+            command_args += ['--' + key.replace('_', '-')] + ([] if isinstance(settings[key], bool) else [settings[key]])
+    audit = AUDIT_DEFAULT
+    if explicit:
+        audit = (f'Explicit post-fix sources (added 2026-11-29). Per-frame errors, `eval.json` and `records.json` of **ours** are read from `{drift}/{args.ours_run}` and of **IMUHOI** from `{drift}/{args.imuhoi_run}`; '
+                 f'the references are `{args.ours_reference}` and `{args.imuhoi_reference}` (`{{dataset}}` substituted). Both runs and both references use the canonical float64 axis-angle conversion, '
+                 'so obj/HOI/root/MPJPE/MPJRE are all compared directly with the reference (absolute tolerance above), together with the online protocol fields. '
+                 + ('The same five metrics are also required to equal the IMUHOI++ and IMUHOI rows of `tab:sota_object_metrics` and `tab:sota_human_metrics` in the current `docs/latex.tex` to two decimals. ' if args.check_paper_tables else '')
+                 + 'All NPZ sequence names, frame counts, CSR offsets and GT contacts are required to be equal across the two methods, and every per-sequence object/contact-HOI mean is reconstructed from the frame series. Any failing dataset is stopped and omitted, never silently replaced.')
     intro = f'''# Qualitative comparison candidate selection
 
 CPU-only selection from existing paper-row errors. No rendering, inference, training, network or GPU use. All distances are **cm**. These are metric-screened candidates, not visually inspected final figure panels.
@@ -428,7 +535,7 @@ Only `candidates.csv` and this README are written. The script refuses to overwri
 
 ## Paper-row and sequence alignment audit
 
-The source of current **ours** is `outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/inputs/full_sources.json`, whose `original_files.reference.json` resolves the final `v2c_lg_static_biclose_s42` paper row. The `imuhoi++` rows in `experiments/01_all5_imuhoipp_vs_imuhoi3b/metrics.csv` are **obsolete old-full** rows and intentionally not used as the current ours reference. This is a version difference, not a mismatch in the requested frame caches. IMUHOI uses the **best** `imuhoi3b` rows of that CSV. All current NPZs' sequence names, frame counts, CSR offsets and GT contacts are required to be byte-for-byte equal across the two methods. All sequences' object/contact-HOI means are reconstructed; macro means and obj/HOI/root/MPJPE are compared to the corresponding authoritative references. **Historical MPJRE mismatch found and resolved:** the October IMUHOI reference JSONs use the old noncanonical axis-angle conversion, while the current drift JSONs use canonical float64 conversion. Current IMUHOI MPJRE is therefore checked against the current paper human table (`docs/latex.tex:804-809`, rounded to two decimals), not the obsolete October angular values. Exact old/current values are reported below. This affects angular metric bookkeeping only: object/HOI/root/MPJPE match the original reference exactly. Current ours MPJRE also matches its current reference. Any unresolved failing dataset is stopped and omitted, never silently replaced.
+{audit}
 
 ## Rendering identifiers and baseline availability
 

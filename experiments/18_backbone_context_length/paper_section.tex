@@ -17,6 +17,11 @@
 %     year      = {2024}}
 % =====================================================================================================
 
+% 2026-11-29 corrections after an independent check against the configs and logs (the text in docs/latex.tex has
+% them too): expansion factor 2.4 (mamba2.inner_mult), initial-state rank 2 (mamba2.init_rank), parameter match
+% HP -0.4 % / VC +5.0 % / OT +1.9 % (logged counts), 10 % / 20 % refer to sequences longer than 240 + 10 frames,
+% root-error spread reworded, training-time ratio 1.2-2.4 over all seven same-GPU pairs (HODOME W=120 / 240 are
+% 2.2 / 2.4), OT epoch ratio 1.6-2.5 like for like (the 2.7 mixed a joint-stage with a first-stage epoch).
 % ----- Part 1: text, replaces "doing: ..." under \subsubsection{Comparison of Temporal Modeling Architectures} -----
 \subsubsection{Comparison of Temporal Modeling Architectures}
 \label{sec:backbone_context}
@@ -26,13 +31,13 @@ whatever the length of the recording, and the temporal context available to them
 rather than by the sequence length. We test whether a state-space model makes better use of a longer context than
 the LSTM by replacing every LSTM and GRU core of the three modules with Mamba-2 blocks~\cite{dao2024transformers}.
 Each Mamba-2 core keeps the number of layers of the core it replaces. Its blocks are pre-normalized residual blocks
-with a state size of 16, a head dimension of 16, and an expansion factor of 2, and one width factor keeps the
-parameter count of every module within 3\% of its LSTM version. A learned initial state becomes a rank-4 initial
-state of the state-space recursion, each bidirectional core runs one stack of blocks in each direction, and the
+with a state size of 16, a head dimension of 16, and an expansion factor of 2.4. This single width factor matches
+the parameter counts of the LSTM modules to within 0.4\% for HP, 1.9\% for OT, and 5.0\% for VC. A learned initial
+state becomes a rank-2 initial state of the state-space recursion, each bidirectional core runs one stack of blocks in each direction, and the
 closed-loop heads of OT step the recursion frame by frame.
 
-Both architectures are trained as complete pipelines with $W\in\{60,120,240\}$. On OMOMO and PAHOI, where 10\% and
-20\% of the test sequences exceed 240 frames, we use $W\in\{60,120\}$. Every optimization step processes the same
+Both architectures are trained as complete pipelines with $W\in\{60,120,240\}$. On OMOMO and PAHOI, where only 10\%
+and 20\% of the test sequences are longer than 240 frames plus the lookahead, we use $W\in\{60,120\}$. Every optimization step processes the same
 number of frames as at $W=60$, so the batch size scales with $60/W$, and all other settings follow
 Section~\ref{sec:schedule}. The pipelines are trained on complete training sequences, from which windows of every
 $W$ can be drawn, with one seed per configuration. The LSTM at $W=60$ is therefore retrained, and its errors differ
@@ -67,13 +72,13 @@ significant, and Mamba-2 keeps the higher Obj Err at the largest $W$ on all four
 narrowing, in the root: its Root Err gap shrinks significantly from 2.09 to 0.81\,cm, and its Obj Err gap from
 1.32 to 0.45\,cm. IMHD is the only dataset on which Mamba-2 reaches a lower Obj Err, at $W=240$, with an interaction
 of $-7.85$\,cm whose interval ends at $-0.01$\,cm. Three of its 15 test sequences contribute $-7.05$\,cm of this
-interaction. On each of them, the HP root error spans 17 to 30\,cm across the six trained pipelines, and the
+interaction. On each of them, the HP root error varies by 17 to 30\,cm across the six trained pipelines, and the
 largest error falls on Mamba-2 at $W=60$ for two of them and on the LSTM at $W=240$ for the third. The reversal on
 IMHD therefore reflects the variability of single HP training runs on minute-long sequences rather than an effect
 of the window length.
 
-On the same GPU, a Mamba-2 pipeline takes 1.2 to 2.1 times as long to train as its LSTM counterpart, and an OT
-epoch 1.6 to 2.7 times as long. At matched parameter count, the state-space cores neither turn a longer window into
+On the same GPU, a Mamba-2 pipeline takes 1.2 to 2.4 times as long to train as its LSTM counterpart, and an OT
+epoch 1.6 to 2.5 times as long. At matched parameter count, the state-space cores neither turn a longer window into
 a lower object error nor change the hand--object relation, and their object error differences follow the root
 error of HP. IMU-HOI++ therefore keeps the LSTM.
 

@@ -14,6 +14,8 @@
 - 已换成修复后结果的论文版文件：03（PAHOI 重测，不进图）、05 的 `fig:contact_sensitivity`、06 的 `tab:vc_ablation`、07 的 `tab:cross_dataset`、08（PAHOI 重测，不进图）、09 的 `tab:ablation_heads`、10 的 `fig:perturbation`、13 的 PAHOI 分层。
 - 其余分析里的 PAHOI 数字（01、05/06/07/09 的旧 full 部分、11、12）来自修复前的语料，各 README 已注明作废。
 
+**2026-11-29：定性对比图重建并写入论文**（[`11_qualitative_selection`](11_qualitative_selection/REBUILD_20261129.md)）。用修复后的代码和 PAHOI 语料重新导出、校验、渲染，论文图 `fig:qualitative` 用 `11_qualitative_selection/qualitative_overlay.pdf`。同日写入 `docs/latex.tex` 第五章正文；独立核查后改正了 15、08、18 三份 `paper_section.tex` 草稿里的几处数字（各文件顶部有更正说明）。
+
 | 文件夹 | 问题 | 日期 |
 |---|---|---|
 | [`01_all5_imuhoipp_vs_imuhoi3b`](01_all5_imuhoipp_vs_imuhoi3b/README.md) | 统一协议下，IMUHOI++ 与原版三分支 IMUHOI 在五个数据集上的对比 | 2026-10-12 |
@@ -33,6 +35,7 @@
 | [`16_contact_segment_raster`](16_contact_segment_raster/README.md) | **已弃用（2026-11-23，用户判断不好看，不进论文）。** 接触段栅格图：每个 GT 接触段一行，画发布的接触概率，理想预测是中间涂满、两侧留白；IMUHOI++ 对比只换 VC 的 pipeline，段内概率在四个数据集上显著更高、掉线次数在 OMOMO / IMHD / BEHAVE 上少 57–77%，PAHOI 持平 | 2026-11-22 |
 | [`17_topdown_trajectories`](17_topdown_trajectories/README.md) | 俯视轨迹图（论文 5.2.3 的定性对比图，已加入 `docs/latex.tex`）：五个数据集各一条测试序列，六个方法的物体轨迹与 GT 叠画，同一行同一比例，漂出窗口的轨迹截断。序列是按“好看、对比明显”挑的（打分排序后看图选），记录了每条序列上各方法误差的分位；OMOMO 一行放大了差距，IMHD 一行缩小了差距，PAHOI 选了与主表一致的一条。30 个导出全部与论文逐序列误差核对一致。另有备选序列图和人体根节点版本 | 2026-11-23 |
 | [`18_backbone_context_length`](18_backbone_context_length/README.md) | **框架已定，尚未训练。** Backbone × 上下文长度：LSTM 对 Mamba-2，窗口 60 / 120 / 240 / 480，BEHAVE（主）、HODome、OMOMO；检验“同一配置下 Mamba 短序列劣势、长序列优势”；官方 Mamba-2 扫描核已在当前环境验证可用 | 2026-11-23 |
+| [`19_online_latency`](19_online_latency/README.md) | 在线推理的单流耗时与延迟（论文 5.5.3）：IMUHOI++ 逐帧单窗口 49.7 ms / 帧（20 fps），连续 2 / 3 / 8 帧的窗口合批后 33.2 / 27.8 / 19.7 ms（30 / 36 / 51 fps，多 1 / 2 / 7 帧延迟）；IMUHOI 逐帧 33.4 ms；参数量 10.8 M 对 8.6 M；RTX 4080 SUPER，BEHAVE 3 条序列 | 2026-11-29 |
 
 共同约定：
 - 统一在线协议：窗口 60 / 前瞻 10，HP 平滑半宽 7，物体速度用 3 帧差分初始化（简称 7/3）。03 另外报告了 0/0 协议下的结果，因为 7/3 会影响 IMUHOI 的接触估计。

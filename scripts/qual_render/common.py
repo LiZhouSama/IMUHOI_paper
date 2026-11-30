@@ -2,17 +2,30 @@
 from pathlib import Path
 import csv
 import json
+import os
 import time
 import subprocess
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'outputs/qualitative_20261117'
 METHODS = ['ours', 'imuhoi', 'dip18', 'tip', 'transpose', 'globalpose']
 
 
+def _env_path(name, default):
+    """Repository path taken from the environment; the default reproduces the 2026-11-17 run."""
+    value = os.environ.get(name)
+    path = Path(value) if value else Path(default)
+    return path if path.is_absolute() else ROOT / path
+
+
+# A later rebuild selects its own output root and candidate list through the environment, e.g.
+#   QUAL_OUT=outputs/qualitative_20261129 QUAL_CANDIDATES=experiments/11_qualitative_selection/candidates_20261129.csv
+OUT = _env_path('QUAL_OUT', 'outputs/qualitative_20261117')
+CANDIDATES_CSV = _env_path('QUAL_CANDIDATES', 'experiments/11_qualitative_selection/candidates.csv')
+
+
 def candidates():
-    return list(csv.DictReader((ROOT / 'experiments/11_qualitative_selection/candidates.csv').open()))
+    return list(csv.DictReader(CANDIDATES_CSV.open()))
 
 
 def gpu_gate():

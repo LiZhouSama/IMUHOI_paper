@@ -8,6 +8,9 @@
 % Overleaf: upload drift_long_horizon.pdf to Figures/.
 % =====================================================================================================
 
+% 2026-11-29 correction after an independent check against drift_metrics.json (docs/latex.tex has it): 11.8-17.8 cm
+% were the HOI Err values at the 10 s and 45 s marks only; the per-second median curve between 10 s and 45 s spans
+% 9.3-18.4 cm. Median sequence lengths are 47.5-60.7 s for full sequences (47-60 s counts published frames).
 % ----- Part 1: text, replaces "doing: ..." under \subsubsection{Long-Horizon Drift and Tracking Stability} -----
 \subsubsection{Long-Horizon Drift and Tracking Stability}
 Online inference carries the object state from window to window over the whole recording, so object errors can
@@ -17,8 +20,8 @@ Fig.~\ref{fig:drift} traces Obj Err, HOI Err and Root Err over time, and Table~\
 method by its errors at 10\,s and 45\,s and by its drift slope, the least-squares slope of a sequence's error after
 its first 2\,s.
 
-IMUHOI++ keeps the hand--object relation stable throughout minute-long interactions: its HOI Err stays between
-11.8 and 17.8\,cm from 10\,s to 45\,s, with drift slopes of 0.02--0.24\,cm per 100 frames. Its Obj Err grows by
+IMUHOI++ keeps the hand--object relation stable throughout minute-long interactions: its median HOI Err stays between
+9.3 and 18.4\,cm from 10\,s to 45\,s, with drift slopes of 0.02--0.24\,cm per 100 frames. Its Obj Err grows by
 only 0.80--1.34\,cm per 100 frames and reaches 29.2--29.5\,cm at 45\,s, whereas IMUHOI reaches 69.4--93.7\,cm. On
 BEHAVE and HODOME the Obj Err of IMUHOI grows 4.1$\times$ and 2.3$\times$ faster than that of IMUHOI++; on IMHD it
 exceeds 40\,cm within the first 5\,s and stays there, which yields a lower slope but a 2.8$\times$ larger error at

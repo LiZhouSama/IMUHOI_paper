@@ -10,6 +10,10 @@
 % five-dataset version (figures/pose_encoding_phase_all.pdf) is a record only.
 % =====================================================================================================
 
+% 2026-11-29 corrections after an independent check against results/separability.json (docs/latex.tex has them):
+% untrained encoder 0.42-0.60 (0.6047 was rounded twice), phase gain on BEHAVE / HODOME / PAHOI 0.03-0.04, and the
+% per-phase recall gains on OMOMO are onset +30.5, post-release +21.5, release +19.2, hold +16.0, approach +3.0,
+% idle +2.9 points, so the gain is not confined to the two supervised transitions.
 % ----- Part 1: text, replaces "doing" under \subsubsection{Analysis of Interaction Pose Encoding} -----
 \subsubsection{Analysis of Interaction Pose Encoding}
 The pose features $\mathbf b_t$ are computed from the HP output alone (Section~\ref{sec:vc_pose}), and no object
@@ -24,17 +28,18 @@ assigned the configuration of its 15 nearest frames from other subjects, and we 
 accuracy of $\mathbf b_t$ is 0.58--0.86 on the five datasets against 0.45--0.65 for the encoder input, and the
 difference of 0.13--0.21 is significant on every dataset. Two references locate the source of this gain. The joint
 positions without their dynamics reach 0.52--0.70, so the posture alone already indicates the active hand in part.
-An untrained copy of the encoder reaches 0.42--0.61 on average over five initializations and stays below its own
+An untrained copy of the encoder reaches 0.42--0.60 on average over five initializations and stays below its own
 input for each of them, so the recurrent architecture and its temporal context do not create the separation.
 Training does: under the losses of Section~\ref{sec:vc_pose}, the encoder extracts from the body motion which hand
 moves the object. The frames closest to the center of each region show the corresponding interactions
 (Fig.~\ref{fig:pose_encoding}, bottom).
 
 The encoding also resolves the course of an interaction. On OMOMO, the same vote over six contact phases reaches
-0.64 with $\mathbf b_t$ and 0.48 with the input (Fig.~\ref{fig:pose_encoding_phase}). The gain concentrates on the
-two transitions that the endpoint and anticipation heads supervise: the first 15 frames of a contact are recognized
-in 64\% of the cases instead of 33\%, and the last 15 frames in 48\% instead of 29\%. On BEHAVE, HODOME, and PAHOI,
-the gain is smaller (0.03--0.05) and significant on BEHAVE and PAHOI. The motion mode of a contact, such as
+0.64 with $\mathbf b_t$ and 0.48 with the input (Fig.~\ref{fig:pose_encoding_phase}). The gain is largest at the
+onset: the first 15 frames of a contact are recognized in 64\% of the cases instead of 33\%. The 15 frames after a
+release, the last 15 frames of a contact, and the hold phase gain 16 to 22 points (71\% instead of 49\%, 48\% instead
+of 29\%, and 62\% instead of 46\%), whereas the idle and approach phases change by 3 points. On BEHAVE, HODOME, and PAHOI,
+the gain is smaller (0.03--0.04) and significant on BEHAVE and PAHOI. The motion mode of a contact, such as
 lifting, pushing, or dragging, is separated equally well in the input and in $\mathbf b_t$ (differences of at most
 0.04, none significant). The encoder therefore sharpens the interaction state that it is trained to expose and
 leaves the type of manipulation as the pose stream provides it.
