@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/4mUhrLR0PROi4iFBz1bHsT77pSo</id>
+  <title>arXiv Query: search_query=ti:contact AND ti:human AND ti:dynamics AND ti:monocular AND ti:video&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:12:46Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:contact+AND+(ti:human+AND+(ti:dynamics+AND+(ti:monocular+AND+ti:video)))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2007.11678v2</id>
+    <title>Contact and Human Dynamics from Monocular Video</title>
+    <updated>2020-07-24T04:02:14Z</updated>
+    <link href="https://arxiv.org/abs/2007.11678v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2007.11678v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Existing deep models predict 2D and 3D kinematic poses from video that are approximately accurate, but contain visible errors that violate physical constraints, such as feet penetrating the ground and bodies leaning at extreme angles. In this paper, we present a physics-based method for inferring 3D human motion from video sequences that takes initial 2D and 3D pose estimates as input. We first estimate ground contact timings with a novel prediction network which is trained without hand-labeled data. A physics-based trajectory optimization then solves for a physically-plausible motion, based on the inputs. We show this process produces motions that are significantly more realistic than those from purely kinematic methods, substantially improving quantitative measures of both kinematic and dynamic plausibility. We demonstrate our method on character animation and pose estimation tasks on dynamic motions of dancing and sports with complex contact patterns.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-07-22T21:09:11Z</published>
+    <arxiv:comment>ECCV 2020</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Davis Rempe</name>
+    </author>
+    <author>
+      <name>Leonidas J. Guibas</name>
+    </author>
+    <author>
+      <name>Aaron Hertzmann</name>
+    </author>
+    <author>
+      <name>Bryan Russell</name>
+    </author>
+    <author>
+      <name>Ruben Villegas</name>
+    </author>
+    <author>
+      <name>Jimei Yang</name>
+    </author>
+  </entry>
+</feed>

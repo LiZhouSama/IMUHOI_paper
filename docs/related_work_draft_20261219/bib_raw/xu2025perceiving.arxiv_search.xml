@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/ONXpNoGM3E+vzG2MsFLG+Fw2jEI</id>
+  <title>arXiv Query: search_query=ti:perceiving AND ti:acting AND ti:first AND ti:person AND ti:dataset AND ti:benchmark AND ti:egocentric&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:09:40Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:perceiving+AND+(ti:acting+AND+(ti:first+AND+(ti:person+AND+(ti:dataset+AND+(ti:benchmark+AND+ti:egocentric)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2508.04681v1</id>
+    <title>Perceiving and Acting in First-Person: A Dataset and Benchmark for Egocentric Human-Object-Human Interactions</title>
+    <updated>2025-08-06T17:46:23Z</updated>
+    <link href="https://arxiv.org/abs/2508.04681v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2508.04681v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Learning action models from real-world human-centric interaction datasets is important towards building general-purpose intelligent assistants with efficiency. However, most existing datasets only offer specialist interaction category and ignore that AI assistants perceive and act based on first-person acquisition. We urge that both the generalist interaction knowledge and egocentric modality are indispensable. In this paper, we embed the manual-assisted task into a vision-language-action framework, where the assistant provides services to the instructor following egocentric vision and commands. With our hybrid RGB-MoCap system, pairs of assistants and instructors engage with multiple objects and the scene following GPT-generated scripts. Under this setting, we accomplish InterVLA, the first large-scale human-object-human interaction dataset with 11.4 hours and 1.2M frames of multimodal data, spanning 2 egocentric and 5 exocentric videos, accurate human/object motions and verbal commands. Furthermore, we establish novel benchmarks on egocentric human motion estimation, interaction synthesis, and interaction prediction with comprehensive analysis. We believe that our InterVLA testbed and the benchmarks will foster future works on building AI agents in the physical world.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-08-06T17:46:23Z</published>
+    <arxiv:comment>Accepted to ICCV 2025. Project Page: https://liangxuy.github.io/InterVLA/</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Liang Xu</name>
+    </author>
+    <author>
+      <name>Chengqun Yang</name>
+    </author>
+    <author>
+      <name>Zili Lin</name>
+    </author>
+    <author>
+      <name>Fei Xu</name>
+    </author>
+    <author>
+      <name>Yifan Liu</name>
+    </author>
+    <author>
+      <name>Congsheng Xu</name>
+    </author>
+    <author>
+      <name>Yiyi Zhang</name>
+    </author>
+    <author>
+      <name>Jie Qin</name>
+    </author>
+    <author>
+      <name>Xingdong Sheng</name>
+    </author>
+    <author>
+      <name>Yunhui Liu</name>
+    </author>
+    <author>
+      <name>Xin Jin</name>
+    </author>
+    <author>
+      <name>Yichao Yan</name>
+    </author>
+    <author>
+      <name>Wenjun Zeng</name>
+    </author>
+    <author>
+      <name>Xiaokang Yang</name>
+    </author>
+  </entry>
+</feed>

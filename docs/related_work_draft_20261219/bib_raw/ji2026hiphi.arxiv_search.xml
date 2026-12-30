@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/xJ55ZJCaVLL1TPegvZr6qyCRnTA</id>
+  <title>arXiv Query: search_query=ti:hiphi AND ti:large AND ti:scale AND ti:benchmark AND ti:high AND ti:precision AND ti:human&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T10:32:48Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:hiphi+AND+(ti:large+AND+(ti:scale+AND+(ti:benchmark+AND+(ti:high+AND+(ti:precision+AND+ti:human)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2608.16222v2</id>
+    <title>HiPHI: A Large-Scale Benchmark for High-Precision Human Motion and Object-Interaction</title>
+    <updated>2026-09-08T09:00:16Z</updated>
+    <link href="https://arxiv.org/abs/2608.16222v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.16222v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Humanoid intelligence requires learning over an extremely diverse space of whole-body motions and physically grounded interactions. However, existing embodied datasets remain fundamentally limited: internet-scale video data lack precise physical states and interaction grounding, while laboratory motion datasets provide high fidelity but only narrow behavioral coverage. This mismatch creates a critical bottleneck for scalable humanoid policy learning. We present HiPHI, a 600+ hour scale high-fidelity whole-body human motion dataset designed to systematically maximize coverage of the human motion and interaction manifold. HiPHI is theoretically guided by FrameNet, a linguistic framework organizing human primitives. Created using an optical motion capture pipeline, HiPHI provides sub-millimeter spatial marker tracking accuracy for full-body human motion and mesh-level object trajectories. We further introduce a benchmark suite evaluating motion-space diversity, interaction grounding, object consistency, and physical AI applications. Our analyses demonstrate that HiPHI significantly expands motion coverage compared to existing motion datasets while maintaining high-fidelity interaction quality, and establishes a scalable data foundation for training, evaluating, and generalizing humanoid policies in real-world embodied tasks, where similar extensions are also applicable to motion prior models in computer graphics. Project page: https://noitom-robotics.github.io/hiphi/</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-17T07:54:26Z</published>
+    <arxiv:comment>Accepted at CoRL 2026. Project page: https://noitom-robotics.github.io/hiphi/</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Jiahao Ji</name>
+    </author>
+    <author>
+      <name>Ji Ma</name>
+    </author>
+    <author>
+      <name>Runhan Zhang</name>
+    </author>
+    <author>
+      <name>Runyi Yu</name>
+    </author>
+    <author>
+      <name>Wenjia Wang</name>
+    </author>
+    <author>
+      <name>Weiheng Chi</name>
+    </author>
+    <author>
+      <name>Qianqian Peng</name>
+    </author>
+    <author>
+      <name>Weichao Yan</name>
+    </author>
+    <author>
+      <name>Yongfei Gu</name>
+    </author>
+    <author>
+      <name>Ye Tian</name>
+    </author>
+    <author>
+      <name>Ting Wu</name>
+    </author>
+    <author>
+      <name>Longwei Li</name>
+    </author>
+    <author>
+      <name>Chun Yuan</name>
+    </author>
+    <author>
+      <name>Ruoli Dai</name>
+    </author>
+    <author>
+      <name>Lei Han</name>
+    </author>
+  </entry>
+</feed>

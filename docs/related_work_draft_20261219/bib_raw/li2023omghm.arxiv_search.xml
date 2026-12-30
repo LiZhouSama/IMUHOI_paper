@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/drg0sTpfav/lz6t1r0HujrGGYEw</id>
+  <title>arXiv Query: search_query=ti:object AND ti:motion AND ti:guided AND ti:human AND ti:motion AND ti:synthesis&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:03:19Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:object+AND+(ti:motion+AND+(ti:guided+AND+(ti:human+AND+(ti:motion+AND+ti:synthesis))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>2</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2309.16237v1</id>
+    <title>Object Motion Guided Human Motion Synthesis</title>
+    <updated>2023-09-28T08:22:00Z</updated>
+    <link href="https://arxiv.org/abs/2309.16237v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2309.16237v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Modeling human behaviors in contextual environments has a wide range of applications in character animation, embodied AI, VR/AR, and robotics. In real-world scenarios, humans frequently interact with the environment and manipulate various objects to complete daily tasks. In this work, we study the problem of full-body human motion synthesis for the manipulation of large-sized objects. We propose Object MOtion guided human MOtion synthesis (OMOMO), a conditional diffusion framework that can generate full-body manipulation behaviors from only the object motion. Since naively applying diffusion models fails to precisely enforce contact constraints between the hands and the object, OMOMO learns two separate denoising processes to first predict hand positions from object motion and subsequently synthesize full-body poses based on the predicted hand positions. By employing the hand positions as an intermediate representation between the two denoising processes, we can explicitly enforce contact constraints, resulting in more physically plausible manipulation motions. With the learned model, we develop a novel system that captures full-body human manipulation motions by simply attaching a smartphone to the object being manipulated. Through extensive experiments, we demonstrate the effectiveness of our proposed pipeline and its ability to generalize to unseen objects. Additionally, as high-quality human-object interaction datasets are scarce, we collect a large-scale dataset consisting of 3D object geometry, object motion, and human motion. Our dataset contains human-object interaction motion for 15 objects, with a total duration of approximately 10 hours.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-09-28T08:22:00Z</published>
+    <arxiv:comment>SIGGRAPH Asia 2023</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Jiaman Li</name>
+    </author>
+    <author>
+      <name>Jiajun Wu</name>
+    </author>
+    <author>
+      <name>C. Karen Liu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2307.07511v1</id>
+    <title>NIFTY: Neural Object Interaction Fields for Guided Human Motion Synthesis</title>
+    <updated>2023-07-14T17:59:38Z</updated>
+    <link href="https://arxiv.org/abs/2307.07511v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2307.07511v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We address the problem of generating realistic 3D motions of humans interacting with objects in a scene. Our key idea is to create a neural interaction field attached to a specific object, which outputs the distance to the valid interaction manifold given a human pose as input. This interaction field guides the sampling of an object-conditioned human motion diffusion model, so as to encourage plausible contacts and affordance semantics. To support interactions with scarcely available data, we propose an automated synthetic data pipeline. For this, we seed a pre-trained motion model, which has priors for the basics of human movement, with interaction-specific anchor poses extracted from limited motion capture data. Using our guided diffusion model trained on generated synthetic data, we synthesize realistic motions for sitting and lifting with several objects, outperforming alternative approaches in terms of motion quality and successful action completion. We call our framework NIFTY: Neural Interaction Fields for Trajectory sYnthesis.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-07-14T17:59:38Z</published>
+    <arxiv:comment>Project Page with additional results available https://nileshkulkarni.github.io/nifty</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Nilesh Kulkarni</name>
+    </author>
+    <author>
+      <name>Davis Rempe</name>
+    </author>
+    <author>
+      <name>Kyle Genova</name>
+    </author>
+    <author>
+      <name>Abhijit Kundu</name>
+    </author>
+    <author>
+      <name>Justin Johnson</name>
+    </author>
+    <author>
+      <name>David Fouhey</name>
+    </author>
+    <author>
+      <name>Leonidas Guibas</name>
+    </author>
+  </entry>
+</feed>

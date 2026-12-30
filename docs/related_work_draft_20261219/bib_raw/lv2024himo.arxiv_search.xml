@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/BX4WokgDHPkD2BYx7WoWZLpRF74</id>
+  <title>arXiv Query: search_query=ti:himo AND ti:benchmark AND ti:full AND ti:body AND ti:human AND ti:interacting AND ti:multiple&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:04:07Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:himo+AND+(ti:benchmark+AND+(ti:full+AND+(ti:body+AND+(ti:human+AND+(ti:interacting+AND+ti:multiple)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2407.12371v2</id>
+    <title>HIMO: A New Benchmark for Full-Body Human Interacting with Multiple Objects</title>
+    <updated>2024-09-11T09:53:18Z</updated>
+    <link href="https://arxiv.org/abs/2407.12371v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2407.12371v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Generating human-object interactions (HOIs) is critical with the tremendous advances of digital avatars. Existing datasets are typically limited to humans interacting with a single object while neglecting the ubiquitous manipulation of multiple objects. Thus, we propose HIMO, a large-scale MoCap dataset of full-body human interacting with multiple objects, containing 3.3K 4D HOI sequences and 4.08M 3D HOI frames. We also annotate HIMO with detailed textual descriptions and temporal segments, benchmarking two novel tasks of HOI synthesis conditioned on either the whole text prompt or the segmented text prompts as fine-grained timeline control. To address these novel tasks, we propose a dual-branch conditional diffusion model with a mutual interaction module for HOI synthesis. Besides, an auto-regressive generation pipeline is also designed to obtain smooth transitions between HOI segments. Experimental results demonstrate the generalization ability to unseen object geometries and temporal compositions.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-07-17T07:47:34Z</published>
+    <arxiv:comment>Project page: https://lvxintao.github.io/himo, accepted by ECCV 2024</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xintao Lv</name>
+    </author>
+    <author>
+      <name>Liang Xu</name>
+    </author>
+    <author>
+      <name>Yichao Yan</name>
+    </author>
+    <author>
+      <name>Xin Jin</name>
+    </author>
+    <author>
+      <name>Congsheng Xu</name>
+    </author>
+    <author>
+      <name>Shuwen Wu</name>
+    </author>
+    <author>
+      <name>Yifan Liu</name>
+    </author>
+    <author>
+      <name>Lincheng Li</name>
+    </author>
+    <author>
+      <name>Mengxiao Bi</name>
+    </author>
+    <author>
+      <name>Wenjun Zeng</name>
+    </author>
+    <author>
+      <name>Xiaokang Yang</name>
+    </author>
+  </entry>
+</feed>

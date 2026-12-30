@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api//nwcE7lmHIWgeA9y9i0d1QE9BMQ</id>
+  <title>arXiv Query: search_query=ti:contact AND ti:aided AND ti:invariant AND ti:extended AND ti:kalman AND ti:filtering AND ti:robot&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:11:39Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:contact+AND+(ti:aided+AND+(ti:invariant+AND+(ti:extended+AND+(ti:kalman+AND+(ti:filtering+AND+ti:robot)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>2</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1904.09251v2</id>
+    <title>Contact-Aided Invariant Extended Kalman Filtering for Robot State Estimation</title>
+    <updated>2019-11-10T19:35:49Z</updated>
+    <link href="https://arxiv.org/abs/1904.09251v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1904.09251v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Legged robots require knowledge of pose and velocity in order to maintain stability and execute walking paths. Current solutions either rely on vision data, which is susceptible to environmental and lighting conditions, or fusion of kinematic and contact data with measurements from an inertial measurement unit (IMU). In this work, we develop a contact-aided invariant extended Kalman filter (InEKF) using the theory of Lie groups and invariant observer design. This filter combines contact-inertial dynamics with forward kinematic corrections to estimate pose and velocity along with all current contact points. We show that the error dynamics follows a log-linear autonomous differential equation with several important consequences: (a) the observable state variables can be rendered convergent with a domain of attraction that is independent of the system's trajectory; (b) unlike the standard EKF, neither the linearized error dynamics nor the linearized observation model depend on the current state estimate, which (c) leads to improved convergence properties and (d) a local observability matrix that is consistent with the underlying nonlinear system. Furthermore, we demonstrate how to include IMU biases, add/remove contacts, and formulate both world-centric and robo-centric versions. We compare the convergence of the proposed InEKF with the commonly used quaternion-based EKF though both simulations and experiments on a Cassie-series bipedal robot. Filter accuracy is analyzed using motion capture, while a LiDAR mapping experiment provides a practical use case. Overall, the developed contact-aided InEKF provides better performance in comparison with the quaternion-based EKF as a result of exploiting symmetries present in system.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-04-19T16:03:24Z</published>
+    <arxiv:comment>arXiv admin note: text overlap with arXiv:1805.10410</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Ross Hartley</name>
+    </author>
+    <author>
+      <name>Maani Ghaffari</name>
+    </author>
+    <author>
+      <name>Ryan M. Eustice</name>
+    </author>
+    <author>
+      <name>Jessy W. Grizzle</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1805.10410v1</id>
+    <title>Contact-Aided Invariant Extended Kalman Filtering for Legged Robot State Estimation</title>
+    <updated>2018-05-26T01:58:02Z</updated>
+    <link href="https://arxiv.org/abs/1805.10410v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1805.10410v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper derives a contact-aided inertial navigation observer for a 3D bipedal robot using the theory of invariant observer design. Aided inertial navigation is fundamentally a nonlinear observer design problem; thus, current solutions are based on approximations of the system dynamics, such as an Extended Kalman Filter (EKF), which uses a system's Jacobian linearization along the current best estimate of its trajectory. On the basis of the theory of invariant observer design by Barrau and Bonnabel, and in particular, the Invariant EKF (InEKF), we show that the error dynamics of the point contact-inertial system follows a log-linear autonomous differential equation; hence, the observable state variables can be rendered convergent with a domain of attraction that is independent of the system's trajectory. Due to the log-linear form of the error dynamics, it is not necessary to perform a nonlinear observability analysis to show that when using an Inertial Measurement Unit (IMU) and contact sensors, the absolute position of the robot and a rotation about the gravity vector (yaw) are unobservable. We further augment the state of the developed InEKF with IMU biases, as the online estimation of these parameters has a crucial impact on system performance. We evaluate the convergence of the proposed system with the commonly used quaternion-based EKF observer using a Monte-Carlo simulation. In addition, our experimental evaluation using a Cassie-series bipedal robot shows that the contact-aided InEKF provides better performance in comparison with the quaternion-based EKF as a result of exploiting symmetries present in the system dynamics.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-05-26T01:58:02Z</published>
+    <arxiv:comment>Published in the proceedings of Robotics: Science and Systems 2018</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Ross Hartley</name>
+    </author>
+    <author>
+      <name>Maani Ghaffari Jadidi</name>
+    </author>
+    <author>
+      <name>Jessy W. Grizzle</name>
+    </author>
+    <author>
+      <name>Ryan M. Eustice</name>
+    </author>
+    <arxiv:doi>10.15607/RSS.2018.XIV.050</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.15607/RSS.2018.XIV.050" title="doi"/>
+  </entry>
+</feed>

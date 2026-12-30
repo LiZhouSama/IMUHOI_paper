@@ -1,0 +1,46 @@
+\appendices
+\section{Implementation of Persistent Object-State Estimation}
+\label{app:ot}
+
+This appendix completes Section~\ref{sec:ot} with the definitions needed for reimplementation. All operations are causal, and all constants are shared across the five benchmarks.
+
+\noindent\textbf{Shared context and initialization.}
+The context $\mathbf{f}_t\in\mathbb{R}^{86}$ concatenates the object IMU reading $[\mathbf{a}_O(t),\phi_{\mathrm{6D}}(R_O(t))]$, the axis--angle vector of $R_O(t)^{\top}R_O(t-1)$, $\hat{\mathbf{v}}_O(t)$, $\hat{\mathbf{c}}_t$, and, for each hand, the anchor $\hat{\mathbf{h}}_s(t)$, the forearm row of $\mathbf{X}^{\mathrm{hum}}_t$, the reach statistics $\boldsymbol{\Lambda}_s\in\mathbb{R}^{3}$, and the rotation descriptor
+\begin{multline}
+\boldsymbol{\rho}_s(t)=\big[\,\phi_{\mathrm{6D}}(B_s(t)),\ \phi_{\mathrm{6D}}\big(B_s(t-1)^{\top}B_s(t)\big),\\
+\phi_{\mathrm{6D}}\big(B_s(t_0)^{\top}B_s(t)\big),\ \angle\big(B_s(t_0)^{\top}B_s(t)\big)\big]\in\mathbb{R}^{19}.
+\label{eq:app_rot}
+\end{multline}
+$\boldsymbol{\Lambda}_s$ holds the 10\%, 50\%, and 90\% quantiles of the reach $\lVert\hat{\mathbf{p}}^{\mathrm{int}}_O(\tau)-\hat{\mathbf{h}}_s(\tau)\rVert$ over all past frames with $p_{s,\tau}>0.25$. With fewer than ten such frames it repeats the window-start reach $\ell_s(t_0)=\lVert\hat{\mathbf{p}}^{\mathrm{int}}_O(t_0)-\hat{\mathbf{h}}_s(t_0)\rVert$. During training, $\boldsymbol{\Lambda}_s$ is simulated from the ground-truth reach on the contact frames among the first $k$ frames of the window, $k\sim\mathcal{U}\{0,\dots,W\}$, perturbed by Gaussian noise of 2\,cm standard deviation and replaced by the fallback with probability 0.3. The FK experts are 2-layer LSTMs of width 192 and the gating head is a 1-layer LSTM of width 64. At a window start $t_0$, each head initializes its recurrent state through its own MLP from $\ell_s(t_0)$, the object-frame unit direction $R_O(t_0)^{\top}\big(\hat{\mathbf{p}}^{\mathrm{int}}_O(t_0)-\hat{\mathbf{h}}_s(t_0)\big)/\ell_s(t_0)$ of both hands, $\hat{\mathbf{c}}_{t_0}$, $\boldsymbol{\Lambda}_s$, and $\phi_{\mathrm{6D}}(B_s(t_0))$.
+
+\noindent\textbf{State feedback.}
+The feedback vector $\mathbf{z}_t\in\mathbb{R}^{13}$ of Eq.~\eqref{eq:feedback} passes through layer normalization, a 64-unit GELU layer, and a zero-initialized linear layer before it is added to $\mathbf{f}_t$, so that training starts from the feedback-free predictor. At a window start, the displacement entry is zero and $\tilde{\mathbf{w}}_{t_0-1}$ places all weight on the rest hold.
+
+\noindent\textbf{Rest certification.}
+The object IMU certifies rest at frame $t$ when
+\begin{equation}
+\begin{aligned}
+\angle\big(R_O(t)^{\top}R_O(t-5)\big)&<0.6^{\circ},\\
+\max_{\tau\in[t-5,\,t]}\lVert\mathbf{a}_O(\tau)\rVert&<0.35\,\mathrm{m/s^2},
+\end{aligned}
+\label{eq:app_rest}
+\end{equation}
+in which case $\mathbf{w}_t$ places all weight on $\hat{\mathbf{p}}^{\mathrm{S}}(t)$ and $\eta_t=0$.
+
+\noindent\textbf{Bimanual closure.}
+The bimanual encoder is a 96-unit GELU embedding followed by a GRU of width 96 with zero initial state at $t_0$. It reads, in the object frame, the inter-hand vector $R_O^{\top}(\hat{\mathbf{h}}_R-\hat{\mathbf{h}}_L)$ with its norm and frame-to-frame change, both hand anchors relative to the root, the object and forearm free accelerations, $\phi_{\mathrm{6D}}(R_O)$, $\phi_{\mathrm{6D}}(B_L)$, $\phi_{\mathrm{6D}}(B_R)$, and $\hat{\mathbf{c}}_t$, and outputs $\hat{\mathbf{d}}_{\mathrm{B}}(t)$ through a linear layer. For $\min(p_{L,t},p_{R,t})\ge p_{\mathrm{bi}}$, the pair gate is $\eta_t=\sigma\big(h_{\mathrm{B}}\big[\tfrac{1}{2}(\mathbf{y}^{L}_t+\mathbf{y}^{R}_t),\,\mathbf{y}^{\mathrm{B}}_t,\,\boldsymbol{\xi}_t\big]\big)$, where $\sigma$ is the logistic function, $\mathbf{y}^{L}_t$, $\mathbf{y}^{R}_t$, and $\mathbf{y}^{\mathrm{B}}_t$ are the hidden states of the two FK experts and the bimanual encoder, and $h_{\mathrm{B}}$ is a two-layer MLP. The consistency cues $\boldsymbol{\xi}_t$ collect, without gradient, the expert disagreement $R_O^{\top}\big(\hat{\mathbf{p}}^{\mathrm{FK},L}-\hat{\mathbf{p}}^{\mathrm{FK},R}\big)$, the residual $R_O^{\top}\big(\hat{\mathbf{p}}^{\mathrm{int}}_O(t-1)-\hat{\mathbf{m}}(t)\big)-\hat{\mathbf{d}}_{\mathrm{B}}(t)$ between the previous state and the closure candidate, their norms, and $\min(p_{L,t},p_{R,t})$.
+
+\noindent\textbf{Hand-anchored candidates.}
+Before smoothing, the hand-anchored candidate of hand $s$ is
+\begin{equation}
+\tilde{\mathbf{p}}_s(t)=\frac{(1-\eta_t)\,w_{s,t}\,\hat{\mathbf{p}}^{\mathrm{FK},s}(t)+\tfrac{1}{2}\eta_t\,\hat{\mathbf{p}}^{\mathrm{B}}(t)}{\tilde{w}_{s,t}},
+\label{eq:app_fold}
+\end{equation}
+with $\tilde{\mathbf{p}}_s(t)=\hat{\mathbf{p}}^{\mathrm{FK},s}(t)$ when $\tilde{w}_{s,t}=0$, so that $\sum_s\tilde{w}_{s,t}\tilde{\mathbf{p}}_s(t)$ equals the five-way weighted sum over the two FK candidates and the closure candidate. A contact segment of hand $s$ opens when $p_{s,t}\ge 0.7$ and closes when $p_{s,t}<0.3$. Inside a segment, a constant-gain tracker with state $(\mathbf{x}_s,\dot{\mathbf{x}}_s)$ predicts $\bar{\mathbf{x}}_s(t)=\mathbf{x}_s(t-1)+\Delta t\,\dot{\mathbf{x}}_s(t-1)$ and corrects it with the innovation $\boldsymbol{\epsilon}_s(t)=\tilde{\mathbf{p}}_s(t)-\bar{\mathbf{x}}_s(t)$:
+\begin{equation}
+\mathbf{x}_s(t)=\bar{\mathbf{x}}_s(t)+\alpha\,\boldsymbol{\epsilon}_s(t),\quad
+\dot{\mathbf{x}}_s(t)=\dot{\mathbf{x}}_s(t-1)+\frac{\beta}{\Delta t}\,\boldsymbol{\epsilon}_s(t),
+\label{eq:app_track}
+\end{equation}
+with $\alpha=0.35$ and $\beta=0.05$. At a segment onset and outside segments, $\mathbf{x}_s(t)=\tilde{\mathbf{p}}_s(t)$ and $\dot{\mathbf{x}}_s(t)=\mathbf{0}$. The tracker is differentiable and runs in both training and inference; online, its state is stored together with $\hat{\mathbf{p}}^{\mathrm{int}}_O$ and $\tilde{\mathbf{w}}_t$.
+

@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/gJddJ1MWPpAEoE0IYzFKwKd6dvs</id>
+  <title>arXiv Query: search_query=ti:hoi4d AND ti:egocentric AND ti:dataset AND ti:category AND ti:level AND ti:human AND ti:object&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:05:48Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:hoi4d+AND+(ti:egocentric+AND+(ti:dataset+AND+(ti:category+AND+(ti:level+AND+(ti:human+AND+ti:object)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2203.01577v4</id>
+    <title>HOI4D: A 4D Egocentric Dataset for Category-Level Human-Object Interaction</title>
+    <updated>2024-01-03T14:31:13Z</updated>
+    <link href="https://arxiv.org/abs/2203.01577v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2203.01577v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present HOI4D, a large-scale 4D egocentric dataset with rich annotations, to catalyze the research of category-level human-object interaction. HOI4D consists of 2.4M RGB-D egocentric video frames over 4000 sequences collected by 4 participants interacting with 800 different object instances from 16 categories over 610 different indoor rooms. Frame-wise annotations for panoptic segmentation, motion segmentation, 3D hand pose, category-level object pose and hand action have also been provided, together with reconstructed object meshes and scene point clouds. With HOI4D, we establish three benchmarking tasks to promote category-level HOI from 4D visual signals including semantic segmentation of 4D dynamic point cloud sequences, category-level object pose tracking, and egocentric action segmentation with diverse interaction targets. In-depth analysis shows HOI4D poses great challenges to existing methods and produces great research opportunities.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-03-03T09:02:52Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <arxiv:journal_ref>CVPR2022</arxiv:journal_ref>
+    <author>
+      <name>Yunze Liu</name>
+    </author>
+    <author>
+      <name>Yun Liu</name>
+    </author>
+    <author>
+      <name>Che Jiang</name>
+    </author>
+    <author>
+      <name>Kangbo Lyu</name>
+    </author>
+    <author>
+      <name>Weikang Wan</name>
+    </author>
+    <author>
+      <name>Hao Shen</name>
+    </author>
+    <author>
+      <name>Boqiang Liang</name>
+    </author>
+    <author>
+      <name>Zhoujie Fu</name>
+    </author>
+    <author>
+      <name>He Wang</name>
+    </author>
+    <author>
+      <name>Li Yi</name>
+    </author>
+  </entry>
+</feed>

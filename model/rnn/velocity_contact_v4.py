@@ -126,6 +126,13 @@ class V4VelocityContactModule(IMUHOIConditionalVelocityContactModule):
         dropout = float(getattr(cfg, "velocity_dropout", 0.2))
         boundary_hidden = int(self.boundary_hidden_dim)
 
+        # Index tensors move with the module; a Python list index would stage a
+        # fresh host tensor on every window. They are not checkpoint state.
+        self.register_buffer(
+            "_hand_sensor_indices",
+            torch.tensor((self.left_hand_sensor, self.right_hand_sensor), dtype=torch.long),
+            persistent=False,
+        )
         # Per hand: velocity(3) + acceleration(3).
         self.hand_dyn_dim = 2 * (3 + 3)
 
@@ -250,7 +257,9 @@ class V4VelocityContactModule(IMUHOIConditionalVelocityContactModule):
         self.group_pose_norms = nn.ModuleDict()
         self.group_vel_norms = nn.ModuleDict()
         self.group_acc_norms = nn.ModuleDict()
+        self._group_joint_indices = nn.Module()
         for name, indices in self.body_group_indices.items():
+            self._group_joint_indices.register_buffer(name, torch.tensor(indices, dtype=torch.long), persistent=False)
             pose_dim = len(indices) * 6
             motion_dim = len(indices) * 3
             self.group_pose_norms[name] = nn.LayerNorm(pose_dim)
@@ -326,7 +335,7 @@ class V4VelocityContactModule(IMUHOIConditionalVelocityContactModule):
         # experiment's question with an empty prior, so reject it once per
         # process rather than paying a device sync on every step.
         if not self._pose_stream_content_checked:
-            self._pose_stream_content_checked = True
+            # The eager warmup validates real HP data before graph capture.
             for key in ("pred_full_pose_6d", "pred_joints_local"):
                 if not bool(hp_out[key].any()):
                     raise ValueError(
@@ -334,6 +343,7 @@ class V4VelocityContactModule(IMUHOIConditionalVelocityContactModule):
                         "HumanPose stage produced no usable pose; fix it "
                         "instead of training the interaction prior on zeros."
                     )
+            self._pose_stream_content_checked = True
         expected_hand = (batch_size, seq_len, 2, 3)
         for key in HAND_POSITION_HP_OUT_KEYS:
             value = hp_out.get(key)
@@ -402,25 +412,16 @@ class V4VelocityContactModule(IMUHOIConditionalVelocityContactModule):
         joint_vel = pose_streams["joint_vel"]
         joint_acc = pose_streams["joint_acc"]
         root_vel = self.root_vel_norm(pose_streams["root_vel"])
-        batch_size, seq_len = pose_6d.shape[:2]
 
         group_features = []
         for name, encoder in self.group_encoders.items():
-            indices = self.body_group_indices[name]
+            indices = getattr(self._group_joint_indices, name)
             parts = [
-                self.group_pose_norms[name](
-                    pose_6d[:, :, indices, :].reshape(batch_size, seq_len, -1)
-                ),
-                self.group_vel_norms[name](
-                    joint_vel[:, :, indices, :].reshape(batch_size, seq_len, -1)
-                ),
+                self.group_pose_norms[name](pose_6d.index_select(2, indices).flatten(2)),
+                self.group_vel_norms[name](joint_vel.index_select(2, indices).flatten(2)),
             ]
             if self.boundary_use_joint_acc:
-                parts.append(
-                    self.group_acc_norms[name](
-                        joint_acc[:, :, indices, :].reshape(batch_size, seq_len, -1)
-                    )
-                )
+                parts.append(self.group_acc_norms[name](joint_acc.index_select(2, indices).flatten(2)))
             parts.append(root_vel)
             group_out, _ = encoder(torch.cat(parts, dim=-1))
             group_features.append(group_out)
@@ -499,9 +500,7 @@ class V4VelocityContactModule(IMUHOIConditionalVelocityContactModule):
                 "pred_obj_vel": obj_vel,
             }
 
-        hand_imu_feat = human_imu_denorm[
-            :, :, [self.left_hand_sensor, self.right_hand_sensor], :
-        ].reshape(batch_size, seq_len, -1)
+        hand_imu_feat = human_imu_denorm.index_select(2, self._hand_sensor_indices).flatten(2)
 
         pose_streams = self._prepare_pose_streams(
             hp_out if hp_out is not None else data_dict.get("hp_out"),

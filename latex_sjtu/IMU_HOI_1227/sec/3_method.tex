@@ -1,0 +1,111 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Problem Setup and Overview}
+\label{sec:formulation}
+
+IMU-HOI++ recovers full-body motion, the 6-DoF pose of an object, and hand--object interaction states from six body-worn IMUs and one object-mounted IMU.
+As shown in Fig.~\ref{fig:pipeline}a, we first reconstruct human motion and combine the resulting pose sequence with inertial measurements to infer when the object moves and which hands actively move it.
+These interaction states guide object tracking. The estimated object trajectory in turn helps refine human motion.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/pipeline.pdf}
+\caption{Overview of IMU-HOI++. \textbf{a.} Human motion reconstruction and interaction inference share a window of $W$ frames ending at $t$ and $D$ future frames. Orange arrows indicate feedback of the internal object position. Blue denotes the final outputs. \textbf{b.} A pose encoder trained to detect and anticipate interaction transitions guides the estimation of object motion and active hand contact. \textbf{c.} The tracker weights four base estimates. A separate gate controls the contribution of a shared estimate during two-handed grasps. Meshes are shown for visualization only.}
+\label{fig:pipeline}
+\end{figure*}
+
+We place the body IMUs on the pelvis, head, both forearms, and both lower legs.
+All sensors are synchronized at a sampling interval $\Delta t$ and share a heading reference in the gravity-aligned world frame $\mathcal{W}$, with $y$ pointing upward.
+Following DynaIP~\cite{zhang2024dynamic}, we encode the body measurements as pelvis-relative free accelerations and 6D rotations in $\mathbf{X}^{\mathrm{hum}}_t\in\mathbb{R}^{6\times9}$.
+For each forearm $s\in\{L,R\}$ and the object, we also retain the world-frame orientations $R_{F,s}(t),R_O(t)\in\mathrm{SO}(3)$ and free accelerations $\mathbf{a}_{F,s}(t),\mathbf{a}_O(t)\in\mathbb{R}^3$.
+
+The initial state $\mathcal{S}_0$ specifies the body pose, root and object positions, velocities, and interaction state at $t=0$.
+At each frame $t$, we estimate the SMPL pose $\hat{\theta}_t$~\cite{Loper_Mahmood_Romero_Pons-Moll_Black_2015}, global root translation $\hat{\mathbf{r}}_t$, object position $\hat{\mathbf{p}}_O(t)$, and interaction probabilities $\hat{\mathbf{c}}_t$.
+We place the origin of the object frame at the object IMU. Its measured orientation $R_O(t)$ completes the 6-DoF pose.
+Inference requires no object mesh.
+
+The tracker maintains an internal object position $\hat{\mathbf{p}}^{\mathrm{int}}_O(t)$ for the next update.
+After refining human motion, we align the output position $\hat{\mathbf{p}}_O(t)$ with the refined hands while preserving the internal state.
+
+\subsection{Human Motion Reconstruction}
+\label{sec:hp}
+We reconstruct the baseline pose $\hat{\theta}^{\mathrm{base}}_t$ and root translation $\hat{\mathbf{r}}^{\mathrm{base}}_t$ from the body IMUs alone.
+Building on DynaIP~\cite{zhang2024dynamic} and TransPose~\cite{yi2021transpose}, we use a temporal encoder to capture whole-body motion from $\mathbf{X}^{\mathrm{hum}}_t$.
+Three networks for the legs, trunk, and arms predict local velocities at the instrumented joints and global rotations for a subset of joints.
+We combine these rotations with the measured orientations along the SMPL kinematic tree to recover the full pose.
+
+To recover root translation, we blend two root velocity estimates according to the predicted foot-contact confidence.
+One assumes that the supporting foot remains stationary. The other uses upper-body joint motion and inertial measurements from the pelvis and head.
+We integrate the resulting velocity subject to a ground-plane constraint.
+
+Forward kinematics yields the world positions of both hands $\hat{\mathbf{h}}_s(t)$, which serve as spatial references for object tracking.
+The downstream modules can use any body motion estimator that provides joint rotations and root translation.
+
+For interaction inference and tracking, the IMU orientations provide the relative rotation
+\begin{equation}
+B_s(t)=R_O(t)^{\top}R_{F,s}(t)\in\mathrm{SO}(3).
+\label{eq:relrot}
+\end{equation}
+This forearm--object rotation is invariant to a common change of world orientation and independent of root translation.
+During a stable grasp with a fixed wrist, $B_s(t)$ remains nearly constant. Changes in $B_s(t)$ provide cues to wrist motion and grip adjustments.
+
+\subsection{Pose-Guided Interaction State Inference}
+\label{sec:vc}
+% 我觉得缺乏 motivation的引入，缺乏总体的逻辑连贯，后续修改
+We use whole-body motion to interpret local inertial measurements and determine when each hand can anchor the object.
+Let $m_t\in\{0,1\}$ indicate whether the object moves and $c_{s,t}\in\{0,1\}$ indicate whether hand $s$ participates in moving it.
+By definition, active contact requires object motion. The object may also continue moving after release.
+We therefore predict the motion probability $p_{m,t}=P(m_t=1)$ and the conditional contact probability $p_{s\mid m,t}=P(c_{s,t}=1\mid m_t=1)$.
+The marginal probability of active contact is
+\begin{equation}
+p_{s,t}=p_{m,t}\,p_{s\mid m,t},\qquad s\in\{L,R\}.
+\label{eq:vc_factor}
+\end{equation}
+Each contact probability is bounded by $p_{m,t}$, and both hands can be active simultaneously.
+The resulting probabilities $\hat{\mathbf{c}}_t=(p_{L,t},p_{R,t},p_{m,t})$ guide object tracking in Section~\ref{sec:ot}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{Figures/transition_supervision.pdf}
+\caption{Transition supervision for the pose encoder. For one active contact interval, boundary targets peak at the start and end. Anticipation targets cover the $\Delta k$ frames preceding each transition. Solid curves show predictions and dashed curves show targets.}
+\label{fig:transition_supervision}
+\end{figure}
+
+Our pose encoder captures changes in whole-body motion that precede a grasp or release.
+We express the reconstructed motion in the frame $Y_t\in\mathrm{SO}(3)$ aligned with the current pelvis heading and normalize each input modality separately.
+Five causal encoders process the torso and four limbs using local joint rotations, joint velocities and accelerations, and root velocity.
+A temporal encoder with fixed lookahead combines their outputs into a pose representation $\mathbf{b}_t$, as shown in Fig.~\ref{fig:pipeline}b.
+
+Framewise labels describe the current interaction but give little indication of when it will change.
+We therefore train the pose encoder to detect and anticipate when the object starts or stops moving and when each hand enters or leaves active contact.
+As shown in Fig.~\ref{fig:transition_supervision}, a causal decoder predicts six boundary scores $\hat{\mathbf{e}}_t\in[0,1]^6$ with Gaussian targets centered on the transitions.
+A second head predicts six scores $\hat{\mathbf{a}}_t\in[0,1]^6$ for transitions in $(t,t+\Delta k]$.
+Both the boundary loss $\mathcal{L}_{\mathrm{end}}$ and the anticipation loss $\mathcal{L}_{\mathrm{ant}}$ use focal loss~\cite{lin2017focal}, with an additional temporal consistency term for the boundary predictions.
+We use both heads only during training, so the anticipation horizon $\Delta k$ adds no lookahead at inference.
+
+The resulting representation $\mathbf{b}_t$ serves as a learned pose prior for both motion and contact prediction.
+The motion encoder estimates $p_{m,t}$ from $\mathbf{b}_t$, forearm and object IMU measurements, and summaries of rotational and translational motion over several time scales.
+It shares the pose encoder's lookahead.
+
+To estimate active contact, we compare the motion of each hand with that of the object.
+Two causal encoders predict world-frame hand velocities $\hat{\mathbf{v}}_{H,s}(t)$ from the body IMUs and object velocity $\hat{\mathbf{v}}_O(t)$ from the object IMU.
+We initialize them with the velocities at the start of the window.
+
+A causal contact encoder estimates $p_{s\mid m,t}$ from $\mathbf{b}_t$, the inertial measurements, estimated velocities, hand positions, and two groups of rotation-invariant features.
+The angular speed of $B_s(t)$ and the acceleration difference $\lVert\mathbf{a}_{F,s}(t)-\mathbf{a}_O(t)\rVert$ describe relative forearm and object motion.
+Hand separation, relative hand speed, and relative forearm rotation rate describe coordination between the arms.
+The contact encoder processes these features at multiple time scales within the same window.
+We initialize both the motion and contact encoders with the interaction state at the start of the window.
+
+The interaction loss combines three binary cross-entropy terms,
+\begin{equation}
+\begin{aligned}
+\mathcal{L}_{\mathrm{con}}={}&\mathrm{BCE}(p_m,m)\\
+&+\tfrac12\sum_{s\in\{L,R\}}\Big[\lambda_{\mathrm{mar}}\mathrm{BCE}(p_s,c_s)\\
+&\hspace{4.9em}+\mathrm{BCE}_{m=1}(p_{s\mid m},c_s)\Big].
+\end{aligned}
+\label{eq:vc_con}
+\end{equation}
+Here $\lambda_{\mathrm{mar}}>0$ weights the marginal term.
+The conditional term uses only frames with $m_t=1$ and assigns extra weight to frames in which neither hand is active.

@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/ngDwPi2lPg/ooKJruKQFinMBKKQ</id>
+  <title>arXiv Query: search_query=ti:sparse AND ti:inertial AND ti:poser AND ti:automatic AND ti:human AND ti:pose AND ti:estimation&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:54:24Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:sparse+AND+(ti:inertial+AND+(ti:poser+AND+(ti:automatic+AND+(ti:human+AND+(ti:pose+AND+ti:estimation)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1703.08014v2</id>
+    <title>Sparse Inertial Poser: Automatic 3D Human Pose Estimation from Sparse IMUs</title>
+    <updated>2017-03-24T08:24:07Z</updated>
+    <link href="https://arxiv.org/abs/1703.08014v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1703.08014v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We address the problem of making human motion capture in the wild more practical by using a small set of inertial sensors attached to the body. Since the problem is heavily under-constrained, previous methods either use a large number of sensors, which is intrusive, or they require additional video input. We take a different approach and constrain the problem by: (i) making use of a realistic statistical body model that includes anthropometric constraints and (ii) using a joint optimization framework to fit the model to orientation and acceleration measurements over multiple frames. The resulting tracker Sparse Inertial Poser (SIP) enables 3D human pose estimation using only 6 sensors (attached to the wrists, lower legs, back and head) and works for arbitrary human motions. Experiments on the recently released TNT15 dataset show that, using the same number of sensors, SIP achieves higher accuracy than the dataset baseline without using any video data. We further demonstrate the effectiveness of SIP on newly recorded challenging motions in outdoor scenarios such as climbing or jumping over a wall.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.GR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2017-03-23T11:35:41Z</published>
+    <arxiv:comment>12 pages, Accepted at Eurographics 2017</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Timo von Marcard</name>
+    </author>
+    <author>
+      <name>Bodo Rosenhahn</name>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

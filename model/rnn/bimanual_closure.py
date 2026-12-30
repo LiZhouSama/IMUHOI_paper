@@ -38,6 +38,7 @@ class BimanualClosure(nn.Module):
         super().__init__()
         self.min_contact = float(min_contact)
         self.arm_indices = [_SENSOR_NAMES.index(name) for name in ("LeftForeArm", "RightForeArm")]
+        self.register_buffer("_arm_indices", torch.tensor(self.arm_indices, dtype=torch.long), persistent=False)
         self.encoder = nn.Sequential(nn.LayerNorm(self.FEATURE_DIM), nn.Linear(self.FEATURE_DIM, hidden_dim), nn.GELU())
         self.temporal = nn.GRU(hidden_dim, hidden_dim, batch_first=True)
         self.prior_head = nn.Linear(hidden_dim, 3)
@@ -64,7 +65,7 @@ class BimanualClosure(nn.Module):
     def features(self, hands, root_trans, human_imu, obj_imu, contact, obj_rotm):
         """State-free per-frame features [B,T,43]."""
         root_rotation = rotation_6d_to_matrix(human_imu[:, :, 0, 3:9])
-        arm_imu = human_imu[:, :, self.arm_indices]
+        arm_imu = human_imu.index_select(2, self._arm_indices)
         arm_rotation = root_rotation.unsqueeze(2) @ rotation_6d_to_matrix(arm_imu[..., 3:9])
         relative_rotation = obj_rotm.transpose(-1, -2).unsqueeze(2) @ arm_rotation
         relative_6d = matrix_to_rotation_6d(relative_rotation).flatten(2)  # 12

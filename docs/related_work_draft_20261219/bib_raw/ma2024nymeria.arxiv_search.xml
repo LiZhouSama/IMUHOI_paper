@@ -1,0 +1,73 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/vLwoNMl77/4coa8zQi3nW3qMxEM</id>
+  <title>arXiv Query: search_query=ti:nymeria AND ti:massive AND ti:collection AND ti:multimodal AND ti:egocentric AND ti:daily AND ti:motion&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:06:21Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:nymeria+AND+(ti:massive+AND+(ti:collection+AND+(ti:multimodal+AND+(ti:egocentric+AND+(ti:daily+AND+ti:motion)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2406.09905v2</id>
+    <title>Nymeria: A Massive Collection of Multimodal Egocentric Daily Motion in the Wild</title>
+    <updated>2024-09-20T01:18:11Z</updated>
+    <link href="https://arxiv.org/abs/2406.09905v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2406.09905v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce Nymeria - a large-scale, diverse, richly annotated human motion dataset collected in the wild with multiple multimodal egocentric devices. The dataset comes with a) full-body ground-truth motion; b) multiple multimodal egocentric data from Project Aria devices with videos, eye tracking, IMUs and etc; and c) a third-person perspective by an additional observer. All devices are precisely synchronized and localized in on metric 3D world. We derive hierarchical protocol to add in-context language descriptions of human motion, from fine-grain motion narration, to simplified atomic action and high-level activity summarization. To the best of our knowledge, Nymeria dataset is the world's largest collection of human motion in the wild; first of its kind to provide synchronized and localized multi-device multimodal egocentric data; and the world's largest motion-language dataset. It provides 300 hours of daily activities from 264 participants across 50 locations, total travelling distance over 399Km. The language descriptions contain 301.5K sentences in 8.64M words from a vocabulary size of 6545. To demonstrate the potential of the dataset, we evaluate several SOTA algorithms for egocentric body tracking, motion synthesis, and action recognition. Data and code are open-sourced for research (c.f. https://www.projectaria.com/datasets/nymeria).</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.GR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-06-14T10:23:53Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Lingni Ma</name>
+    </author>
+    <author>
+      <name>Yuting Ye</name>
+    </author>
+    <author>
+      <name>Fangzhou Hong</name>
+    </author>
+    <author>
+      <name>Vladimir Guzov</name>
+    </author>
+    <author>
+      <name>Yifeng Jiang</name>
+    </author>
+    <author>
+      <name>Rowan Postyeni</name>
+    </author>
+    <author>
+      <name>Luis Pesqueira</name>
+    </author>
+    <author>
+      <name>Alexander Gamino</name>
+    </author>
+    <author>
+      <name>Vijay Baiyya</name>
+    </author>
+    <author>
+      <name>Hyo Jin Kim</name>
+    </author>
+    <author>
+      <name>Kevin Bailey</name>
+    </author>
+    <author>
+      <name>David Soriano Fosas</name>
+    </author>
+    <author>
+      <name>C. Karen Liu</name>
+    </author>
+    <author>
+      <name>Ziwei Liu</name>
+    </author>
+    <author>
+      <name>Jakob Engel</name>
+    </author>
+    <author>
+      <name>Renzo De Nardi</name>
+    </author>
+    <author>
+      <name>Richard Newcombe</name>
+    </author>
+  </entry>
+</feed>

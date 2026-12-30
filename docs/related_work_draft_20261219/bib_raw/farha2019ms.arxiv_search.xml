@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/sJ0arOhsFufkRtRmJK1wESPBLpQ</id>
+  <title>arXiv Query: search_query=ti:tcn AND ti:multi AND ti:stage AND ti:temporal AND ti:convolutional AND ti:network AND ti:action&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:13:51Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:tcn+AND+(ti:multi+AND+(ti:stage+AND+(ti:temporal+AND+(ti:convolutional+AND+(ti:network+AND+ti:action)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>2</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1903.01945v2</id>
+    <title>MS-TCN: Multi-Stage Temporal Convolutional Network for Action Segmentation</title>
+    <updated>2019-04-02T15:35:40Z</updated>
+    <link href="https://arxiv.org/abs/1903.01945v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1903.01945v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Temporally locating and classifying action segments in long untrimmed videos is of particular interest to many applications like surveillance and robotics. While traditional approaches follow a two-step pipeline, by generating frame-wise probabilities and then feeding them to high-level temporal models, recent approaches use temporal convolutions to directly classify the video frames. In this paper, we introduce a multi-stage architecture for the temporal action segmentation task. Each stage features a set of dilated temporal convolutions to generate an initial prediction that is refined by the next one. This architecture is trained using a combination of a classification loss and a proposed smoothing loss that penalizes over-segmentation errors. Extensive evaluation shows the effectiveness of the proposed model in capturing long-range dependencies and recognizing action segments. Our model achieves state-of-the-art results on three challenging datasets: 50Salads, Georgia Tech Egocentric Activities (GTEA), and the Breakfast dataset.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-03-05T17:29:37Z</published>
+    <arxiv:comment>CVPR 2019 Camera Ready</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yazan Abu Farha</name>
+    </author>
+    <author>
+      <name>Juergen Gall</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2006.09220v2</id>
+    <title>MS-TCN++: Multi-Stage Temporal Convolutional Network for Action Segmentation</title>
+    <updated>2020-09-02T10:18:47Z</updated>
+    <link href="https://arxiv.org/abs/2006.09220v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2006.09220v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>With the success of deep learning in classifying short trimmed videos, more attention has been focused on temporally segmenting and classifying activities in long untrimmed videos. State-of-the-art approaches for action segmentation utilize several layers of temporal convolution and temporal pooling. Despite the capabilities of these approaches in capturing temporal dependencies, their predictions suffer from over-segmentation errors. In this paper, we propose a multi-stage architecture for the temporal action segmentation task that overcomes the limitations of the previous approaches. The first stage generates an initial prediction that is refined by the next ones. In each stage we stack several layers of dilated temporal convolutions covering a large receptive field with few parameters. While this architecture already performs well, lower layers still suffer from a small receptive field. To address this limitation, we propose a dual dilated layer that combines both large and small receptive fields. We further decouple the design of the first stage from the refining stages to address the different requirements of these stages. Extensive evaluation shows the effectiveness of the proposed model in capturing long-range dependencies and recognizing action segments. Our models achieve state-of-the-art results on three datasets: 50Salads, Georgia Tech Egocentric Activities (GTEA), and the Breakfast dataset.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-06-16T14:50:47Z</published>
+    <arxiv:comment>IEEE Transactions on Pattern Analysis and Machine Intelligence. arXiv admin note: substantial text overlap with arXiv:1903.01945</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Shijie Li</name>
+    </author>
+    <author>
+      <name>Yazan Abu Farha</name>
+    </author>
+    <author>
+      <name>Yun Liu</name>
+    </author>
+    <author>
+      <name>Ming-Ming Cheng</name>
+    </author>
+    <author>
+      <name>Juergen Gall</name>
+    </author>
+  </entry>
+</feed>

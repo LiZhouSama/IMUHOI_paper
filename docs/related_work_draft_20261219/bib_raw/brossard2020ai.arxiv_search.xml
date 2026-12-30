@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/4snTU11GEnZlOfbkcltBbwViHdY</id>
+  <title>arXiv Query: search_query=ti:imu AND ti:dead AND ti:reckoning&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:11:53Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:imu+AND+(ti:dead+AND+ti:reckoning)&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>4</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1904.06064v1</id>
+    <title>AI-IMU Dead-Reckoning</title>
+    <updated>2019-04-12T07:02:53Z</updated>
+    <link href="https://arxiv.org/abs/1904.06064v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1904.06064v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In this paper we propose a novel accurate method for dead-reckoning of wheeled vehicles based only on an Inertial Measurement Unit (IMU). In the context of intelligent vehicles, robust and accurate dead-reckoning based on the IMU may prove useful to correlate feeds from imaging sensors, to safely navigate through obstructions, or for safe emergency stops in the extreme case of exteroceptive sensors failure. The key components of the method are the Kalman filter and the use of deep neural networks to dynamically adapt the noise parameters of the filter. The method is tested on the KITTI odometry dataset, and our dead-reckoning inertial method based only on the IMU accurately estimates 3D position, velocity, orientation of the vehicle and self-calibrates the IMU biases. We achieve on average a 1.10% translational error and the algorithm competes with top-ranked methods which, by contrast, use LiDAR or stereo vision. We make our implementation open-source at: https://github.com/mbrossar/ai-imu-dr</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-04-12T07:02:53Z</published>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Martin Brossard</name>
+      <arxiv:affiliation>CAOR</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Axel Barrau</name>
+      <arxiv:affiliation>CAOR</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Silvère Bonnabel</name>
+      <arxiv:affiliation>CAOR</arxiv:affiliation>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1912.07805v4</id>
+    <title>Wheel-INS: A Wheel-mounted MEMS IMU-based Dead Reckoning System</title>
+    <updated>2021-04-24T02:11:41Z</updated>
+    <link href="https://arxiv.org/abs/1912.07805v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1912.07805v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>To improve the accuracy and robustness of the inertial navigation systems (INS) for wheeled robots without adding additional component cost, we propose Wheel-INS, a complete dead reckoning solution based on a wheel-mounted microelectromechanical system (MEMS) inertial measurement unit (IMU). There are two major advantages by mounting an IMU to the center of a non-steering wheel of the ground vehicle. Firstly, the gyroscope outputs can be used to calculate the wheel speed, so as to replace the traditional odometer to mitigate the error drift of INS. Secondly, with the rotation of the wheel, the constant bias error of the inertial sensor can be canceled to some extent. The installation scheme of the wheel-mounted IMU (Wheel-IMU), the system characteristics, and the dead reckoning error analysis are described. Experimental results show that the maximum position drift of Wheel-INS in the horizontal plane is less than 1.8% of the total traveled distance, reduced by 23% compared to the conventional odometer-aided INS (ODO/INS). In addition, Wheel-INS outperforms ODO/INS because of its inherent immunity to constant bias error of gyroscopes. The source code and experimental datasets used in this paper is made available to the community (https://github.com/i2Nav-WHU/Wheel-INS).</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-12-17T03:46:33Z</published>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Xiaoji Niu</name>
+    </author>
+    <author>
+      <name>Yibin Wu</name>
+    </author>
+    <author>
+      <name>Jian Kuang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2012.10593v3</id>
+    <title>Wheel-INS2: Multiple MEMS IMU-based Dead Reckoning System for Wheeled Robots with Evaluation of Different IMU Configurations</title>
+    <updated>2022-11-08T20:24:31Z</updated>
+    <link href="https://arxiv.org/abs/2012.10593v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2012.10593v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A reliable self-contained navigation system is essential for autonomous vehicles. Based on our previous study on Wheel-INS \cite{niu2019}, a wheel-mounted inertial measurement unit (Wheel-IMU)-based dead reckoning (DR) system, in this paper, we propose a multiple IMUs-based DR solution for the wheeled robots. The IMUs are mounted at different places of the wheeled vehicles to acquire various dynamic information. In particular, at least one IMU has to be mounted at the wheel to measure the wheel velocity and take advantages of the rotation modulation. The system is implemented through a distributed extended Kalman filter structure where each subsystem (corresponding to each IMU) retains and updates its own states separately. The relative position constraints between the multiple IMUs are exploited to further limit the error drift and improve the system robustness. Particularly, we present the DR systems using dual Wheel-IMUs, one Wheel-IMU plus one vehicle body-mounted IMU (Body-IMU), and dual Wheel-IMUs plus one Body-IMU as examples for analysis and comparison. Field tests illustrate that the proposed multi-IMU DR system outperforms the single Wheel-INS in terms of both positioning and heading accuracy. By comparing with the centralized filter, the proposed distributed filter shows unimportant accuracy degradation while holds significant computation efficiency. Moreover, among the three multi-IMU configurations, the one Body-IMU plus one Wheel-IMU design obtains the minimum drift rate. The position drift rates of the three configurations are 0.82\% (dual Wheel-IMUs), 0.69\% (one Body-IMU plus one Wheel-IMU), and 0.73\% (dual Wheel-IMUs plus one Body-IMU), respectively.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-12-19T04:34:35Z</published>
+    <arxiv:comment>Accepted to IEEE Transactions on Intelligent Transportation Systems</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Yibin Wu</name>
+    </author>
+    <author>
+      <name>Jian Kuang</name>
+    </author>
+    <author>
+      <name>Xiaoji Niu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2012.10589v3</id>
+    <title>A Comparison of Three Measurement Models for the Wheel-mounted MEMS IMU-based Dead Reckoning System</title>
+    <updated>2021-06-02T02:02:16Z</updated>
+    <link href="https://arxiv.org/abs/2012.10589v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2012.10589v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A self-contained autonomous dead reckoning (DR) system is desired to complement the Global Navigation Satellite System (GNSS) for land vehicles, for which odometer-aided inertial navigation system (ODO/INS) is a classical solution. In this study, we use a wheel-mounted MEMS IMU (Wheel-IMU) to substitute the odometer, and further, investigate three types of measurement models, including the velocity measurement, displacement increment measurement, and contact point zero-velocity measurement, in the Wheel-IMU based DR system. The measurement produced by the Wheel-IMU along with the non-holonomic constraint (NHC) are fused with INS through an error-state extended Kalman filter (EKF). Theoretical discussion and field tests illustrate the feasibility and equivalence of the three measurements in terms of the overall DR performance. The maximum horizontal position drifts are all less than 2% of the total travelled distance. Additionally, the displacement increment measurement model is less sensitive to the lever arm error between the Wheel-IMU and the wheel center.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-12-19T04:11:18Z</published>
+    <arxiv:comment>arXiv admin note: substantial text overlap with arXiv:1912.07805</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Yibin Wu</name>
+    </author>
+    <author>
+      <name>Xiaoji Niu</name>
+    </author>
+    <author>
+      <name>Jian Kuang</name>
+    </author>
+  </entry>
+</feed>

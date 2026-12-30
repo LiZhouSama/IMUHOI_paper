@@ -1,0 +1,11 @@
+
+REVIEW FORM (English, Markdown, at most about 3000 words)
+1. Summary: problem, method, claimed contributions, in your own words (at most 150 words).
+2. Relation to the conference paper: what is new, whether it is enough for a TPAMI extension, whether the manuscript describes the conference method correctly, whether the comparison with it is fair.
+3. Strengths: specific, at most five bullets.
+4. Major weaknesses, at most six, ordered by their influence on your recommendation, headed W1, W2, ... For each: Location; Evidence (quote or number); Problem; Why it matters for acceptance; Smallest fix with its tag (TEXT / REPORT / NEW); your confidence that the criticism is correct (high / medium / low).
+5. Minor issues: numbered list with locations.
+6. Questions to the authors: only those whose answer could change your recommendation.
+7. Scores from 1 (poor) to 5 (excellent): novelty, technical soundness, experimental evidence, clarity, significance. Recommendation: Accept / Minor Revision / Major Revision / Reject and Resubmit / Reject. Confidence 1-5.
+8. One sentence each: the most likely reason this paper would be rejected; the strongest reason to accept it.
+9. Access statement: files opened, web queries issued.

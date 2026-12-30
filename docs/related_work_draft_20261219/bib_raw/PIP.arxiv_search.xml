@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/kykVtSSSspjw2v1LLbqqHHfT6E0</id>
+  <title>arXiv Query: search_query=ti:physical AND ti:inertial AND ti:poser AND ti:pip AND ti:physics AND ti:aware AND ti:real&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:54:55Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:physical+AND+(ti:inertial+AND+(ti:poser+AND+(ti:pip+AND+(ti:physics+AND+(ti:aware+AND+ti:real)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2203.08528v2</id>
+    <title>Physical Inertial Poser (PIP): Physics-aware Real-time Human Motion Tracking from Sparse Inertial Sensors</title>
+    <updated>2022-03-17T02:41:30Z</updated>
+    <link href="https://arxiv.org/abs/2203.08528v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2203.08528v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Motion capture from sparse inertial sensors has shown great potential compared to image-based approaches since occlusions do not lead to a reduced tracking quality and the recording space is not restricted to be within the viewing frustum of the camera. However, capturing the motion and global position only from a sparse set of inertial sensors is inherently ambiguous and challenging. In consequence, recent state-of-the-art methods can barely handle very long period motions, and unrealistic artifacts are common due to the unawareness of physical constraints. To this end, we present the first method which combines a neural kinematics estimator and a physics-aware motion optimizer to track body motions with only 6 inertial sensors. The kinematics module first regresses the motion status as a reference, and then the physics module refines the motion to satisfy the physical constraints. Experiments demonstrate a clear improvement over the state of the art in terms of capture accuracy, temporal stability, and physical correctness.</summary>
+    <category term="cs.GR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-03-16T10:53:24Z</published>
+    <arxiv:comment>Accepted by CVPR 2022 with 3 strong accepts. Project page: https://xinyu-yi.github.io/PIP/</arxiv:comment>
+    <arxiv:primary_category term="cs.GR"/>
+    <author>
+      <name>Xinyu Yi</name>
+    </author>
+    <author>
+      <name>Yuxiao Zhou</name>
+    </author>
+    <author>
+      <name>Marc Habermann</name>
+    </author>
+    <author>
+      <name>Soshi Shimada</name>
+    </author>
+    <author>
+      <name>Vladislav Golyanik</name>
+    </author>
+    <author>
+      <name>Christian Theobalt</name>
+    </author>
+    <author>
+      <name>Feng Xu</name>
+    </author>
+  </entry>
+</feed>

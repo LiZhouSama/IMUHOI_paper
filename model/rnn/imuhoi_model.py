@@ -15,7 +15,7 @@ from .velocity_contact import (
 )
 from .human_pose import HumanPoseModule
 from .external_human_pose import ExternalHumanPoseModule, is_external_hp
-from .object_trans import ObjectTransModule
+from .object_trans import ObjectTransModule, REFINE_CODE_TO_COORD_FRAME
 from .object_trans_v3 import V3ObjectTransModule
 from .object_trans_legacy import LegacyObjectTransModule
 from .object_trans_IMUHOI import (
@@ -31,6 +31,7 @@ from .lb_vq_diffusion import FrozenLBPriorPredictor
 from .online import (
     append_stream_data,
     concat_time_dicts,
+    detached_copy,
     infer_batch_seq,
     merge_latest_context,
     normalize_inference_mode,
@@ -552,6 +553,72 @@ class IMUHOIModel(nn.Module):
         except Exception as exc:
             print(f"Warning: failed to recompute refined human outputs: {exc}")
 
+    def _init_b2_leaky_state(
+        self,
+        history: Dict[str, torch.Tensor],
+        warmup_publish_len: int,
+        refine_human: bool,
+        run_ot: bool,
+    ):
+        """Initialize the causal B2-Gate leaky horizontal integrator from warmup output."""
+        if (
+            refine_human
+            and run_ot
+            and warmup_publish_len > 0
+            and getattr(self.object_trans_module, "refine_coord_frame", None) == "b2_gate"
+            and isinstance(history.get("root_trans_delta"), torch.Tensor)
+            and isinstance(history.get("refine_step_corr_world_xz"), torch.Tensor)
+        ):
+            gamma = float(getattr(self.object_trans_module, "refine_leaky_gamma", 1.0))
+            state = history["root_trans_delta"][:, warmup_publish_len - 1, [0, 2]].float().clone()
+            return state, gamma
+        return None, 1.0
+
+    @staticmethod
+    def _apply_b2_leaky_online_step(
+        ot_out: Dict[str, torch.Tensor],
+        hp_context: Dict[str, torch.Tensor],
+        prefix: Dict[str, torch.Tensor],
+        target_local: int,
+        b2_leaky_state: Optional[torch.Tensor],
+        b2_gamma: float,
+    ):
+        """Advance the causal B2-Gate leaky integrator by one published online frame.
+
+        Returns ``(updated_ot_out, updated_b2_leaky_state)`` without mutating
+        tensors returned by ``ot_out`` (safe for CUDA-graph replay).
+        """
+        if (
+            b2_leaky_state is None
+            or not isinstance(ot_out.get("refine_step_corr_world_xz"), torch.Tensor)
+            or not isinstance(ot_out.get("refine_y_delta"), torch.Tensor)
+            or not isinstance(ot_out.get("root_trans_delta"), torch.Tensor)
+            or not isinstance(ot_out.get("refined_root_trans"), torch.Tensor)
+        ):
+            return ot_out, b2_leaky_state
+
+        step_t = ot_out["refine_step_corr_world_xz"][:, target_local].float()
+        next_state = float(b2_gamma) * b2_leaky_state + step_t
+        y_delta_t = ot_out["refine_y_delta"][:, target_local].float()
+        base_root_w = hp_context["root_trans_pred"]
+        delta_t = torch.stack((next_state[:, 0], y_delta_t, next_state[:, 1]), dim=-1)
+        dtype_r = ot_out["refined_root_trans"].dtype
+
+        updated_ot = dict(ot_out)
+        root_delta_w = ot_out["root_trans_delta"].clone()
+        refined_root_w = ot_out["refined_root_trans"].clone()
+        prefix_delta = prefix.get("root_trans_delta") if isinstance(prefix, dict) else None
+        if target_local > 0 and isinstance(prefix_delta, torch.Tensor) and prefix_delta.shape[1] == target_local:
+            root_delta_w[:, :target_local] = prefix_delta.to(dtype_r)
+            refined_root_w[:, :target_local] = (
+                base_root_w[:, :target_local].float() + prefix_delta.float()
+            ).to(dtype_r)
+        root_delta_w[:, target_local] = delta_t.to(dtype_r)
+        refined_root_w[:, target_local] = (base_root_w[:, target_local].float() + delta_t).to(dtype_r)
+        updated_ot["root_trans_delta"] = root_delta_w
+        updated_ot["refined_root_trans"] = refined_root_w
+        return updated_ot, next_state
+
     def _resolve_refine_human(self, refine_human: Optional[bool]) -> bool:
         if is_imuhoi_object_trans_arch(
             getattr(self, "object_trans_arch", "current")
@@ -983,6 +1050,18 @@ class IMUHOIModel(nn.Module):
             return {}
         return concat_time_dicts(parts)
 
+    def _online_window_calls(self):
+        """Refresh storage guards once per sequence, never in the frame loop."""
+        from .cuda_graph import CudaGraphCall
+
+        cache = self.__dict__.setdefault("_online_graph_calls", {})
+        for name in ("human_pose", "velocity_contact", "object_trans"):
+            module = getattr(self, name + "_module")
+            if name not in cache or cache[name].module is not module:
+                cache[name] = CudaGraphCall(module)
+            cache[name].begin_sequence()
+        return cache
+
     def _prepare_online_chunk(
         self,
         data_dict,
@@ -995,6 +1074,7 @@ class IMUHOIModel(nn.Module):
         feedback_mode,
         feedback_perturbation,
         feedback_injection_frame,
+        graph_calls=None,
     ):
         """Run HumanPose and VelocityContact once for a whole chunk of targets.
 
@@ -1041,7 +1121,8 @@ class IMUHOIModel(nn.Module):
 
         count = len(plans)
         hp_inputs = [self._build_hp_input_dict(plan["window_data"]) for plan in plans]
-        hp_out = self.human_pose_module.forward(self._stack_chunk_inputs(hp_inputs))
+        hp_call = graph_calls["human_pose"] if graph_calls else self.human_pose_module.forward
+        hp_out = hp_call(self._stack_chunk_inputs(hp_inputs))
         for plan, row in zip(plans, self._split_chunk_output(hp_out, count, batch_size)):
             plan["hp_raw"] = row
 
@@ -1060,10 +1141,13 @@ class IMUHOIModel(nn.Module):
             frame = self._finalize_hp_online_frame(frame, finalize_history)
             plan["hp_frame"] = frame
             staged.append(frame)
-            finalize_history = frame
+            # Only another frame in this chunk consumes this intermediary.
+            if plan is not plans[-1]:
+                finalize_history = detached_copy(frame) if graph_calls else frame
 
         published_raw = self._stage1_history_for_inits(history)
-        staged_stack = concat_time_dicts(staged)
+        # No previously finalized frame lies inside a one-window chunk.
+        staged_stack = concat_time_dicts(staged) if count > 1 else {}
         vc_inputs = []
         for index, plan in enumerate(plans):
             hp_future = slice_time_dict(
@@ -1073,11 +1157,20 @@ class IMUHOIModel(nn.Module):
                 batch_size,
                 plan["window_len"],
             )
-            latest = concat_time_dicts([plan["hp_frame"], hp_future])
-            prefix = self._published_hp_prefix(
-                published_raw, staged_stack, plan["start"], chunk_start, index, latest
-            )
-            hp_context = merge_latest_context(prefix, latest)
+            if count == 1 and plan["start"] < chunk_start:
+                # Concatenate prefix, finalized target and lookahead directly.
+                # No other frame in this chunk contributes a staged prefix.
+                prefix = slice_time_dict(
+                    {k: published_raw[k] for k in plan["hp_frame"] if k in published_raw},
+                    plan["start"], chunk_start, batch_size, chunk_start,
+                )
+                hp_context = concat_time_dicts([prefix, plan["hp_frame"], hp_future])
+            else:
+                latest = concat_time_dicts([plan["hp_frame"], hp_future])
+                prefix = self._published_hp_prefix(
+                    published_raw, staged_stack, plan["start"], chunk_start, index, latest
+                )
+                hp_context = merge_latest_context(prefix, latest)
             plan["hp_context"] = hp_context
             window_data = plan["window_data"]
             vc_inputs.append(
@@ -1092,9 +1185,8 @@ class IMUHOIModel(nn.Module):
                 }
             )
         stacked_vc_input = self._stack_chunk_inputs(vc_inputs)
-        vc_out = self.velocity_contact_module.forward(
-            stacked_vc_input, hp_out=stacked_vc_input["hp_out"]
-        )
+        vc_call = graph_calls["velocity_contact"] if graph_calls else self.velocity_contact_module.forward
+        vc_out = vc_call(stacked_vc_input, hp_out=stacked_vc_input["hp_out"])
         for plan, row in zip(plans, self._split_chunk_output(vc_out, count, batch_size)):
             plan["vc_out_raw"] = row
         return plans
@@ -1113,6 +1205,7 @@ class IMUHOIModel(nn.Module):
         feedback_injection_frame: Optional[int] = None,
         online_chunk: int = 1,
         state_injection: Optional[Dict[str, Any]] = None,
+        online_cuda_graph: bool = False,
     ) -> Dict[str, torch.Tensor]:
         refine_human = self._resolve_refine_human(refine_human)
         batch_size, seq_len = infer_batch_seq(data_dict)
@@ -1169,7 +1262,12 @@ class IMUHOIModel(nn.Module):
             batch_size,
             warmup_input_len,
         )
-        history_acc = TimeDictAccumulator(history, publish_len)
+        # Warmup stays eager, including device moves and lazy body-model setup.
+        graph_calls = None
+        if (online_cuda_graph and not self.training and not torch.is_grad_enabled()
+                and data_dict["human_imu"].is_cuda and warmup_publish_len < publish_len):
+            graph_calls = self._online_window_calls()
+        history_acc = TimeDictAccumulator(history, publish_len, copy_unbuffered=bool(graph_calls))
         history = history_acc.current()
         injection = self._prepare_state_injection(
             state_injection, history, batch_size, warmup_publish_len
@@ -1182,6 +1280,12 @@ class IMUHOIModel(nn.Module):
         # part is then the published-frame finalization plus ObjectTrans.
         chunk = max(1, min(int(online_chunk), max(1, window - 1)))
         deferred_refine = False
+        has_object = data_dict.get("has_object")  # non-temporal, fixed across all windows
+        run_ot = use_object_data and (has_object is None or bool(has_object.any()))
+        b2_leaky_state, b2_gamma = self._init_b2_leaky_state(
+            history, warmup_publish_len, refine_human, run_ot
+        )
+        ot_call = graph_calls["object_trans"] if graph_calls else self.object_trans_module.forward
         for chunk_start in range(warmup_publish_len, publish_len, chunk):
             plans = self._prepare_online_chunk(
                 data_dict,
@@ -1194,6 +1298,7 @@ class IMUHOIModel(nn.Module):
                 feedback_mode,
                 feedback_perturbation,
                 feedback_injection_frame,
+                graph_calls=graph_calls,
             )
             for plan in plans:
                 target = plan["target"]
@@ -1218,8 +1323,7 @@ class IMUHOIModel(nn.Module):
                 results.update(hp_context)
                 results.update(vc_context)
 
-                has_object = window_data.get("has_object")
-                if use_object_data and (has_object is None or has_object.any()):
+                if run_ot:
                     lb_prior_quantiles = self._predict_lb_prior(
                         hp_context, vc_context, window_data["obj_imu"]
                     )
@@ -1251,7 +1355,7 @@ class IMUHOIModel(nn.Module):
                         ot_extra_kwargs["known_segment_state_prefix"] = {
                             key: prefix.get(key) for key in segment_state_keys
                         }
-                    ot_out = self.object_trans_module.forward(
+                    ot_out = ot_call(
                         self._resolve_ot_hand_positions(hp_context),
                         vc_context["pred_hand_contact_prob"],
                         ot_obj_trans_init,
@@ -1269,6 +1373,10 @@ class IMUHOIModel(nn.Module):
                         feedback_control=feedback_control,
                         **ot_extra_kwargs,
                     )
+                    if b2_leaky_state is not None:
+                        ot_out, b2_leaky_state = self._apply_b2_leaky_online_step(
+                            ot_out, hp_context, prefix, target_local, b2_leaky_state, b2_gamma
+                        )
                     results.update(ot_out)
                     if refine_human:
                         # Later windows read only the stage1_* values, so the
@@ -1293,6 +1401,8 @@ class IMUHOIModel(nn.Module):
                 if callable(progress_callback):
                     progress_callback(target + 1, publish_len)
 
+        # Temporal leaves live in this sequence's own buffers; append copied
+        # every unbuffered leaf in graph mode. No replay storage escapes.
         output = history_acc.current()
         if deferred_refine:
             # The warmup block was derived inside its own forward; redoing it
@@ -1321,6 +1431,7 @@ class IMUHOIModel(nn.Module):
         feedback_perturbation=None,
         feedback_injection_frame: Optional[int] = None,
         state_injection: Optional[Dict[str, Any]] = None,
+        online_cuda_graph: Optional[bool] = None,
         **_,
     ) -> Dict[str, torch.Tensor]:
         """
@@ -1367,6 +1478,13 @@ class IMUHOIModel(nn.Module):
             online_state.get("data_dict") if isinstance(online_state, dict) else None,
             data_dict,
         )
+        if online_cuda_graph is None:
+            online_cuda_graph = getattr(self.cfg, "online_cuda_graph", False)
+        online_options = {}
+        if online_cuda_graph:
+            online_options["online_cuda_graph"] = True
+        if state_injection is not None:
+            online_options["state_injection"] = state_injection
         output = self._inference_online_sequence(
             run_data,
             use_object_data=use_object_data,
@@ -1379,7 +1497,7 @@ class IMUHOIModel(nn.Module):
             feedback_perturbation=feedback_perturbation,
             feedback_injection_frame=feedback_injection_frame,
             online_chunk=int(chunk or 1),
-            state_injection=state_injection,
+            **online_options,
         )
         _, output_len = infer_batch_seq(output, key="p_pred")
         state = {"data_dict": run_data, "outputs": output, "emitted_len": output_len}
@@ -1395,6 +1513,79 @@ class IMUHOIModel(nn.Module):
                 )
             return output, state
         return output
+
+
+def _infer_ot_refine_coord_frame(ot_ckpt_path: Optional[str]) -> Optional[str]:
+    """Peek at ``_refine_coord_frame_code`` in an OT checkpoint so YAML configs auto-match."""
+    if not ot_ckpt_path or not os.path.isfile(str(ot_ckpt_path)):
+        return None
+    try:
+        raw = torch.load(str(ot_ckpt_path), map_location="cpu")
+    except Exception:
+        return None
+    sd = raw
+    if isinstance(raw, dict):
+        for key in ("module_state_dict", "object_trans_state_dict", "model_state_dict", "state_dict"):
+            cand = raw.get(key)
+            if isinstance(cand, dict):
+                sd = cand
+                break
+    if not isinstance(sd, dict):
+        return None
+    marker = sd.get("_refine_coord_frame_code")
+    if marker is None:
+        for k, v in sd.items():
+            if k.endswith("._refine_coord_frame_code"):
+                marker = v
+                break
+    if isinstance(marker, torch.Tensor) and marker.numel() == 1:
+        return REFINE_CODE_TO_COORD_FRAME.get(int(marker.item()))
+    for k in sd.keys():
+        if k == "refine_vel_head.linear1.weight" or k.endswith(".refine_vel_head.linear1.weight"):
+            return "b2_gate"
+    return "world"
+
+
+def _clone_config_with_refine_coord_frame(config, frame: str):
+    """Shallow-clone dict / EasyDict / Namespace config with updated ``refine_coord_frame``."""
+    import copy
+
+    if isinstance(config, dict):
+        if type(config) is dict:
+            cloned = dict(config)
+            cloned["refine_coord_frame"] = frame
+            return cloned
+        cloned = copy.copy(config)
+        cloned["refine_coord_frame"] = frame
+        if hasattr(cloned, "__dict__"):
+            setattr(cloned, "refine_coord_frame", frame)
+        return cloned
+    cloned = copy.copy(config)
+    setattr(cloned, "refine_coord_frame", frame)
+    return cloned
+
+
+def _align_config_refine_coord_frame(config, ot_ckpt_path: Optional[str]):
+    """Auto-align ``config.refine_coord_frame`` to match the OT checkpoint being loaded."""
+    if not ot_ckpt_path:
+        return config
+    inferred_frame = _infer_ot_refine_coord_frame(ot_ckpt_path)
+    if not inferred_frame:
+        return config
+    current_frame = (
+        config.get("refine_coord_frame")
+        if isinstance(config, dict)
+        else getattr(config, "refine_coord_frame", None)
+    )
+    current_norm = str(current_frame).strip().lower() if current_frame is not None else "world"
+    if inferred_frame != current_norm:
+        if current_frame is not None:
+            print(
+                f"Auto-aligning refine_coord_frame from config '{current_norm}' "
+                f"to checkpoint '{inferred_frame}' ({ot_ckpt_path})"
+            )
+        return _clone_config_with_refine_coord_frame(config, inferred_frame)
+    return config
 
 
 def load_model(
@@ -1419,19 +1610,10 @@ def load_model(
         加载好的IMUHOIModel实例
     """
     from utils.utils import flatten_lstm_parameters
-    
-    model = IMUHOIModel(
-        config,
-        device,
-        no_trans=no_trans,
-        object_trans_arch=object_trans_arch,
-        velocity_contact_arch=velocity_contact_arch,
-    )
-    model = model.to(device)
-    
+
     # 确定预训练模块路径
     pretrained_modules = {}
-    
+
     # 优先使用传入的module_paths
     if module_paths:
         pretrained_modules = module_paths
@@ -1442,6 +1624,18 @@ def load_model(
             modular_cfg = staged_cfg.get("modular_training", {}) if isinstance(staged_cfg, dict) else getattr(staged_cfg, "modular_training", {})
             if modular_cfg:
                 pretrained_modules = modular_cfg.get("pretrained_modules", {}) if isinstance(modular_cfg, dict) else getattr(modular_cfg, "pretrained_modules", {})
+
+    if pretrained_modules and pretrained_modules.get("object_trans"):
+        config = _align_config_refine_coord_frame(config, pretrained_modules.get("object_trans"))
+
+    model = IMUHOIModel(
+        config,
+        device,
+        no_trans=no_trans,
+        object_trans_arch=object_trans_arch,
+        velocity_contact_arch=velocity_contact_arch,
+    )
+    model = model.to(device)
     
     # 加载预训练模块
     if pretrained_modules:

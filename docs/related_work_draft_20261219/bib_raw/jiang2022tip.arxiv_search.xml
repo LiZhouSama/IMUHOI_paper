@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/iv6gaBcRNxM+j6JEW7kEc128a3o</id>
+  <title>arXiv Query: search_query=ti:transformer AND ti:inertial AND ti:poser AND ti:real AND ti:time AND ti:human AND ti:motion&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:55:13Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:transformer+AND+(ti:inertial+AND+(ti:poser+AND+(ti:real+AND+(ti:time+AND+(ti:human+AND+ti:motion)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2203.15720v3</id>
+    <title>Transformer Inertial Poser: Real-time Human Motion Reconstruction from Sparse IMUs with Simultaneous Terrain Generation</title>
+    <updated>2022-12-08T19:29:18Z</updated>
+    <link href="https://arxiv.org/abs/2203.15720v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2203.15720v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Real-time human motion reconstruction from a sparse set of (e.g. six) wearable IMUs provides a non-intrusive and economic approach to motion capture. Without the ability to acquire position information directly from IMUs, recent works took data-driven approaches that utilize large human motion datasets to tackle this under-determined problem. Still, challenges remain such as temporal consistency, drifting of global and joint motions, and diverse coverage of motion types on various terrains. We propose a novel method to simultaneously estimate full-body motion and generate plausible visited terrain from only six IMU sensors in real-time. Our method incorporates 1. a conditional Transformer decoder model giving consistent predictions by explicitly reasoning prediction history, 2. a simple yet general learning target named "stationary body points" (SBPs) which can be stably predicted by the Transformer model and utilized by analytical routines to correct joint and global drifting, and 3. an algorithm to generate regularized terrain height maps from noisy SBP predictions which can in turn correct noisy global motion estimation. We evaluate our framework extensively on synthesized and real IMU data, and with real-time live demos, and show superior performance over strong baseline methods.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.GR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-03-29T16:24:52Z</published>
+    <arxiv:comment>SIGGRAPH Asia 2022. Video: https://youtu.be/rXb6SaXsnc0. Code: https://github.com/jyf588/transformer-inertial-poser</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yifeng Jiang</name>
+    </author>
+    <author>
+      <name>Yuting Ye</name>
+    </author>
+    <author>
+      <name>Deepak Gopinath</name>
+    </author>
+    <author>
+      <name>Jungdam Won</name>
+    </author>
+    <author>
+      <name>Alexander W. Winkler</name>
+    </author>
+    <author>
+      <name>C. Karen Liu</name>
+    </author>
+    <arxiv:doi>10.1145/3550469.3555428</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1145/3550469.3555428" title="doi"/>
+  </entry>
+</feed>

@@ -1,0 +1,25 @@
+imhd: 15 test sequences, 25243 frames
+   lhand: both classes in   14 seqs | all-positive    0 | all-negative    1 | pooled prevalence  77.2% | mean per-seq prevalence  78.1%
+   rhand: both classes in   11 seqs | all-positive    0 | all-negative    4 | pooled prevalence  65.5% | mean per-seq prevalence  66.9%
+   obj  : both classes in    3 seqs | all-positive   12 | all-negative    0 | pooled prevalence  95.4% | mean per-seq prevalence  92.9%
+
+behave: 59 test sequences, 86094 frames
+   lhand: both classes in   54 seqs | all-positive    0 | all-negative    5 | pooled prevalence  46.4% | mean per-seq prevalence  46.9%
+   rhand: both classes in   53 seqs | all-positive    0 | all-negative    6 | pooled prevalence  47.5% | mean per-seq prevalence  48.4%
+   obj  : both classes in   53 seqs | all-positive    1 | all-negative    5 | pooled prevalence  67.1% | mean per-seq prevalence  66.5%
+
+hodome: 36 test sequences, 64410 frames
+   lhand: both classes in   35 seqs | all-positive    0 | all-negative    1 | pooled prevalence  54.9% | mean per-seq prevalence  54.9%
+   rhand: both classes in   35 seqs | all-positive    0 | all-negative    1 | pooled prevalence  65.8% | mean per-seq prevalence  65.8%
+   obj  : both classes in   36 seqs | all-positive    0 | all-negative    0 | pooled prevalence  72.2% | mean per-seq prevalence  72.1%
+
+omomo: 1173 test sequences, 196385 frames
+   lhand: both classes in  873 seqs | all-positive    0 | all-negative  300 | pooled prevalence  52.1% | mean per-seq prevalence  51.8%
+   rhand: both classes in  913 seqs | all-positive    0 | all-negative  260 | pooled prevalence  55.7% | mean per-seq prevalence  55.4%
+   obj  : both classes in 1081 seqs | all-positive   92 | all-negative    0 | pooled prevalence  75.8% | mean per-seq prevalence  76.7%
+
+pahoi: 113 test sequences, 22599 frames
+   lhand: both classes in   90 seqs | all-positive    0 | all-negative   23 | pooled prevalence  45.5% | mean per-seq prevalence  43.5%
+   rhand: both classes in   85 seqs | all-positive    0 | all-negative   28 | pooled prevalence  42.2% | mean per-seq prevalence  41.8%
+   obj  : both classes in  113 seqs | all-positive    0 | all-negative    0 | pooled prevalence  62.5% | mean per-seq prevalence  61.4%
+

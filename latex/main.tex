@@ -1,0 +1,126 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+% *** CITATION PACKAGES ***
+%
+\ifCLASSOPTIONcompsoc
+% IEEE Computer Society needs nocompress option
+% requires cite.sty v4.0 or later (November 2003)
+\usepackage[nocompress]{cite}
+\else
+% normal IEEE
+\usepackage{cite}
+\fi
+
+% correct bad hyphenation here
+\hyphenation{op-tical net-works semi-conduc-tor}
+\PassOptionsToPackage{table}{xcolor}
+\usepackage{xcolor}
+\definecolor{oursbg}{HTML}{EEF5FC}
+\usepackage{amsfonts}
+\usepackage{mathrsfs}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{epsfig}
+\usepackage{epstopdf}
+\usepackage{psfrag}
+\usepackage{mathtools}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amsmath}
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{}
+\usepackage{multirow}
+\ifCLASSOPTIONcompsoc
+  \usepackage[caption=false,font=footnotesize,labelfont=sf,textfont=sf]{subfig}
+\else
+  \usepackage[caption=false,font=footnotesize]{subfig}
+\fi
+\usepackage{enumerate}
+\usepackage{makecell}
+
+\usepackage{lettrine}
+\IfFileExists{tabu.sty}{\usepackage{tabu}}{}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{iftex}
+\ifPDFTeX\else
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Sans CJK SC}
+\fi
+
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+\bibliographystyle{IEEEtran}
+\title{IMU-HOI++}
+
+\author{XXXXXXX,~\IEEEmembership{Graduate Student Member,~IEEE,}
+
+    % <-this % stops a space
+    \IEEEcompsocitemizethanks{\IEEEcompsocthanksitem The work was supported by the National Natural Science Foundation of China under Grant 62273229.
+        \IEEEcompsocthanksitem XXXX are with the Department
+        of Electrical and Computer Engineering, Shanghai Jiao Tong University, Shanghai, China. \protect
+        % note need leading \protect in front of \\ to get a newline within \thanks as
+        % \\ is fragile and will error, could use \hfil\break instead.
+        E-mail: {XXXXX}@sjtu.edu.cn.  
+    \IEEEcompsocthanksitem The corresponding author is XXXX.}% <-this % stops an unwanted space
+    \thanks{Manuscript received XX, 2023; revised XXX, 2024.}
+}
+
+
+% The paper headers
+\markboth{IEEE Transactions on Pattern Analysis and Machine Intelligence}%
+{IMU-HOI++}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Capturing 3D human--object interaction (HOI) in everyday environments typically relies on cameras, capture studios, or pre-scanned object meshes. Inertial sensing removes the cameras but measures no position. Over minutes of capture, inertial contact cues misfire during locomotion and velocity drift accumulates across grasps and releases. Extending our preliminary IMU-HOI, we present \textbf{IMU-HOI++}, a purely inertial, mesh-free online cascade that tracks full-body pose, root and object translation, and interaction states from six body-worn IMUs and one object-mounted IMU at 30\,fps with a fixed 0.33\,s lookahead. \emph{Pose-prior-guided interaction-state inference} combines inertial cues with reconstructed whole-body motion, whose reaching, carrying, and lowering mark where interactions begin and end. \emph{Persistent object-state estimation} feeds the object state back into the estimator, anchors it to the hands while held, and fixes it at rest. \emph{Object-aware human motion refinement} uses the localized object to correct body pose and root translation. In full-sequence online evaluation on five benchmarks, including synthetic-to-real object-IMU transfer, IMU-HOI++ reduces the mean object translation and hand--object errors of IMU-HOI by 28.2\% and 43.8\% and attains the lowest root translation error on every benchmark. Its downstream modules attach to four existing sparse-IMU pose estimators, extending them from isolated humans to human--object interaction.
+\end{abstract}
+
+% Note that keywords are not normally used for peerreview papers.
+\begin{IEEEkeywords}
+    Human--object interaction, wearable inertial sensors, sparse IMU motion capture, contact estimation, long-horizon tracking.
+\end{IEEEkeywords}}
+
+
+% make the title area
+\maketitle
+
+
+
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+
+% \section{Introduction}
+% \IEEEPARstart{I}{n} recent years, 
+
+% In summary, this article substantially extends our preliminary IMU-HOI framework into IMU-HOI++, with four major contributions:
+
+% \begin{itemize}
+% \item We present IMU-HOI++, a purely inertial framework for coherent human--object interaction motion capture, jointly recovering full-body human motion, object trajectories, and interaction states from sparse body- and object-mounted IMUs. Operating online with a bounded 0.33\,s lookahead and remaining mesh-free in both training and inference, IMU-HOI++ stays accurate and stable throughout minute-long interactions on which the preliminary IMU-HOI collapses, and its interaction modules plug into existing sparse-IMU mocap backbones, extending them from isolated humans to full human--object interaction.
+
+% \item We introduce pose-prior-guided contact estimation, which turns the reconstructed full-body motion into a cue for hand--object interaction. By factorizing contact through object motion and reasoning over full-body pose dynamics, palm kinematics, and rotation-invariant hand--object coupling cues, it delivers clean, decisive contact transitions and the best contact F1 on all five benchmarks.
+
+% \item We develop closed-loop object translation for long-horizon robustness. Per-hand FK experts track evolving grasps using closed-loop object-state feedback and forearm--object relative rotations, while a learned gate guided by a contact-derived physical prior, together with an IMU-certified stationarity gate and a bimanual-closure candidate, binds the object to the hands while held and to its resting pose once released, suppressing dead-reckoning drift.
+
+% \item We significantly expand the evaluation with HODome and PAHOI, stronger baselines, comprehensive ablations, representation analyses, and long-horizon robustness studies. IMU-HOI++ achieves the lowest hand--object and root-translation errors on all five benchmarks, and reduces the object and hand--object errors of the preliminary version by 69.0\% and 76.1\% on average.
+% \end{itemize}
+
+\input{sec/Introduction}
+\input{sec/related_work}
+\input{sec/method}
+\input{sec/experiments}
+\input{sec/conclusion}
+\bibliography{ref}
+
+
+
+\ifCLASSOPTIONcaptionsoff
+\newpage
+\fi
+
+
+\end{document}
+
+

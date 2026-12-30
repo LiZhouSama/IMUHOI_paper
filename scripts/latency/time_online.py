@@ -9,6 +9,7 @@ cost per frame (after the warm-up block) is fitted.
 
     python time_online.py SPEC.json CHUNK OUT.json SEQ.pt [SEQ.pt ...]
 """
+import argparse
 import json
 import sys
 import time
@@ -17,31 +18,18 @@ from pathlib import Path
 import numpy as np
 import torch
 
-REPO = Path("/mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI")
-sys.path.insert(0, str(REPO))
+from paper_spec import REPO, eval_argv, import_evaluator
 
-spec_path, chunk, out_path, seq_paths = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
-spec = json.load(open(spec_path))
-argv = list(spec["argv"][2:])  # drop "python eval_batch_online.py"
-
-DROP_WITH_VALUE = {"--output_json", "--sequence_records_json", "--frame_errors_npz", "--online_batch_size",
-                   "--online_chunk", "--num_workers"}
-clean, skip = [], False
-for a in argv:
-    if skip:
-        skip = False
-        continue
-    if a in DROP_WITH_VALUE:
-        skip = True
-        continue
-    if a == "--per_joint_rot_error":
-        continue
-    clean.append(a)
-clean += ["--online_batch_size", "1", "--online_chunk", str(chunk), "--num_workers", "0"]
-for p in seq_paths:
-    clean += ["--sequence_path", p]
-
-import eval_batch_online as E  # noqa: E402
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('spec')
+parser.add_argument('chunk', type=int)
+parser.add_argument('output', type=Path)
+parser.add_argument('sequences', nargs='+')
+parser.add_argument('--online_cuda_graph', action='store_true')
+args = parser.parse_args()
+spec_path, chunk, out_path = args.spec, args.chunk, args.output.resolve()
+argv = eval_argv(spec_path, args.sequences, chunk, args.online_cuda_graph)
+E = import_evaluator()
 
 records = []
 params = {}
@@ -56,7 +44,8 @@ def timed_group(model, config, device, samples, **kw):
                 params[name] = int(sum(p.numel() for p in module.parameters()))
         params["total"] = int(sum(p.numel() for p in model.parameters()))
     inner = model.inference
-    rec = {"T": [E._sample_seq_len(s) for s in samples], "marks": []}
+    rec = {"T": [E._sample_seq_len(s) for s in samples], "marks": [],
+           "sequence": Path(samples[0]['_cache_key']).stem}
 
     def inference(*a, **k):
         cb = k.get("online_progress_callback")
@@ -74,6 +63,8 @@ def timed_group(model, config, device, samples, **kw):
         result = inner(*a, **k)
         torch.cuda.synchronize()
         rec["total_s"] = time.perf_counter() - t0
+        rec["captured_graphs"] = {key: runner.num_graphs for key, runner in
+                                  getattr(model, '_online_graph_calls', {}).items()}
         return result
 
     model.inference = inference
@@ -85,17 +76,19 @@ def timed_group(model, config, device, samples, **kw):
 
 
 E._run_batched_online_group = timed_group
-sys.argv = ["eval_batch_online.py"] + clean
+sys.argv = argv
 torch.backends.cudnn.benchmark = False
 E.main()
 
-summary = {"spec": spec_path, "chunk": int(chunk), "params": params, "sequences": []}
+summary = {"spec": spec_path, "repo": str(REPO), "chunk": int(chunk), "params": params,
+           "online_cuda_graph": args.online_cuda_graph, "sequences": []}
 for rec in records:
     if "total_s" not in rec or len(rec["T"]) != 1:
         continue
     marks = np.array([(c, t - rec["t0"]) for c, t in rec["marks"]], dtype=np.float64)
     T = rec["T"][0]
-    row = {"T": T, "published": int(marks[:, 0].max()) if len(marks) else 0, "total_s": rec["total_s"]}
+    row = {"sequence": rec["sequence"], "T": T, "published": int(marks[:, 0].max()) if len(marks) else 0,
+           "total_s": rec["total_s"], "captured_graphs": rec["captured_graphs"]}
     if len(marks):
         first = marks[0]
         row["warmup_frames"], row["warmup_s"] = int(first[0]), float(first[1])

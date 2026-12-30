@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/6DG40sEepD+PXYWwIC4BhO3Z4Zg</id>
+  <title>arXiv Query: search_query=ti:smpl AND ti:skinned AND ti:multi AND ti:person AND ti:linear AND ti:model&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:14:26Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:smpl+AND+(ti:skinned+AND+(ti:multi+AND+(ti:person+AND+(ti:linear+AND+ti:model))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>0</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+</feed>

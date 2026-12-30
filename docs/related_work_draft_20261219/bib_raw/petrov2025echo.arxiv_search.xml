@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/XR50Zb2Z45aPa+n3sl10OqctMEM</id>
+  <title>arXiv Query: search_query=ti:echo AND ti:ego AND ti:centric AND ti:modeling AND ti:human AND ti:object AND ti:interactions&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:08:54Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:echo+AND+(ti:ego+AND+(ti:centric+AND+(ti:modeling+AND+(ti:human+AND+(ti:object+AND+ti:interactions)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2508.21556v3</id>
+    <title>ECHO: Ego-Centric modeling of Human-Object interactions</title>
+    <updated>2026-07-08T09:17:37Z</updated>
+    <link href="https://arxiv.org/abs/2508.21556v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2508.21556v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Modeling human-object interactions (HOI) from an egocentric perspective is a critical yet challenging task, particularly when relying on sparse signals from wearable devices like smart glasses and watches. We present ECHO, the first unified framework to jointly recover human pose, object motion, and contact dynamics solely from head and wrist tracking. To tackle the underconstrained nature of this problem, we introduce a novel tri-variate diffusion process with independent noise schedules that models the mutual dependencies between the human, object, and interaction modalities. This formulation allows ECHO to operate with flexible input configurations, making it robust to intermittent tracking and capable of leveraging partial observations. Crucially, it enables training on a combination of large-scale human motion datasets and smaller HOI collections, learning strong priors while capturing interaction nuances. Furthermore, we employ a smooth inpainting inference mechanism that enables the generation of temporally consistent interactions for arbitrarily long sequences. Extensive evaluations demonstrate that ECHO achieves state-of-the-art performance, significantly outperforming existing methods lacking such flexibility. The project page is available at https://ptrvilya.github.io/echo/.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-08-29T12:12:22Z</published>
+    <arxiv:comment>Accepted at ECCV'26</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Ilya A. Petrov</name>
+    </author>
+    <author>
+      <name>Vladimir Guzov</name>
+    </author>
+    <author>
+      <name>Riccardo Marin</name>
+    </author>
+    <author>
+      <name>Emre Aksan</name>
+    </author>
+    <author>
+      <name>Xu Chen</name>
+    </author>
+    <author>
+      <name>Daniel Cremers</name>
+    </author>
+    <author>
+      <name>Thabo Beeler</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

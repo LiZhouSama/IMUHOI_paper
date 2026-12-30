@@ -1,0 +1,13 @@
+"""Per-take recording quality from the raw streams and the visual reconstruction.  ->  quality/raw.json"""
+import json, glob, numpy as np
+from pathlib import Path
+S=Path('/mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/demo/captures/visual_gt_poses/vlmphys_source'); C=Path('/mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/demo/captures'); TAG=json.load(open(S/'heading/gt_tags.json')); TB={r['take']:r for r in json.load(open(S/'heading/table.json'))}; SUM={r['seq_name']:r for r in json.load(open(C/'online_inference_summary.json'))['takes']}; out={}
+for q in TAG:
+    tk=SUM[q]['take_id']; z=np.load(C/tk/'raw/tb100_imu.npz'); t=np.diff(z['device_ts_unwrapped_us'].astype(np.int64))*1e-3; h=np.diff(z['host_ts_s'])*1e3; g=np.degrees(np.linalg.norm(z['gyro_rads'],axis=1)); a=np.linalg.norm(z['acc_g'],axis=1); ax=np.abs(z['acc_g']).max(1); gx=np.degrees(np.abs(z['gyro_rads']).max(1))
+    x=np.load(C/tk/'raw/mxtp02_pose.npz'); y=np.load(C/tk/'raw/mxtp23_trackers.npz'); sc=np.diff(x['sample_counter'].astype(np.int64)); sy=np.diff(y['sample_counter'].astype(np.int64)); med=np.median(t)
+    c=json.load(open(glob.glob(str(C/f'visual_gt_poses/.cache/{q}__*/camera_calib.json'))[0])); w=np.array(c['world_offset'])[:,[0,2]]*100
+    out[q]=dict(dur=SUM[q]['duration_s'],tb_rate=1000/med,tb_missing=int(np.maximum(np.rint(t/med)-1,0).sum()),tb_gap_ms=float(t.max()),tb_host_gap_ms=float(h.max()),crc_bad=int((~z['crc_ok'].astype(bool)).sum()),epochs=int(len(np.unique(z['reset_epoch']))),gyro_max=float(gx.max()),acc_max=float(ax.max()),acc_hi=int((ax>7.8).sum()),gyro_hi=int((gx>1990).sum()),mvn_missing=int(np.maximum(sc-1,0).sum()),trk_missing=int(np.maximum(sy-1,0).sum()),mvn_present=float(x['present_mask'].mean()),
+        xs_drift=float(np.sqrt(((w-w.mean(0))**2).sum(1).mean())),stride=c['diagnostics']['stride_gain'],reproj=c['diagnostics']['reproj_median_px'],reproj90=c['diagnostics']['reproj_p90_px'],psi=TB[q]['psi_imu'],rot_after=TB[q]['rot_after'],hold=SUM[q]['hand_contact_pct'],move=SUM[q]['obj_move_pct'])
+json.dump(out,open(S/'quality/raw.json','w'),indent=1)
+print('%-12s dur  rate miss gap(dev/host) crc ep | gyro_max acc_max hi | mvn_miss trk_miss | xs_drift stride reproj p90 | psi rot_after'%'take')
+for q,r in out.items(): print('%-12s %4.0f %5.0f %4d %5.0f/%5.0f %3d %2d | %6.0f %5.1f %3d %3d | %4d %4d | %5.1f %.2f %4.1f %4.1f | %6.1f %4.1f'%(q,r['dur'],r['tb_rate'],r['tb_missing'],r['tb_gap_ms'],r['tb_host_gap_ms'],r['crc_bad'],r['epochs'],r['gyro_max'],r['acc_max'],r['acc_hi'],r['gyro_hi'],r['mvn_missing'],r['trk_missing'],r['xs_drift'],r['stride'],r['reproj'],r['reproj90'],r['psi'],r['rot_after']))

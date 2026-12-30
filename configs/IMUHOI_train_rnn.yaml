@@ -103,6 +103,12 @@ object_trans_init_noise_std: 0.0
 object_trans_init_noise_prob: 0.5
 mesh_downsample_points: 256
 enable_ot_refine: true
+# Human refinement coordinate frame & head architecture:
+#   b2_gate (default): Route B2-Gate decoupled SE(2)-invariant Pose+Y head +
+#                      contact-gated leaky-integrated horizontal velocity head
+#   se2 | xz_rel | world: legacy monolithic refine_head modes
+refine_coord_frame: b2_gate
+refine_leaky_tau_sec: 5.0
 enable_ot_lb_prior: false
 
 # EgoIMU IMUHOI architecture options. Select them with:

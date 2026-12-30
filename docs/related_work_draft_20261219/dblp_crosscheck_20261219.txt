@@ -1,0 +1,144 @@
+lea2017temporal                               ok   DBLP[doi] conf/cvpr/LeaFVRH17  (CVPR 2017)
+schepers2018xsens                             not in DBLP (by DOI or exact title)
+slyper2008action                              ok   DBLP[doi] conf/sca/SlyperH08  (Symposium on Computer Animation 2008)
+vonmarcard2017sparse                          ok   DBLP[doi] journals/cgf/MarcardRBP17  (Comput. Graph. Forum 2017)
+zhang2024dynamic                              ok   DBLP[doi] conf/cvpr/ZhangXCY0P24  (CVPR 2024)
+PNP                                           ok   DBLP[doi] conf/siggraph/Yi0X24  (SIGGRAPH (Conference Paper Track) 2024)
+xiao2024fast                                  not in DBLP (by DOI or exact title)
+zhao2026kinest                                ok   DBLP[doi] conf/aaai/ZhaoXC26  (AAAI 2026)
+sun2025suitein                                ok   DBLP[doi] conf/icra/SunXDYLWP25  (ICRA 2025)
+armani2024ultra                               ok   DBLP[doi] conf/siggraph/ArmaniQJ024  (SIGGRAPH (Conference Paper Track) 2024)
+ren2023lidar                                  ok   DBLP[doi] journals/tvcg/RenZHCLYXM23  (IEEE Trans. Vis. Comput. Graph. 2023)
+guzov2021human                                ok   DBLP[doi] conf/cvpr/GuzovMSP21  (CVPR 2021)
+xia2025envposer                               ok   DBLP[doi] conf/cvpr/XiaZ0ZLWZ0CP25  (CVPR 2025)
+dai2024hmd                                    ok   DBLP[doi] conf/cvpr/DaiZL0D0ZL24  (CVPR 2024)
+lee2024mocap                                  ok   DBLP[doi] conf/cvpr/0001J24  (CVPR 2024)
+liang2023hybridcap                            ok   DBLP[doi] conf/aaai/LiangHZLWYX23  (AAAI 2023)
+taheri2020grab                                ok   DBLP[doi] conf/eccv/TaheriGBT20  (ECCV (4) 2020)
+InterCap                                      ok   DBLP[doi] journals/ijcv/HuangTBT24  (Int. J. Comput. Vis. 2024)
+zhang2023neuraldome                           ok   DBLP[doi] conf/cvpr/ZhangLYXW0YXW23  (CVPR 2023)
+zhang2024hoim3                                ok   DBLP[doi] conf/cvpr/ZhangZSSZ0YXW24  (CVPR 2024)
+zhao2024imhoi                                 ok   DBLP[doi] conf/cvpr/ZhaoZDSWYWX24  (CVPR 2024)
+liu2025core4d                                 ok   DBLP[doi] conf/cvpr/LiuZXTYY25  (CVPR 2025)
+kim2025parahome                               ok   DBLP[doi] conf/cvpr/KimKNJ25  (CVPR 2025)
+lu2025humoto                                  ok   DBLP[doi] conf/iccv/LuHBHZ25  (ICCV 2025)
+xu2025interact                                ok   DBLP[doi] conf/cvpr/0002LZXLWLDJGWG25  (CVPR 2025)
+wang2025pahoi                                 ok   DBLP[doi] conf/mm/WangZLWCXL025  (ACM Multimedia 2025)
+zhang2025force                                ok   DBLP[doi] conf/3dim/ZhangBSPGDPP25  (3DV 2025)
+kogashi2026mmhoi                              ok   DBLP[doi] conf/wacv/KogashiCK26  (WACV 2026)
+ji2026hiphi                                   ok   DBLP[title] journals/corr/abs-2608-16222  (CoRR 2026)
+jiang2024scaling                              ok   DBLP[doi] conf/cvpr/JiangZLMWCLZ024  (CVPR 2024)
+fan2023arctic                                 ok   DBLP[doi] conf/cvpr/FanTTKKBH23  (CVPR 2023)
+zhang2022couch                                ok   DBLP[doi] conf/eccv/ZhangBSGP22  (ECCV (5) 2022)
+hassan2019prox                                ok   DBLP[doi] conf/iccv/HassanCTB19  (ICCV 2019)
+zhang2020phosa                                ok   DBLP[doi] conf/eccv/ZhangPJRMK20  (ECCV (12) 2020)
+xie2022chore                                  ok   DBLP[doi] conf/eccv/XieBP22  (ECCV (2) 2022)
+xie2023vistracker                             ok   DBLP[doi] conf/cvpr/XieBP23  (CVPR 2023)
+petrov2023objectpopup                         ok   DBLP[doi] conf/cvpr/0001MCP23  (CVPR 2023)
+xie2024template                               ok   DBLP[doi] conf/cvpr/XieBLP24  (CVPR 2024)
+nam2024contho                                 ok   DBLP[doi] conf/cvpr/NamJML24  (CVPR 2024)
+xie2025intertrack                             ok   DBLP[doi] conf/3dim/XieLP25  (3DV 2025)
+xie2026cari4d                                 ok   DBLP[title] conf/cvpr/XieWCRLYPB26  (CVPR 2026)
+guzov2024ireplica                             ok   DBLP[doi] conf/3dim/GuzovCMHSSP24  (3DV 2024)
+behrens2025lost                               ok   DBLP[doi] journals/ral/BehrensZPBB25  (IEEE Robotics Autom. Lett. 2025)
+yang2024egochoir                              ok   DBLP[title] conf/nips/YangZWY0Z24  (NeurIPS 2024)
+xu2025perceiving                              ok   DBLP[doi] conf/iccv/XuYLXLXZQSLJYZY25  (ICCV 2025)
+wei2026dexhlm                                 not in DBLP (by DOI or exact title)
+imuhoi2026                                    ok   DBLP[title] conf/cvpr/LinXLSYP26  (CVPR 2026)
+hsu2026imu4d                                  not in DBLP (by DOI or exact title)
+woodman2007introduction                       not in DBLP (by DOI or exact title)
+foxlin2005pedestrian                          ok   DBLP[doi] journals/cga/Foxlin05  (IEEE Computer Graphics and Applications 2005)
+skog2010zero                                  ok   DBLP[doi] journals/tbe/SkogHNR10  (IEEE Trans. Biomed. Eng. 2010)
+wagstaff2018lstmzupt                          ok   DBLP[doi] conf/ipin/WagstaffK18  (IPIN 2018)
+chen2018ionet                                 ok   DBLP[doi] conf/aaai/ChenLMT18  (AAAI 2018)
+herath2020ronin                               ok   DBLP[doi] conf/icra/HerathYF20  (ICRA 2020)
+brossard2020aiimu                             ok   DBLP[doi] journals/tiv/BrossardBB20  (IEEE Trans. Intell. Veh. 2020)
+jayanth2025eqnio                              ok   DBLP[title] conf/iclr/JayanthX0CDG25  (ICLR 2025)
+chen2023hot                                   ok   DBLP[doi] conf/cvpr/ChenDBT23  (CVPR 2023)
+grady2021contactopt                           ok   DBLP[doi] conf/cvpr/GradyTTVBK21  (CVPR 2021)
+laput2016viband                               ok   DBLP[doi] conf/uist/LaputXH16  (UIST 2016)
+shin2024wham                                  ok   DBLP[doi] conf/cvpr/Shin0HB24  (CVPR 2024)
+jacobs1991adaptive                            ok   DBLP[doi] journals/neco/JacobsJNH91  (Neural Comput. 1991)
+blom1988interacting                           not in DBLP (by DOI or exact title)
+lin2018bsn                                    ok   DBLP[doi] conf/eccv/LinZSWY18  (ECCV (4) 2018)
+furnari2021rulstm                             ok   DBLP[doi] journals/pami/FurnariF21  (IEEE Trans. Pattern Anal. Mach. Intell. 2021)
+
+== differences (ref.bib | DBLP) ==
+Loper_Mahmood_Romero_Pons-Moll_Black_2015   DBLP[doi] journals/tog/LoperM0PB15
+    pages: 1--16 | 248:1-248:16
+romero2017embodied   DBLP[doi] journals/tog/0002TB17
+    pages: 1--17 | 245:1-245:17
+pavlakos2019expressive   DBLP[doi] conf/cvpr/PavlakosCGBOTB19
+    pages: 10967--10977 | 10975-10985
+lin2017focal   DBLP[doi] conf/iccv/LinGGHD17
+    author [GIVEN-FORM]: Girshick, Ross | Ross B. Girshick
+tautges2011motion   DBLP[doi] journals/tog/TautgesZKBWHMSE11
+    pages: 1--12 | 18:1-18:12
+huang2018deep   DBLP[doi] journals/tog/HuangKABHP18
+    pages: 1--15 | 185
+yi2021transpose   DBLP[doi] journals/tog/YiZ021
+    pages: 1--13 | 86:1-86:13
+PIP   DBLP[doi] conf/cvpr/YiZHSGT022
+    pages: 13167--13178 | 13157-13168
+jiang2022tip   DBLP[doi] conf/siggrapha/0002YGWWL22
+    pages: 1--9 | 3:1-3:9
+globalpose_2025   DBLP[doi] journals/tog/YiPX25
+    pages: 1--16 | 142:1-142:16
+van2024diffusionposer   DBLP[doi] conf/cvpr/WouweLFDL24
+    author [GIVEN-FORM]: Delp, Scott | Scott L. Delp
+kim2025probip   DBLP[doi] conf/iccv/KimJJ25
+    pages: 25893--25902 | 1-10
+IMUPoser   DBLP[doi] conf/chi/MollynAG0A23
+    pages: 1--12 | 529:1-529:12
+MobilePoser   DBLP[doi] conf/uist/XuGHA24
+    pages: 1--11 | 70:1-70:11
+yi2023egolocate   DBLP[doi] journals/tog/YiZHGPTX23
+    pages: 1--17 | 76:1-76:17
+bhatnagar2022behave   DBLP[doi] conf/cvpr/BhatnagarX0STP22
+    pages: 15935--15946 | 15914-15925
+jiang2023full   DBLP[doi] conf/iccv/JiangLCCZ0W0H23
+    pages: 9365--9376 | 9331-9342
+li2023omghm   DBLP[doi] journals/tog/LiWL23
+    pages: 1--11 | 197:1-197:11
+lv2024himo   DBLP[doi] conf/eccv/LvXYJXWLLBZY24
+    year: 2024 | 2025
+krebs2021kit   DBLP[doi] conf/humanoids/KrebsMPA21
+    author [ACCENT]: Meixner, Andre | André Meixner
+liu2022hoi4d   DBLP[doi] conf/cvpr/LiuLJLWSLFWY22
+    pages: 21013--21022 | 20981-20990
+ma2024nymeria   DBLP[doi] conf/eccv/MaYHGJPPGBKBFLLENN24
+    author [GIVEN-FORM]: Fosas, David S. | David Soriano Fosas
+    author [GIVEN-FORM]: Engel, Jakob | Jakob J. Engel
+    author [GIVEN-FORM]: Newcombe, Richard | Richard A. Newcombe
+    year: 2024 | 2025
+petrov2026echo   DBLP[doi] conf/eccv/PetrovGMACCBP26
+    author [GIVEN-FORM]: Petrov, Ilya A. | Ilia A. Petrov
+pan2023aria   DBLP[doi] conf/iccv/PanCYPWKPNR23
+    author [GIVEN-FORM]: Parkhi, Omkar | Omkar M. Parkhi
+    author [GIVEN-FORM]: Newcombe, Richard | Richard A. Newcombe
+    author [NAME]: Ren, Yuheng (Carl) | Carl Yuheng Ren
+    pages: 20133--20143 | 20076-20086
+liu2020tlio   DBLP[doi] journals/ral/LiuCIDMDKE20
+    author [GIVEN-FORM]: Engel, Jakob | Jakob J. Engel
+hartley2020contact   DBLP[doi] journals/ijrr/HartleyJEG20
+    author [NAME]: Ghaffari, Maani | Maani Ghaffari Jadidi
+bloesch2012state   DBLP[doi] conf/rss/BloschHHLGRS12
+    author [NAME]: Bloesch, Michael | Michael Blösch
+huang2022capturing   DBLP[doi] conf/cvpr/HuangYHSAPSB22
+    pages: 13274--13285 | 13264-13275
+tripathi2023deco   DBLP[doi] conf/iccv/TripathiCPYTB23
+    pages: 8001--8013 | 7967-7979
+zhang2021manipnet   DBLP[doi] journals/tog/ZhangYSK21
+    pages: 1--14 | 121:1-121:14
+rempe2020contact   DBLP[doi] conf/eccv/RempeGHRVY20
+    author [GIVEN-FORM]: Russell, Bryan | Bryan C. Russell
+rempe2021humor   DBLP[doi] conf/iccv/RempeBHY0G21
+    pages: 11488--11499 | 11468-11479
+shimada2020physcap   DBLP[doi] journals/tog/ShimadaGXT20
+    pages: 1--16 | 235:1-235:16
+farha2019mstcn   DBLP[doi] conf/cvpr/FarhaG19
+    pages: 3570--3579 | 3575-3584
+ishikawa2021asrf   DBLP[doi] conf/wacv/IshikawaKAK21
+    pages: 2322--2331 | 2321-2330
+
+found in DBLP: 93   not found: 6   with differences: 35

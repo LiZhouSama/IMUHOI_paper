@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/XL3laTRFJ1fMx5RcL3yZOgaKlv8</id>
+  <title>arXiv Query: search_query=ti:scaling AND ti:dynamic AND ti:human AND ti:scene AND ti:interaction AND ti:modeling&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:05:31Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:scaling+AND+(ti:dynamic+AND+(ti:human+AND+(ti:scene+AND+(ti:interaction+AND+ti:modeling))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2403.08629v2</id>
+    <title>Scaling Up Dynamic Human-Scene Interaction Modeling</title>
+    <updated>2024-05-24T09:11:04Z</updated>
+    <link href="https://arxiv.org/abs/2403.08629v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2403.08629v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Confronting the challenges of data scarcity and advanced motion synthesis in human-scene interaction modeling, we introduce the TRUMANS dataset alongside a novel HSI motion synthesis method. TRUMANS stands as the most comprehensive motion-captured HSI dataset currently available, encompassing over 15 hours of human interactions across 100 indoor scenes. It intricately captures whole-body human motions and part-level object dynamics, focusing on the realism of contact. This dataset is further scaled up by transforming physical environments into exact virtual models and applying extensive augmentations to appearance and motion for both humans and objects while maintaining interaction fidelity. Utilizing TRUMANS, we devise a diffusion-based autoregressive model that efficiently generates HSI sequences of any length, taking into account both scene context and intended actions. In experiments, our approach shows remarkable zero-shot generalizability on a range of 3D scene datasets (e.g., PROX, Replica, ScanNet, ScanNet++), producing motions that closely mimic original motion-captured sequences, as confirmed by quantitative experiments and human studies.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-03-13T15:45:04Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Nan Jiang</name>
+    </author>
+    <author>
+      <name>Zhiyuan Zhang</name>
+    </author>
+    <author>
+      <name>Hongjie Li</name>
+    </author>
+    <author>
+      <name>Xiaoxuan Ma</name>
+    </author>
+    <author>
+      <name>Zan Wang</name>
+    </author>
+    <author>
+      <name>Yixin Chen</name>
+    </author>
+    <author>
+      <name>Tengyu Liu</name>
+    </author>
+    <author>
+      <name>Yixin Zhu</name>
+    </author>
+    <author>
+      <name>Siyuan Huang</name>
+    </author>
+  </entry>
+</feed>

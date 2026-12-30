@@ -1,0 +1,27 @@
+\begin{table}[!t]
+\centering
+\caption{Comparison under the protocol and metric definitions of our preliminary study~\cite{imuhoi2026} (cm; clip counts in brackets; better in \textbf{bold}). The released IMU-HOI row reproduces Table~2 of~\cite{imuhoi2026}.}
+\vspace{-2.5mm}
+\label{tab:prelim_protocol}
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.05}
+\footnotesize
+\begin{tabular}{@{}ll*{3}{c}@{}}
+\toprule
+\textbf{Dataset [Clips]} & \textbf{Method} & Obj$\downarrow$ & HOI$\downarrow$ & Root$\downarrow$ \\
+\midrule
+ & IMU-HOI (released) & \textbf{11.31} & 17.44 & 11.07 \\
+\rowcolor{oursbg}\cellcolor{white}\multirow{-2}{*}{OMOMO [1177]} & \textbf{IMU-HOI++} & 11.69 & \textbf{10.11} & \phantom{0}\textbf{7.56} \\
+\midrule
+ & IMU-HOI (released) & 43.97 & 43.39 & 18.37 \\
+\rowcolor{oursbg}\cellcolor{white}\multirow{-2}{*}{IMHD$^{2}$ [114]} & \textbf{IMU-HOI++} & \textbf{24.83} & \textbf{15.65} & \textbf{16.41} \\
+\midrule
+ & IMU-HOI (released) & 20.90 & 25.74 & 11.14 \\
+\rowcolor{oursbg}\cellcolor{white}\multirow{-2}{*}{BEHAVE [340]} & \textbf{IMU-HOI++} & \textbf{16.44} & \textbf{15.29} & \textbf{10.04} \\
+\midrule
+ & IMU-HOI (released) & 25.39 & 28.86 & 13.53 \\
+\rowcolor{oursbg}\cellcolor{white}\multirow{-2}{*}{\textbf{Mean}} & \textbf{IMU-HOI++} & \textbf{17.65} & \textbf{13.68} & \textbf{11.34} \\
+\bottomrule
+\end{tabular}
+\vspace{-0.7em}
+\end{table}

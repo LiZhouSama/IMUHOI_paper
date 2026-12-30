@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/I22waoMQGgBSbjSh+a75uvESjQo</id>
+  <title>arXiv Query: search_query=ti:imuposer AND ti:full AND ti:body AND ti:pose AND ti:estimation AND ti:imus AND ti:phones&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:56:52Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:imuposer+AND+(ti:full+AND+(ti:body+AND+(ti:pose+AND+(ti:estimation+AND+(ti:imus+AND+ti:phones)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2304.12518v1</id>
+    <title>IMUPoser: Full-Body Pose Estimation using IMUs in Phones, Watches, and Earbuds</title>
+    <updated>2023-04-25T02:13:24Z</updated>
+    <link href="https://arxiv.org/abs/2304.12518v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2304.12518v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Tracking body pose on-the-go could have powerful uses in fitness, mobile gaming, context-aware virtual assistants, and rehabilitation. However, users are unlikely to buy and wear special suits or sensor arrays to achieve this end. Instead, in this work, we explore the feasibility of estimating body pose using IMUs already in devices that many users own -- namely smartphones, smartwatches, and earbuds. This approach has several challenges, including noisy data from low-cost commodity IMUs, and the fact that the number of instrumentation points on a users body is both sparse and in flux. Our pipeline receives whatever subset of IMU data is available, potentially from just a single device, and produces a best-guess pose. To evaluate our model, we created the IMUPoser Dataset, collected from 10 participants wearing or holding off-the-shelf consumer devices and across a variety of activity contexts. We provide a comprehensive evaluation of our system, benchmarking it on both our own and existing IMU datasets.</summary>
+    <category term="cs.HC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-04-25T02:13:24Z</published>
+    <arxiv:primary_category term="cs.HC"/>
+    <author>
+      <name>Vimal Mollyn</name>
+    </author>
+    <author>
+      <name>Riku Arakawa</name>
+    </author>
+    <author>
+      <name>Mayank Goel</name>
+    </author>
+    <author>
+      <name>Chris Harrison</name>
+    </author>
+    <author>
+      <name>Karan Ahuja</name>
+    </author>
+    <arxiv:doi>10.1145/3544548.3581392</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1145/3544548.3581392" title="doi"/>
+  </entry>
+</feed>

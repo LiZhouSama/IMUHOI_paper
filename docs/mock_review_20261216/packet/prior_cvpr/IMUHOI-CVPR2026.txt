@@ -1,0 +1,1223 @@
+IMU-HOI: A Symbiotic Framework for Coherent Human-Object Interaction
+and Motion Capture via Contact-Conscious Inertial Fusion
+Lizhou Lin1 * Songpengcheng Xia 1∗ Zengyuan Lai 1 Lan Sun1
+1
+Shanghai Jiao Tong University
+
+Jiarui Yang1
+
+Ling Pei1 †
+
+Abstract
+Capturing full-body human motion with object interactions is crucial for AR/VR and robotics applications, yet it
+remains challenging for conventional vision-based methods
+due to occlusions and constrained capture volumes. Inertial measurement units (IMUs) offer a compelling alternative without line-of-sight requirements, but existing IMUbased motion capture assumes an isolated human and ignores object contacts and dynamics. To bridge this gap,
+we present IMU-HOI, a novel framework that jointly recovers full-body human pose and 6-DoF object trajectory from
+sparse IMUs on the body and object, explicitly modeling
+human-object Interaction. Our approach first infers probabilistic hand–object contacts directly from IMU streams
+and uses them as a high-level signal to route between kinematic and inertial reasoning. These contact cues drive a
+three-stage fusion pipeline that refines human pose and root
+translation, and fuses hand-based forward kinematics with
+object-IMU integration for object motion, yielding coherent, drift-resilient trajectories for both human and object.
+Experiments on challenging human-object interaction scenarios demonstrate substantial accuracy gains over prior
+inertial motion capture methods. Moreover, IMU-HOI can
+be plugged into existing sparse-IMU mocap backbones with
+minimal changes, effectively extending the scope of purely
+inertial motion capture from isolated humans to full human–object interaction and joint motion estimation.
+
+1. Introduction
+The capture of full-body human motion together with object interactions is a cornerstone for advancing embodied AI applications, such as immersive AR/VR and seamless human–robot collaboration [4, 6, 20, 34, 36, 41, 42].
+While vision-based motion capture has been the predominant approach, its efficacy diminishes in natural environ* Equal contribution
+† Corresponding authors
+
+This work was supported by the National Nature Science Foundation of
+China (NSFC) under Grant 62273229.
+
+Portable stick-on
+IMU Sensors
+
+IMU-HOI
+
+Human-Object
+Motion Capture
+
+IMUhuman
+IMUobject
+
+Figure 1. IMU-HOI recovers full-body human motion and 6-DoF
+object trajectories from a sparse set of stick-on IMUs attached to
+both the body and the object, without using cameras.
+
+ments due to persistent challenges such as occlusions, limited capture volume, and viewpoint dependence, which are
+exacerbated during dynamic motions and object manipulations [5, 15, 53]. Inertial Measurement Units (IMUs) offer a
+compelling alternative: they enable 3D human pose estimation (HPE) from a sparse set of wearable sensors, unshackled from line-of-sight and lighting constraints [1, 13, 17,
+24, 27, 43, 44]. Pioneering systems (e.g., DIP [10], TransPose [46], TIP [14]) have demonstrated remarkable performance by leveraging learned kinematic priors and simplistic
+physical constraints (e.g., foot-ground contact) to mitigate
+inherent sensor noise and drift.
+However, a fundamental limitation persists: existing inertial motion capture methods operate under the assumption
+of an isolated human body [10, 52]. They ignore the rich
+context of human–object interactions (HOI), neither modeling contact nor estimating the object’s state. This overlooks
+a critical dimension of real-world activities, where interactions with tools, sports equipment, and everyday objects are
+ubiquitous [3, 7, 22, 23, 50, 54]. Consequently, there remains a significant gap between the output of these systems
+and the true dynamics of embodied interaction.
+Intriguingly, the form factor of IMUs makes them
+uniquely suited to bridge this gap. Just as they are worn on
+
+the body, IMUs can be flexibly attached to everyday objects,
+enabling instrumented HOI in settings where cameras are
+impractical or undesirable, as shown in Fig. 1. This opens
+the door to robust, in-the-wild motion capture of interactive
+scenes using only sparse inertial sensors. Yet, this direction remains largely unexplored: existing IMU-based methods disregard manipulated objects altogether, while visionbased HOI capture typically relies on complex multi-view
+rigs, pre-scanned meshes, or carefully controlled environments [3, 7, 22, 23, 50, 54]
+To address this critical gap, we propose IMU-HOI, a
+symbiotic framework that jointly infers full-body human
+pose and 6-DoF object trajectory from sparse IMUs affixed
+to both the body and the object, with explicit reasoning
+about human-object contacts. Concretely, our pipeline proceeds in three stages. First, a learning-based module estimates short-horizon motion cues and probabilistic contact
+events from body- and object-IMUs, identifying when and
+which hand is in contact and producing calibrated contact
+priors. Second, we refine the human pose and root translation using a multi-path inertial fusion module: building
+on a state-of-the-art sparse-IMU poser, we adopt a partbased design and a two-branch root-translation head that
+exploits both foot contact and trunk dynamics, yielding stable full-body joints and wrist trajectories. Third, we estimate the object trajectory via a contact-conditioned, threebranch fusion: two kinematic branches reconstruct object
+motion from hand forward kinematics (FK) under a quasirigid contact model, while an IMU branch integrates object
+accelerations with a residual network to correct for drift. A
+contact-gated fusion module combines these hypotheses in
+a Bayesian-style manner, anchoring the object to the hand
+when contact is confident and falling back to IMU when it
+is not. This closed-loop design yields coherent, physically
+plausible motion capture for both human and object.
+In summary, our main contributions are threefold:
+• We introduce, to our knowledge, the first purely inertial framework for coherent human–object motion capture: IMU-HOI formulates HOI tracking from sparse
+body- and object-IMUs as a unified problem, and treats
+hand–object contact as a first-class probabilistic signal that routes between kinematic and inertial reasoning
+throughout the pipeline.
+• We develop a three-stage, contact-conscious inertial fusion architecture that seamlessly integrates object interaction cues into both human pose estimation and object
+translation, combining a part-based human module with
+a contact-gated FK–IMU fusion module for robust, driftresistant HOI tracking.
+• Extensive experiments on three challenging HOI benchmarks demonstrate that IMU-HOI consistently improves
+object translation and interaction fidelity over strong
+IMU-based baselines. Moreover, we show that our
+
+contact-gated fusion is modular and plug-and-play: when
+instantiated with existing sparse-IMU pose estimators, it
+systematically upgrades them with interaction-aware object dynamics tracking at minimal additional cost.
+
+2. Related Work
+2.1. Human Pose Estimation with Wearables
+Inertial motion capture (mocap) avoids issues like occlusion and lighting, evolving from early database-driven reconstruction with sparse accelerometers [29, 32] to SMPLbased optimization and real-time learning. Commercial systems like Xsens [28] deliver high accuracy but require many
+sensors, limiting scalability. A key milestone was sparse
+IMU-to-SMPL fitting [33], followed by learning-based regression of SMPL parameters from IMUs [10]. Hierarchical BiRNN pipelines with physics-aware refinement improved robustness [46, 47], and stationary body point (SBP)
+reasoning reduced drift [14]. Recent advances improve
+priors and robustness: DynaIP [52] learns part-aware motion and uses pseudo-velocity cues; Fast Inertial Poser [37]
+achieves real-time tracking with causal modeling and shape
+conditioning; PNP [48] models fictitious forces to leverage
+accelerations; and recent works [24, 30, 43] reduce sensor
+count using commodity wearables. Recent state-space models [16, 55, 56] further improve tracking robustness and uncertainty estimation from sparse inputs. Despite these advances, all the above methods focus solely on reconstructing the human body: the manipulated objects, their states
+and contacts remain unobserved, and global alignment is
+only weakly constrained. In this work, we explicitly model
+the object side and human–object interaction, extending
+purely inertial motion capture from body-only tracking to
+coherent human–object motion capture.
+
+2.2. Multi-Modal HOI Datasets and Capture
+3D HOI is widely studied under external-camera and simulation setups. On the data side, multi-view datasets [3, 11,
+50], simulation-based datasets [35], and hand–object grasp
+collections [31] provide high-fidelity supervision. However, they typically rely on dense camera rigs, markers, or
+controlled studios, and often assume static scenes or prescanned CAD models [9], limiting deployment in everyday
+environments with movable or unknown objects.
+To move beyond studio capture, recent methods estimate
+HOI from monocular RGB in the wild. PHOSA [51] recovers static human–object configurations via contact and collision cues, while learning-based approaches [38, 39] model
+dynamic interactions using motion priors, visibility-aware
+tracking, or generative diffusion [18]. Yet camera-based
+solutions remain sensitive to occlusions, often require calibrated external hardware and known object geometry, and
+raise privacy and scalability concerns in real-world deploy-
+
+ments [3, 18, 38, 39, 50, 51].
+These challenges have motivated sensor-assisted HOI
+capture that moves sensing onto the actor. Egocentric HOI
+has grown with AR/VR, leading to first-person datasets [40]
+and head-mounted capture methods: EgoChoir [45] infers
+3D contacts and affordances from head motion and egocentric video, and Lost&Found [2] tracks scene-graph changes
+from wearable sensors. In parallel, sparse IMU-based pose
+estimation [10, 14] has advanced but largely ignores objects, while hybrid methods combine vision and inertial
+data: I’M HOI [54] fuses an object IMU with monocular video, and HybridCap [19] uses body IMUs to stabilize monocular motion capture. Most closely related to our
+setting, Interaction Replica [8] shows that full-body mocap
+suits can infer object trajectories from human motion alone,
+and ECHO [26] reconstructs body, object, and contact from
+head and wrist sensors with a diffusion transformer.
+In contrast to these methods, which often rely on visual
+input, detailed object models, or extensive sensor suites, our
+work demonstrates that accurate full HOI pose can be recovered from a sparse set of only six body IMUs and a single object IMU, without any visual cues.
+
+3. Method
+3.1. Problem Formulation and Overview
+We address human–object interaction (HOI) reconstruction
+from sparse body and object IMUs with a three-stage architecture. Stage I estimates a calibrated hand–object contact prior and short-horizon object velocity from local inertial cues; Stage II predicts a temporally consistent fullbody pose and root translation using a DynaIP-style partbased backbone with a TransPose-inspired, contact-aware
+translation head; Stage III recovers global object translation by fusing two contact-conditioned FK branches with
+an IMU-integrated trajectory. Across all stages, contact is
+modeled as an explicit probabilistic signal that gates kinematic versus inertial hypotheses at each frame and is optimized in a staged curriculum, yielding an interpretable and
+drift-resistant HOI estimator.
+At time t, we observe human IMUs Xhum
+∈ RNhum ×9
+t
+obj
+and an object IMU Xt ∈ R9 , together with an initial state
+
+S0 = pose0 , proot (0), WRO (0), pO (0) ,
+(1)
+where WRO (t) ∈ SO(3) denotes the object orientation
+in the world frame and proot (t), pO (t) ∈ R3 denote the
+world-space root and object positions.
+Our model outputs, for each frame, full-body joints Ĵt ∈
+R24×3 , a root position trajectory p̂root (t), and an object position trajectory p̂O (t) obtained by fusing three hypotheses
+with contact-gated weights wt,k :
+X
+(k)
+p̂O (t) =
+wt,k p̂O (t),
+(2)
+k∈{L,R,IM U }
+
+K−L
+K−R
+where p̂F
+(t) and p̂F
+(t) denote the object positions
+O
+O
+predicted via forward kinematics from the left- and rightU
+hand kinematic chains, respectively, and p̂IM
+(t) is the obO
+ject position inferred from the object IMU branch. Unless
+otherwise stated, all reported metrics are computed on Ĵt ,
+p̂root (t), and p̂O (t).
+
+3.2. Stage I: Contact and Velocity Estimation
+Contact representation. We model the momentary contact
+state as a categorical distribution over {L, R, 0} (left hand,
+right hand, no contact). Instead of a standard 3-way softmax, we parameterize
+
+
+π t = pL (t), pR (t), 1 − max(pL (t), pR (t)) ∈ ∆2 , (3)
+where pL (t) and pR (t) denote the marginal probabilities
+of left-hand and right-hand contact at time t. It (i) preserves probability mass when neither hand is in contact,
+(ii) avoids double counting during transitions or bimanual
+touches by collapsing shared mass into the complement,
+and (iii) maps directly to the three object-translation sources
+used in Stage III (left-FK, right-FK, IMU).
+A compact recurrent head (LSTM) takes a short temporal
+window of human and object IMUs together with intermediate motion cues and outputs logits for pL (t) and pR (t).
+We train this head with focal cross-entropy [21] to handle
+long no-contact stretches and short contact spikes, and calibrate π t as a prior for fusion using temperature scaling plus
+a light regularization term (details in the supplement).
+Object velocity estimation. In parallel, a second head
+regresses the object linear velocity v̂O (t) from the object
+IMU sequence and orientation increments ∆WRO (t). We
+use a robust regression loss (Huber) [12] together with a
+short-horizon integral consistency term that ties predicted
+velocity to observed displacement over small windows, improving temporal smoothness without sacrificing responsiveness. A differentiable object-stationarity gate further
+down-weights both ∥v̂O (t)∥ and spurious contact logits
+when the object IMU indicates near-zero motion, reducing
+false positives in quiescent segments.
+Stage I thus provides two key signals for downstream
+reasoning: (i) a calibrated contact prior π t , and (ii) a driftaware, short-horizon object velocity v̂O (t).
+
+3.3. Stage II: Part-Based Human Pose and Root
+Translation Estimation
+Stage II estimates a temporally consistent human pose and
+root translation from human IMUs. As illustrated in Fig. 2
+(mid-top), the module is implemented as a unified HumanPose-Module that combines a part-based pose backbone
+with a two-branch translation head.
+Part-based pose backbone. Following DynaIP [52],
+we decompose the body into three regions (lower limbs,
+
+Stage II: Human-Pose-Trans Estimation
+
+Stage III: Object-Trans Estimation
+
+Upper Limb Est.
+Forward-Kinematics Head
+
+Lower Limb Est.
+Body Trunk Est.
+𝑱𝒐𝒊𝒏𝒕𝒔 𝒗𝒆𝒍𝒐𝒄𝒊𝒕𝒚
+
+𝑱𝒐𝒊𝒏𝒕𝒔 𝒑𝒐𝒔𝒆
+
+Feet Contact Est.
+
+𝒑𝒄𝒐𝒏𝒕𝒂𝒄𝒕
+
+Root velocity Regression
+
+𝒇𝒆𝒆𝒕 𝒗𝒆𝒍.
+
+𝒓𝒐𝒐𝒕 𝒗𝒆𝒍.
+
+rb-len
+
+lo-dir
+
+ro-dir
+
+𝑻𝒓𝒂𝒏𝒔𝒐𝒃𝒋−𝒍
+
+𝑻𝒓𝒂𝒏𝒔𝒐𝒃𝒋−r
+
+𝑻𝒓𝒂𝒏𝒔𝒐𝒃𝒋−𝒊𝒎𝒖
+
+𝒓𝒐𝒐𝒕 𝒍𝒐𝒄𝒂𝒍 𝒗𝒆𝒍.
+
+Velocity Regression
+
+𝒗𝒉𝒂𝒏𝒅𝒔 𝒗𝒐𝒃𝒋
+
+𝝎𝒍
+
+L
+
+HOI Contact Probability Estimation
+
+Stage I: Velocity-Contact Estimation
+
+R-Hand
+
+L-Hand
+lb-len
+
+0
+
+0.5
+
+1
+
+0.5
+
+1
+
+R
+
+𝒑𝒉𝒐𝒊
+0
+
+𝝎𝒊𝒎𝒖
+
+Gating Head
+
+𝝎𝒓
+
+IMU Head
+
+Figure 2. Overview of our three-stage HOI pipeline from sparse human–object IMUs: Stage I (mid-bottom) predicts hand/foot contacts
+and object velocity, Stage II (mid-top) estimates part-based human pose and root translation, and Stage III (mid-right) contact-gates FK
+and IMU branches to recover object translation.
+
+trunk, upper limbs) and partition the IMUs accordingly.
+A lightweight global RNN first summarizes the sequence
+Xhum
+1:T into a per-frame context feature. For each region, a
+dedicated SubPoser then takes the region-specific IMUs and
+global context as input and outputs (i) local joint velocities
+and (ii) a reduced set of global joint rotations for that region.
+Concatenating the three SubPosers yields a reduced global
+pose. To obtain a full 24-joint body, we insert the reduced
+rotations into a standard SMPL body model, complement
+them with calibrated sensor orientations for the remaining
+bones, and apply differentiable forward kinematics (FK).
+This produces world-space joint positions Ĵt , which serve
+as both the final pose output of Stage II and an intermediate representation for root translation and wrist trajectories
+(L)
+(R)
+p̂H (t), p̂H (t).
+Two-branch root translation. For root translation, we follow the spirit of TransPose [46], which estimates global
+motion from six IMUs via two complementary branches:
+a contact-driven branch and an IMU-driven branch. Building on this design, we introduce targeted modifications that
+further improve the accuracy of root translation estimation.
+Lower-limb contact branch. The Lower-limb contact
+branch reuses the lower-limb velocities predicted by the corresponding SubPoser. We extract the velocities of both feet
+and the root, and feed them, together with foot IMUs and
+global context, into an RNN that outputs foot-contact probabilities. Following TransPose, we derive a contact-driven
+root-velocity hypothesis by selecting the more likely contacting foot and mapping its FK velocity to root motion,
+with a small learned bias to account for residual modeling
+errors.
+Trunk-velocity branch. Instead of feeding all joint positions to Local-root-velocity branch as in TransPose, we construct a compact trunk-velocity descriptor from the DynaIP
+outputs by selecting trunk joints (hips, spine, neck, head)
+
+and computing finite-difference velocities. Trunk-velocity
+branch takes this descriptor, together with IMUs around the
+root/head and the global context, and predicts a local root
+velocity that is rotated into world coordinates using the root
+IMU orientation. Using velocities rather than positions provides a cleaner signal and is closer to the prediction target.
+Contact-aware fusion. Given the world-space root velocities from the two branch, we compute a scalar contact confidence from the maximum foot-contact probability and convert it into a fusion weight wt ∈ [0, 1]. The two hypotheses
+are blended in a convex combination and integrated over
+time with floor constraints to prevent penetration. Adding
+this translation back to FK joint positions yields worldspace joint trajectories and, in particular, stable wrist positions that are passed to Stage III.
+Stage II uses standard losses from DynaIP and TransPose for supervision, including joint rotation/position, velocity of each part, foot contact probability, and root velocity/translation, which we will describe in detail in the
+supplementary material.
+
+3.4. Stage III: Object Translation via ContactGated FK–IMU Fusion
+Stage III estimates the global object translation by fusing
+two kinematic (FK) branches, conditioned on the left/right
+hands, with an IMU-driven branch. The design is built
+around a quasi-rigid contact assumption.
+Quasi-rigid contact model. Once a hand s ∈ {L, R} establishes contact with the object, we assume that the corresponding contact point on the object remains fixed in the
+(s)
+object frame over the interaction segment. Let WpH (t) be
+W
+the world-space position of hand s and pO (t) the object
+IMU position. Then
+O (s)
+
+d
+
+
+(s)
+= WRO (t)⊤ WpO (t) − WpH (t) ,
+
+(4)
+
+is constant over time, and
+(s)
+
+pO (t) = WpH (t) + WRO (t) Od(s) .
+
+W
+
+(5)
+
+In our setting, no object mesh is available; hence we cannot refine the contact point geometrically and instead learn
+an object-frame offset that implicitly encodes the contact
+configuration.
+Kinematic FK branches. For each hand s ∈ L, R, a
+lightweight recurrent head takes as input the hand kinematics and object orientation, and predicts an object-frame
+(s)
+unit direction O ût ∈ S2 and a non-negative reach length
+(s)
+(s) (s)
+ℓ̂t ≥ 0. We interpret O ût ℓ̂t as an approximation of
+O (s)
+the constant offset d , and obtain a kinematic objecttranslation hypothesis
+(s)
+
+(s) (s)
+
+K−s
+p̂F
+(t) = p̂H (t) + WRO (t) O ût ℓ̂t .
+O
+
+(6)
+
+Predicting offsets in the object frame factors out global
+rotation and stabilizes learning across viewpoints and grasp
+orientations. During training, we supervise these offsets
+whenever hand–object contact is annotated, using separate
+length/direction losses and a hand–object offset loss in the
+object frame.
+IMU branch with residual integration. In parallel, given
+the object velocity sequence v̂O (t) from Stage-I, we conU
+(t) by applying a
+struct an IMU-integrated trajectory p̃IM
+O
+residual update to the previous fused position:
+U
+p̃IM
+(t) = p̂O (t − 1) + v̂O (t) ∆t,
+O
+
+(7)
+
+where ∆t = 1/fps. This branch is supervised by an object
+translation loss.
+Contact-gated fusion and consistency. The final object trajectory is obtained via contact-aware fusion of the
+left/right FK branches and the IMU branch. A causal LSTM
+observes object IMU features and outputs fusion logits zt ∈
+R3 . The Stage-I contact prior π t is injected as a multiplicative bias:
+ 
+
+(8)
+wt = softmax τ1 zt + β log π t ,
+where τ > 0 is a temperature hyperparameter controlling
+the sharpness of the gating, and β balances the influence of
+the contact prior π t , and the fused position is
+X
+(k)
+p̂O (t) =
+wt,k p̂O (t).
+(9)
+
+smooth FK outputs to stabilize fusion during contact transitions, without over-smoothing sharp corrections.
+Finally, we enforce kinematic–inertial consistency between the fused positions p̂O (t), Stage-I velocities v̂O (t),
+and IMU accelerations via simple finite-difference losses
+on first- and second-order differences, which suppress jitter and constrain drift.
+
+3.5. Optimization and training schedule
+We adopt a staged curriculum and freeze earlier modules
+once trained. Stage I is first trained in isolation with
+L(1) = Lhands + λvel Lvel + λcal Lcal ,
+
+(10)
+
+where Lhands and Lvel are the focal-contact and velocity
+losses defined above, and Lcal denotes the light calibration regularization (temperature scaling, KL prior and the
+object-stationarity gate). After convergence, Stage I is
+frozen for all subsequent training.
+Stage II is then trained on top of the frozen Stage I. Its
+loss could be represented by
+L(2) = Lpose + λroot Lroot + λpart Lvel-part + λfeet Lfeet . (11)
+It combines standard supervision on joint rotations/positions (Lpose ), root velocity/translation (Lroot ),
+per-part velocities (Lvel-part ) and feet-contact probabilities
+(Lfeet ). This yields stable human pose, root trajectory and
+wrist positions that are kept fixed when training Stage III
+(unless explicitly stated otherwise).
+Stage III is optimized in two phases. In the first phase
+we freeze both Stage I and Stage II and train only the objecttranslation module with
+L(3) = Ltrans + λcons Lcons + λHOI LHOI + λsmooth Lsmooth ,
+(12)
+where Ltrans is the object position regression (obj trans),
+Lcons collects the velocity/acceleration consistency terms
+(obj vel cons, obj acc cons), LHOI aggregates the length
+and direction losses on the hand–object offsets for both
+hands as well as an HOI error term that directly supervises the hand–object relative pose, and Lsmooth regularizes
+the temporal variation of fusion weights and FK outputs.
+After Stage III has converged, we unfreeze Stage II but
+keep Stage I frozen, and perform a short joint fine-tuning
+of Stage II+III with a reduced learning rate and total loss
+L(2+3) = L(2) + λjoint L(3) ,
+
+(13)
+
+k∈{L,R,IM U }
+
+This Bayesian-style routing yields interpretable behavior: confident left-hand contact amplifies the left-FK
+branch, while no-contact naturally shifts weight to the IMU
+branch. We regularize rapid changes in wt and lightly
+
+which slightly adjusts human pose and root translation to
+better support object translation, while preserving the calibrated contact priors from Stage I. In all experiments,
+Stage I is only updated in its dedicated first stage and remains frozen thereafter.
+
+Table 1. Comparison on three HOI datasets. Numbers are lower-is-better. Best in bold.
+IM HD 2
+
+OMOMO
+
+BEHAVE
+
+Methods
+
+Obj Err HOI Err Ang Err
+
+Pos Err
+
+Jitter
+
+Obj Err HOI Err Ang Err
+
+Pos Err
+
+Jitter
+
+Obj Err HOI Err Ang Err
+
+Pos Err
+
+Jitter
+
+DIP*
+TIP*
+TransPose*
+GlobalPose*
+Ours (Fusion)
+
+25.84
+44.41
+32.54
+39.34
+14.15
+
+3.34
+8.55
+3.15
+3.69
+2.27
+
+2.74
+5.77
+2.47
+4.04
+2.75
+
+90.37
+92.75
+90.37
+101.27
+49.76
+
+8.97
+49.23
+5.27
+8.31
+3.85
+
+9.57
+66.88
+9.57
+8.17
+10.57
+
+38.91
+26.43
+40.39
+40.14
+22.26
+
+4.70
+11.97
+3.71
+4.73
+2.72
+
+7.04
+8.47
+8.58
+6.88
+8.20
+
+26.79
+48.01
+32.73
+39.51
+14.94
+
+3.05
+5.48
+4.48
+4.13
+2.84
+
+93.09
+106.74
+90.61
+102.03
+51.09
+
+7.36
+10.84
+7.76
+6.61
+4.51
+
+39.31
+30.24
+40.40
+40.21
+22.62
+
+4.79
+7.86
+6.71
+6.00
+4.52
+
+Table 2. Main comparison with root-translation and jitter. Numbers are lower-is-better. Best in bold.
+IM HD 2
+
+OMOMO
+
+BEHAVE
+
+Methods
+
+Obj Err
+
+HOI Err
+
+Pos Err Trans Err
+
+Jitter
+
+Obj Err
+
+HOI Err
+
+Pos Err Trans Err
+
+Jitter
+
+Obj Err
+
+HOI Err
+
+Pos Err Trans Err
+
+Jitter
+
+TransPose*
+GlobalPose*
+Ours (Fusion)
+
+32.09
+39.31
+11.31
+
+40.43
+40.35
+17.44
+
+6.36
+3.67
+2.35
+
+6.09
+3.94
+2.77
+
+94.57
+103.27
+43.97
+
+100.65
+108.33
+43.39
+
+5.87
+8.29
+3.69
+
+10.66
+8.15
+10.38
+
+50.70
+42.38
+20.90
+
+55.83
+45.47
+25.74
+
+6.05
+4.71
+2.77
+
+11.76
+6.63
+8.19
+
+19.36
+10.80
+11.07
+
+37.79
+58.36
+18.37
+
+23.52
+16.05
+11.14
+
+Table 3. Ablation of our object-translation heads. Lower is better.
+Best in bold.
+OMOMO
+
+Figure 3. Cumulative root-translation error vs. time for OMOMO
+(left) and BEHAVE (right).
+
+4. Experiment
+We organize our experimental analysis as follows: (1) Experimental setup: datasets, metrics, and implementation details; (2) Comparison with state-of-the-art: quantitative and
+qualitative benchmarking; (3) Ablation studies: analysis of
+each proposed component.
+
+4.1. Experimental Setup
+Datasets. We evaluate on three public HOI benchmarks:
+OMOMO [18], BEHAVE [3], and IMHD2 [54]. To match
+temporal statistics, IMHD2 is downsampled from 60 fps to
+30 fps. Since IMHD2 and BEHAVE contain many long
+(≥ 60 s) sequences whereas OMOMO clips are about 5 s,
+we randomly crop IMHD2 and BEHAVE into 5–10 s windows during training and evaluation, which balances sequence length and increases sample diversity. Unless otherwise stated, we adopt an 80/20 train/test split at the sequence level; for IMHD2 and BEHAVE, cropping is performed after the split to avoid leakage.
+Competing methods. We compare against four IMUbased motion capture baselines: DIP [10], TIP [14], TransPose [46], and GlobalPose [49]. For a fair HOI comparison, we also report “*” variants (e.g., DIP*), where each
+backbone is augmented with an object-IMU branch and an
+
+IMHD2
+
+BEHAVE
+
+Methods
+
+Obj Err
+
+HOI Err
+
+Obj Err
+
+HOI Err
+
+Obj Err
+
+HOI Err
+
+Our Method – FK
+Our Method – IMU Only
+Our Method – Fusion
+
+31.06
+11.52
+11.31
+
+32.51
+18.07
+17.44
+
+61.58
+68.59
+43.97
+
+57.64
+72.58
+43.39
+
+23.68
+22.99
+20.90
+
+24.58
+28.03
+25.74
+
+object-velocity head trained under our HOI losses. Each
+method is adapted to the HOI setting using its official backbone and training recipe, with our HOI-specific heads and
+losses applied in a consistent way across all baselines.
+Metrics. Following prior work [25, 46], we report six metrics: Ang Err [◦ ] and Pos Err [cm] measure joint rotation and position accuracy; Jitter [mm/s3 ] quantifies motion smoothness via mean joint jerk; Trans Err [cm] evaluates root translation accuracy; Obj Err [cm] measures object
+trajectory error; and HOI Err [cm] captures hand–object interaction accuracy on contact frames.
+Detailed information about datasets, competing methods
+and metrics can be found in the supplementary material.
+
+4.2. Comparison with State-of-the-Art
+We categorize prior methods [46, 52] into two training–evaluation protocols, reflecting that most contemporary approaches do not estimate global/root translation: (i)
+w/o root translation (Tab. 1); and (ii) with root translation
+(Tab. 2). Under protocol (i), for methods that originally include a translation head, we ablate that component and substitute the root translation with ground truth (GT) to isolate
+pose quality; the resulting models are re-trained and evaluated on the target datasets for fair comparison. Under protocol (ii), translation-capable baselines are kept intact and
+trained/evaluated end-to-end. This setup yields apples-toapples comparisons across methods, regardless of whether
+they explicitly model root translation.
+Quantitative analysis. We first consider the setting where
+root translation estimation is disabled. Across all three
+
+earlier
+
+DIP*
+
+TIP*
+
+TransPose*
+
+GlobalPose*
+
+IMU-HOI
+
+later
+
+GT
+
+Figure 4. Qualitative comparison of motion estimation on four sequences from the BEHAVE test set.
+
+datasets in Tab. 1, our method attains the lowest Obj Err
+and HOI Err in nearly every case, e.g., on OMOMO
+(14.15/14.94 for Obj / HOI), IMHD2 (49.76/51.09), and
+BEHAVE (22.26/22.62). Compared to GlobalPose*, our
+method achieves substantial Obj Err reductions of 25.19
+(64.0%) / 51.51 (50.9%) / 17.88 (44.5%), and HOI Err reductions of 24.57 (62.2%) / 50.94 (49.9%) / 17.59 (43.7%)
+on OMOMO / IMHD2 / BEHAVE, respectively. These
+two metrics directly reflect the fidelity of the estimated
+object trajectory and human–object relations; the consistent gains show that explicitly modeling contact and
+jointly reasoning over human- and object-IMUs is crucial even when root translation is not evaluated. Beyond
+interaction-centric scores, our method also achieves stateof-the-art Ang Err and Pos Err across all datasets, e.g., Ang
+Err of 2.84/4.51/4.52 and Pos Err of 2.27/3.85/2.72 on
+OMOMO / IMHD2 / BEHAVE.
+When root translation is evaluated (Tab. 2), our method
+maintains clear advantages on Obj Err and HOI Err, while
+also delivering competitive root-translation accuracy. On
+OMOMO, our Trans Err is on par with GlobalPose*, within
+0.27 (2.5%) of its score; on the smaller IMHD2 set we reduce Trans Err by 39.99 (68.5%), and on BEHAVE by 4.91
+(30.6%). This contrast suggests that GlobalPose* benefits strongly from large-scale training, whereas our contactgated, RNN-based estimator generalizes better under limited data. Notably, under the with root translation setting,
+we focus on position metrics, so Tab. 2 omits angular pose
+errors, even though our method still maintains an advantage
+in those metrics.
+Fig. 3 plots cumulative root-translation error over time.
+On BEHAVE our curve stays consistently below both
+TransPose* and GlobalPose*, and on OMOMO we clearly
+outperform TransPose* and remain on par with Global-
+
+Pose*. Beyond accuracy, our model runs an order of magnitude faster than GlobalPose*: the latter relies on per-frame
+physical optimization in its forward pass, whereas our network is a lightweight causal RNN that performs a single
+feed-forward pass per step, enabling practical deployment.
+Qualitative analysis.
+Fig. 4 visualizes results on
+untrimmed sequences from the BEHAVE test set. We keep
+the original sequence lengths to stress-test generalization
+and long-horizon stability — a regime in which body- and
+object-IMUs inevitably accumulate drift. Each column corresponds to a method (DIP*, TIP*, TransPose*, GlobalPose*, IMU-HOI, and GT), and rows show different interaction sequences ordered from earlier to later in time (indicated by the arrow in the GT column). Across the first
+three rows (typical daily interactions), the extended baselines progressively lose hand–object alignment: the object
+gradually slides away from the hand, contact is intermittently broken, and the relative human–object placement becomes inconsistent with the scene. In contrast, IMU-HOI
+preserves the grasp configuration and the hand–object distance over time, matching the ground-truth progression.
+The fourth row is a particularly challenging long-horizon
+case. Here, methods that rely purely on IMUs for object
+pose (all baselines) suffer pronounced global drift: the object trajectory deviates substantially and the interaction collapses after a long run. IMU-HOI remains stable for the entire sequence, keeping the object consistently attached to the
+interacting hand and maintaining a plausible human–object
+relative pose. We attribute this robustness to the proposed
+contact-gated fusion: when confident hand contact is detected, the FK branch anchors the object to the hand; when
+contact weakens, the IMU branch provides complementary
+motion, and the gate mediates smooth transitions.
+
+Table 4. Fusion on off-the-shelf IMU HPE backbones. Lower is
+better. Best in bold.
+OMOMO
+
+IMHD2
+
+A
+
+B
+
+C
+
+D
+
+BEHAVE
+
+Methods
+
+Obj Err
+
+HOI Err
+
+Obj Err
+
+HOI Err
+
+Obj Err
+
+HOI Err
+
+DIP*
+DIP* – Fusion
+
+25.84
+13.95
+
+26.79
+15.59
+
+90.37
+46.11
+
+93.09
+50.64
+
+38.91
+22.41
+
+39.31
+24.96
+
+TransPose*
+TransPose* – Fusion
+
+32.54
+14.03
+
+32.73
+29.52
+
+90.37
+47.16
+
+90.61
+52.55
+
+40.39
+22.44
+
+40.40
+35.07
+
+GlobalPose*
+GlobalPose* – Fusion
+
+39.34
+14.22
+
+39.51
+20.60
+
+101.27
+46.70
+
+102.03
+53.69
+
+40.14
+22.69
+
+40.21
+27.98
+
+Overall, the qualitative trends in Fig. 4 echo our quantitative gains: on long sequences where IMU drift is unavoidable, IMU-HOI suppresses drift and preserves interaction
+semantics, whereas the extended HPE baselines eventually
+lose contact or accumulate large trajectory errors.
+Effectiveness of the object-translation heads. Tab. 3 compares three variants: FK only, IMU only, and our full Fusion. Fusion consistently yields the best Obj Err on all
+datasets and the best (or near-best) HOI Err on two out
+of three datasets. Concretely, relative to the stronger single head on each dataset, Fusion reduces Obj Err by 0.21
+(1.8%) and HOI Err by 0.63 (3.5%) on OMOMO (vs. IMUonly); by a much larger margin on the smaller IMHD2 set,
+Obj Err drops 17.61 (28.6%) and HOI Err drops 14.25
+(24.7%) (vs. FK-only); and on BEHAVE our Fusion improves Obj Err by 2.09 (9.1%) over IMU-only while achieving the second-best HOI Err, within 4.7% of FK-only.
+These gains indicate that neither IMU-only (accurate but
+drifting) nor FK-only (anchored but locally biased) suffices
+alone; combining them under contact gating is crucial for
+robust object estimation and interaction fidelity.
+Error–time curves and crossover behavior. To further
+probe the dynamics, we plot cumulative errors for the three
+heads and mark four reference times A–D (Fig. 5); the righthand panels show the corresponding visualizations (each
+with four people–object pairs). At A (short horizon), the
+IMU-only branch exhibits the lowest error—its raw inertial
+integration excels at capturing high-frequency, short-range
+motion with high instantaneous accuracy. By B (longer
+horizon), FK-only becomes preferable: anchoring the object to the hand through kinematics/contact prevents early
+drift, so its curve grows more slowly than IMU-only. At
+C, our Fusion overtakes both—contact-gated routing leverages FK when hand–object contact is confident (to avoid
+slippage) while still injecting IMU cues for short-term precision, producing a curve below both single heads. Finally,
+by D (sequence end, ≈ 120 s), neither IMU-only nor FKonly preserves attachment—the object has clearly separated
+from the hand on both, which we attribute to accumulated
+errors caused by occasional contact-label inaccuracies that
+shift the interaction point and compound over time. In
+contrast, Fusion remains stable and attached by reweighting branches when contact confidence changes and by en-
+
+B
+A
+
+D
+C
+
+Figure 5. Visualization of error–time curves and reference frames
+(A–D) for the three object-translation heads.
+
+forcing kinematic–inertial consistency, explaining the large
+long-horizon advantage observed in Tab. 3.
+
+4.3. Ablation Studies
+Backbone-agnostic plug-in study. Because the human
+module in our pipeline is replaceable, we compare simply augmenting each HPE backbone with an object head
+against plugging the same backbone into our contact-gated
+Fusion (Tab. 4). Across all datasets, the Fusion plug-in
+yields clear improvements on object-centric metrics over
+the dimension-augmented baselines. In particular, for GlobalPose* on IMHD2 , Obj Err is reduced by 54.57 (53.9%)
+and HOI Err by 48.34 (47.4%), highlighting that our plugand-play fusion substantially upgrades existing HPE models for HOI.
+
+5. Conclusion
+We presented IMU-HOI, a contact-conscious inertial fusion framework that jointly estimates full-body human
+pose and 6-DoF object trajectories from only sparse IMUs
+mounted on the body and a single manipulated object. By
+treating hand–object contact as a first-class probabilistic
+signal and routing between kinematic and inertial branches,
+our three-stage pipeline yields coherent, drift-resistant reconstructions of both human and object motion. Extensive
+experiments on three challenging HOI benchmarks demonstrate that IMU-HOI consistently improves object translation and interaction fidelity (Obj Err and HOI Err) over
+strong IMU-based baselines, while also achieving state-ofthe-art human pose accuracy. Moreover, our design is modular: the human module can be instantiated by off-the-shelf
+HPE backbones (e.g., DIP, TransPose, GlobalPose), and our
+contact-gated fusion can be plugged in to equip them with
+robust object tracking capabilities. Limitations. Our interaction model relies on a quasi-rigid, single-contact abstraction and does not explicitly handle complex phenomena such as sliding contacts, multiple simultaneous contact
+points, or interactions with deformable objects.
+
+References
+[1] Rayan Armani, Changlin Qian, Jiaxi Jiang, and Christian
+Holz. Ultra inertial poser: Scalable motion capture and tracking from sparse inertial sensors and ultra-wideband ranging.
+In ACM SIGGRAPH 2024 Conference Papers, 2024. 1
+[2] Tjark Behrens, René Zurbrügg, Marc Pollefeys, Zuria Bauer,
+and Hermann Blum. Lost & found: Tracking changes from
+egocentric observations in 3d dynamic scene graphs. IEEE
+Robotics and Automation Letters, 2025. 3
+[3] Bharat Lal Bhatnagar, Xianghui Xie, Ilya A. Petrov, Cristian
+Sminchisescu, Christian Theobalt, and Gerard Pons-Moll.
+Behave: Dataset and method for tracking human object interactions. In CVPR, pages 15935–15946, 2022. 1, 2, 3,
+6
+[4] Peng Dai, Yang Zhang, Tao Liu, Zhen Fan, Tianyuan Du,
+Zhuo Su, Xiaozheng Zheng, and Zeming Li. Hmd-poser:
+On-device real-time human motion tracking from scalable
+sparse observations. In CVPR, pages 874–884, 2024. 1
+[5] Andrew Gilbert, Matthew Trumble, Charles Malleson,
+Adrian Hilton, and John Collomosse. Fusing visual and inertial sensors with semantics for 3d human pose estimation.
+IJCV, 127(4):381–397, 2019. 1
+[6] Vladimir Guzov, Aymen Mir, Torsten Sattler, and Gerard
+Pons-Moll. Human poseitioning system (hps): 3d human
+pose estimation and self-localization in large scenes from
+body-mounted sensors. In CVPR, pages 4318–4329, 2021. 1
+[7] Vladimir Guzov, Torsten Sattler, and Gerard Pons-Moll. Visually plausible human-object interaction capture from wearable sensors. arXiv preprint arXiv:2205.02830, 2022. 1, 2
+[8] Vladimir Guzov, Riccardo Marin, Justus Thies, Michael J.
+Black, Otmar Hilliges, and Gerard Pons-Moll. Interaction replica: Tracking human–object interaction and scene
+changes from human motion. In 3DV, 2024. 3
+[9] Mohamed Hassan, Vasileios Choutas, Dimitrios Tzionas,
+and Michael J. Black. Resolving 3d human pose ambiguities
+with 3d scene constraints. In ICCV, 2019. Often referred to
+as the PROX dataset/paper. 2
+[10] Yinghao Huang, Manuel Kaufmann, Emre Aksan, Michael J
+Black, Otmar Hilliges, and Gerard Pons-Moll. Deep inertial poser: Learning to reconstruct human pose from sparse
+inertial measurements in real time. ACM TOG, 37(6):1–15,
+2018. 1, 2, 3, 6
+[11] Yinghao Huang, Omid Taheri, Michael J Black, and Dimitrios Tzionas. Intercap: joint markerless 3d tracking of humans and objects in interaction from multi-view rgb-d images. In DAGM German Conference on Pattern Recognition,
+pages 2551–2566, 2024. 2
+[12] Peter J Huber. Robust estimation of a location parameter. In
+Breakthroughs in Statistics: Methodology and Distribution,
+pages 492–518. Springer, 1992. 3
+[13] Andela Ilic, Jiaxi Jiang, Paul Streli, Xintong Liu, and Christian Holz. Human motion capture from loose and sparse inertial sensors with garment-aware diffusion models. In IJCAI,
+2025. 1
+[14] Yifeng Jiang, Yuting Ye, Deepak Gopinath, Jungdam Won,
+Alexander W Winkler, and C Karen Liu. Transformer inertial
+poser: Real-time human motion reconstruction from sparse
+
+imus with simultaneous terrain generation. In SIGGRAPH
+Asia 2022 Conference Papers, pages 1–9, 2022. 1, 2, 3, 6
+[15] Tomoya Kaichi, Tsubasa Maruyama, Mitsunori Tada, and
+Hideo Saito. Resolving position ambiguity of IMU-based
+human pose with a single RGB camera. Sensors, 20(16):
+4614, 2020. 1
+[16] Min Kim, Younho Jeon, and Sungho Jo. Probabilistic inertial
+poser (probip): Uncertainty-aware human motion modeling
+from sparse inertial sensors. In ICCV, pages 25893–25902,
+2025. 2
+[17] Jiye Lee and Hanbyul Joo. Mocap everyone everywhere:
+Lightweight motion capture with smartwatches and a headmounted camera. In CVPR, pages 1091–1100, 2024. 1
+[18] Jiaman Li, Jiajun Wu, and C Karen Liu. Object motion
+guided human motion synthesis. ACM TOG, 42(6):1–11,
+2023. 2, 3, 6
+[19] Han Liang, Yannan He, Chengfeng Zhao, Mutian Li, Jingya
+Wang, Jingyi Yu, and Lan Xu. Hybridcap: Inertia-aid
+monocular capture of challenging human motions. In AAAI,
+pages 1539–1548, 2023. 3
+[20] Kwan-Yee Lin and Stella X Yu. Let humanoids hike! integrative skill development on complex trails. In CVPR, pages
+22498–22507, 2025. 1
+[21] Tsung-Yi Lin, Priya Goyal, Ross Girshick, Kaiming He, and
+Piotr Dollár. Focal loss for dense object detection. In ICCV,
+pages 2980–2988, 2017. 3
+[22] Yunze Liu, Yun Liu, Che Jiang, Kangbo Lyu, Weikang Wan,
+Hao Shen, Boqiang Liang, Zhoujie Fu, He Wang, and Li Yi.
+Hoi4d: A 4d egocentric dataset for category-level humanobject interaction. In CVPR, pages 21013–21022, 2022. 1,
+2
+[23] Jiaxin Lu, Chun-Hao Paul Huang, Uttaran Bhattacharya,
+Qixing Huang, and Yi Zhou. Humoto: A 4d dataset of mocap
+human object interactions. In ICCV, pages 10886–10897,
+2025. 1, 2
+[24] Vimal Mollyn, Riku Arakawa, Mayank Goel, Chris Harrison, and Karan Ahuja. Imuposer: Full-body pose estimation
+using imus in phones, watches, and earbuds. In Proceedings
+of the 2023 CHI Conference on Human Factors in Computing Systems, pages 1–12, 2023. 1, 2
+[25] Ilya A Petrov, Riccardo Marin, Julian Chibane, and Gerard
+Pons-Moll. Object pop-up: Can we infer 3d objects and
+their poses from human interactions alone? In CVPR, pages
+4726–4736, 2023. 6
+[26] Ilya A. Petrov, Vladimir Guzov, Riccardo Marin, Emre Aksan, Xu Chen, Daniel Cremers, Thabo Beeler, and Gerard
+Pons-Moll. Echo: Ego-centric modeling of human-object
+interactions. arXiv preprint arXiv:2508.21556, 2025. 3
+[27] Yiming Ren, Chengfeng Zhao, Yannan He, Peishan Cong,
+Han Liang, Jingyi Yu, Lan Xu, and Yuexin Ma. LiDAR-aid
+inertial poser: Large-scale human motion capture by sparse
+inertial and LiDAR sensors. IEEE TVCG, 29(5):2337–2347,
+2023. 1
+[28] Martin Schepers, Matteo Giuberti, Giovanni Bellusci, et al.
+Xsens mvn: Consistent tracking of human motion using inertial sensing. Xsens Technol, 1(8):1–8, 2018. 2
+
+[29] Ronit Slyper and Jessica K Hodgins. Action capture with
+accelerometers. In Proceedings of the 2008 ACM SIGGRAPH/Eurographics Symposium on Computer Animation,
+pages 193–199, 2008. 2
+[30] Lan Sun, Songpengcheng Xia, Junyuan Deng, Jiarui Yang,
+Zengyuan Lai, Qi Wu, and Ling Pei. Suite-in: Aggregating
+motion features from apple suite for robust inertial navigation. In ICRA, pages 3625–3631. IEEE, 2025. 2
+[31] Omid Taheri, Nima Ghorbani, Michael J. Black, and Dimitrios Tzionas. Grab: A dataset of whole-body human grasping of objects. In ECCV, 2020. 2
+[32] Jochen Tautges, Arno Zinke, Björn Krüger, Jan Baumann,
+Andreas Weber, Thomas Helten, Meinard Müller, HansPeter Seidel, and Bernd Eberhardt. Motion reconstruction
+using sparse accelerometer data. ACM TOG, 30(3):1–12,
+2011. 2
+[33] Timo Von Marcard, Bodo Rosenhahn, Michael J Black, and
+Gerard Pons-Moll. Sparse inertial poser: Automatic 3d human pose estimation from sparse imus. Computer Graphics
+Forum, 36(2):349–360, 2017. 2
+[34] Jian Wang, Rishabh Dabral, Diogo Luvizon, Zhe Cao,
+Lingjie Liu, Thabo Beeler, and Christian Theobalt. Ego4o:
+Egocentric human motion capture and understanding from
+multi-modal input. In CVPR, pages 22668–22679, 2025. 1
+[35] Ruiyan Wang, Lin Zuo, Zonghao Lin, Qiang Wang,
+Zhengxue Cheng, Rong Xie, Jun Ling, and Li Song. Pahoi: A physics-aware human and object interaction dataset.
+arXiv preprint arXiv:2508.06205, 2025. 2
+[36] Songpengcheng Xia, Yu Zhang, Zhuo Su, Xiaozheng Zheng,
+Zheng Lv, Guidong Wang, Yongjie Zhang, Qi Wu, Lei Chu,
+and Ling Pei. Envposer: Environment-aware realistic human
+motion estimation from sparse observations with uncertainty
+modeling. In CVPR, pages 1839–1849, 2025. 1
+[37] Xuan Xiao, Jianjian Wang, Pingfa Feng, Ao Gong, Xiangyu
+Zhang, and Jianfu Zhang. Fast human motion reconstruction from sparse inertial measurement units considering the
+human shape. Nature Communications, 15(1):2423, 2024. 2
+[38] Xianghui Xie, Bharat Lal Bhatnagar, and Gerard Pons-Moll.
+Chore: Contact, human and object reconstruction from a single rgb image. In ECCV, pages 125–145, 2022. 2, 3
+[39] Xianghui Xie, Bharat Lal Bhatnagar, and Gerard Pons-Moll.
+Visibility aware human-object interaction tracking from single rgb camera. In CVPR, pages 4757–4768, 2023. 2, 3
+[40] Liang Xu, Chengqun Yang, Zili Lin, et al. Perceiving and
+acting in first-person: A dataset and benchmark for egocentric human-object-human interactions. arXiv preprint
+arXiv:2508.04681, 2025. ICCV 2025. 3
+[41] Sirui Xu, Dongting Li, Yucheng Zhang, Xiyan Xu, Qi Long,
+Ziyin Wang, Yunzhi Lu, Shuchang Dong, Hezi Jiang, Akshat
+Gupta, et al. Interact: Advancing large-scale versatile 3d
+human-object interaction generation. In CVPR, pages 7048–
+7060, 2025. 1
+[42] Sirui Xu, Hung Yu Ling, Yu-Xiong Wang, and Liang-Yan
+Gui. Intermimic: Towards universal whole-body control for
+physics-based human-object interactions. In CVPR, pages
+12266–12277, 2025. 1
+[43] Vasco Xu, Chenfeng Gao, Henry Hoffmann, and Karan
+Ahuja. Mobileposer: Real-time full-body pose estimation
+
+and 3d human translation from imus in mobile consumer
+devices. In Proceedings of the 37th Annual ACM Symposium on User Interface Software and Technology, pages 1–
+11, 2024. 1, 2
+[44] Ying Xue, Jiaxi Jiang, Rayan Armani, Dominik Hollidt,
+Yi-Chi Liao, and Christian Holz. Group inertial poser:
+Multi-person pose and global translation from sparse inertial sensors and ultra-wideband ranging. arXiv e-prints,
+arXiv:2510.21654, 2025. 1
+[45] Yuhang Yang, Wei Zhai, Chengfeng Wang, Chengjun Yu,
+Yang Cao, and Zheng-Jun Zha. Egochoir: Capturing 3d
+human-object interaction regions from egocentric views. In
+NeurIPS, 2024. 3
+[46] Xinyu Yi, Yuxiao Zhou, and Feng Xu. Transpose: Real-time
+3d human translation and pose estimation with six inertial
+sensors. ACM TOG, 40(4):1–13, 2021. 1, 2, 4, 6
+[47] Xinyu Yi, Yuxiao Zhou, Marc Habermann, Soshi Shimada,
+Vladislav Golyanik, Christian Theobalt, and Feng Xu. Physical inertial poser (pip): Physics-aware real-time human motion tracking from sparse inertial sensors. In CVPR, pages
+13167–13178, 2022. 2
+[48] Xinyu Yi, Yuxiao Zhou, and Feng Xu. Physical non-inertial
+poser (pnp): modeling non-inertial effects in sparse-inertial
+human motion capture. In ACM SIGGRAPH 2024 Conference Papers, pages 1–11, 2024. 2
+[49] Xinyu Yi, Shaohua Pan, and Feng Xu. Improving global
+motion estimation in sparse imu-based motion capture with
+physics. ACM TOG, 44(4), 2025. 6
+[50] Juze Zhang, Jingyan Zhang, Zining Song, Zhanhe Shi,
+Chengfeng Zhao, Ye Shi, Jingyi Yu, Lan Xu, and Jingya
+Wang. Hoi-mˆ 3: Capture multiple humans and objects interaction within contextual environment. In CVPR, pages
+516–526, 2024. 1, 2, 3
+[51] Jason Y Zhang, Sam Pepose, Hanbyul Joo, Deva Ramanan,
+Jitendra Malik, and Angjoo Kanazawa. Perceiving 3d
+human-object spatial arrangements from a single image in
+the wild. In ECCV, pages 34–51, 2020. 2, 3
+[52] Yu Zhang, Songpengcheng Xia, Lei Chu, Jiarui Yang, Qi
+Wu, and Ling Pei. Dynamic inertial poser (dynaip): Partbased motion dynamics learning for enhanced human pose
+estimation with sparse inertial sensors. In CVPR, pages
+1889–1899, 2024. 1, 2, 3, 6
+[53] Zhe Zhang, Chunyu Wang, Wenhu Qin, and Wenjun Zeng.
+Fusing wearable IMUs with multi-view images for human
+pose estimation: A geometric approach. In CVPR, 2020. 1
+[54] Chenyang Zhao et al. I’m hoi: Inertia-aware monocular capture of 3d human-object interactions. In CVPR, 2024. 1, 2,
+3, 6
+[55] Shuting Zhao, Linxin Bai, Liangjing Shao, Ye Zhang, and
+Xinrong Chen. Ssd-poser: Avatar pose estimation with state
+space duality from sparse observations. In Proceedings of
+the 2025 International Conference on Multimedia Retrieval,
+pages 1849–1857, 2025. 2
+[56] Shuting Zhao, Zeyu Xiao, and Xinrong Chen. Kinest: A
+kinematics-guided spatiotemporal state space model for human motion tracking from sparse signals. In AAAI, 2025.
+2
+
+

@@ -1,0 +1,104 @@
+== Table 1 macro means (Obj, HOI, Root)
+  TIP*         [145.664 146.224  25.894]
+  TransPose*   [123.44 132.15  23.47]
+  GlobalPose*  [ 99.496 104.296  20.294]
+  IMU-HOI      [59.406 42.572 29.044]
+  frozen       [47.412 41.44  14.758]
+  ours         [19.276 12.996 13.6  ]
+  reduction of macro means vs IMU-HOI: Obj 67.55%  HOI 69.47%
+  mean of per-dataset reductions vs IMU-HOI: Obj 61.02%  HOI 63.51%   per-dataset Obj [38.1 62.  77.6 70.2 57.2] HOI [41.4 57.2 79.1 71.8 67.9]
+  reduction of macro means vs frozen: Obj 59.34%  HOI 68.64%
+  mean of per-dataset reductions vs frozen: Obj 53.46%  HOI 63.30%   per-dataset Obj [39.4 31.7 75.4 63.6 57.2] HOI [41.3 57.9 77.9 70.6 68.8]
+  abs Obj improvement per dataset vs IMU-HOI: [ 6.54 51.71 73.93 57.19 11.28]  share of long three: 91.1 %
+  abs Obj improvement per dataset vs frozen : [ 6.9  14.73 65.38 42.4  11.27]  share of long three: 87.1 %
+== Root: ours vs strongest external starred host / vs every other row
+  best external Root: [ 7.17 29.94 20.84 23.69  6.65]  reduction %: [28.  29.6 21.8 15.4 18.5]
+  best of all other rows: [ 6.56 22.42 16.71 21.35  6.23]  reduction %: [21.3  5.9  2.5  6.2 13. ]
+  vs frozen only %: [21.3  5.9  2.5  6.2 19.7]
+  vs IMU-HOI only %: [28.  68.  38.9 49.  13. ]
+== Table 2 refinement gains (noref - full): Obj, HOI, MPJPE, Root; mean over 5 datasets
+  DIP   mean gain [0.974 0.1   0.716   nan]  max gain [1.74 0.24 1.54  nan]
+  TIP   mean gain [1.26  0.042 0.156 1.39 ]  max gain [2.55 0.08 0.29 3.05]
+  TP    mean gain [2.414 0.034 0.23  2.464]  max gain [6.39 0.13 0.53 6.65]
+  GP    mean gain [0.492 0.016 0.034 0.578]  max gain [1.16 0.04 0.05 1.2 ]
+  ours  mean gain [1.088 0.014 0.034 1.158]  max gain [1.4  0.05 0.07 1.4 ]
+  cells where refinement is WORSE: [('DIP', 'HODome', 'HOI', -0.08), ('TP', 'IMHD2', 'Obj', -0.21), ('TP', 'IMHD2', 'MPJPE', -0.06), ('TP', 'IMHD2', 'Root', -0.28), ('TP', 'HODome', 'HOI', -0.02), ('TP', 'PAHOI', 'HOI', -0.01), ('GP', 'BEHAVE', 'HOI', -0.01), ('ours', 'BEHAVE', 'HOI', -0.04)]
+  comparable cells: 95  worse: 8
+== PAHOI Obj: X* vs plug-in
+  DIP*: baseline 25.99  noref 9.63  full 8.55
+  TIP*: baseline 15.01  noref 10.28  full 9.2
+  TP*: baseline 11.84  noref 16.46  full 13.46
+  GP*: baseline 8.29  noref 9.42  full 9.15
+== MPJPE: ours vs GlobalPose* [  8.9 -12.6  10.5  12.3   8.3] % (positive = ours worse)
+== HOI band across hosts (w/o Ref.) per dataset
+  OMOMO: [10.07, 10.09, 9.7, 8.42, 8.59]  range 1.67
+  IMHD2: [17.29, 16.18, 15.48, 15.23, 16.27]  range 2.06
+  BEHAVE: [15.7, 17.02, 16.79, 16.75, 16.57]  range 1.32
+  HODome: [20.3, 16.6, 16.93, 16.7, 16.69]  range 3.70
+  PAHOI: [8.23, 7.24, 7.36, 6.99, 6.93]  range 1.30
+== Table 4 means
+  IMU-HOI              [86.72 58.89]
+  frozen(old/old)      [66.61 56.81]
+  new int + old obj    [44.   40.62]
+  old int + new obj    [28.61 17.28]
+  new/new              [25.77 16.5 ]
+  int swap on old obj: [22.61 16.2 ]  on new obj: [2.84 0.79]
+  obj swap on old int: [38.   39.53]  on new int: [18.23 24.12]
+  share of total reduction recovered by obj swap alone: [93. 98.]
+  int-only %: [33.9 28.5]  obj-only %: [57.  69.6]
+== Table 5
+  IMU-only       mean5 [192.48  204.45    3.276]   long3 [307.46 325.19   4.65]
+  FK-Latch       mean5 [34.258 32.72  17.41 ]   long3 [47.47 46.23 27.08]
+  Offset-Latch   mean5 [31.132 30.582 13.476]   long3 [44.7  43.56 20.56]
+  w/o state      mean5 [21.41  15.308 11.304]   long3 [28.75 19.56 15.45]
+  w/o fusion     mean5 [20.914 13.718  6.088]   long3 [28.13 17.08  7.96]
+  full           mean5 [19.276 12.996  5.236]   long3 [25.77 16.5   6.8 ]
+  full vs Offset-Latch: Obj -38.1%, HOI x2.35, Jit x2.57
+  Offset-Latch rule vs IMU-HOI frozen (Table 1 mean Obj/HOI): [31.13 30.58] vs [47.41 41.44]
+  per-dataset: rule Obj [12.63 59.65 39.48 34.98  8.92]  frozen Obj [17.53 46.44 86.75 66.64 19.7 ]
+  per-dataset: rule HOI [12.3  50.31 43.4  36.98  9.92]  frozen HOI [14.61 38.55 75.21 56.68 22.15]
+  full better than both learned ablations on every cell? True
+== Table 3 Seg/Evt: full minus ablation (positive = full better)
+  OMOMO   Seg drop: nopc +9.0 nofac -1.7 | Evt drop: nopc +9.7 nofac +1.7 | full best on 5/8
+  IMHD2   Seg drop: nopc +17.4 nofac +5.1 | Evt drop: nopc +6.9 nofac -0.5 | full best on 2/8
+  BEHAVE  Seg drop: nopc +7.8 nofac +9.6 | Evt drop: nopc +3.6 nofac +5.5 | full best on 7/8
+  HODome  Seg drop: nopc +13.8 nofac +10.8 | Evt drop: nopc +9.8 nofac +7.1 | full best on 7/8
+  PAHOI   Seg drop: nopc -2.1 nofac -2.8 | Evt drop: nopc -1.8 nofac -3.3 | full best on 1/8
+  mean imuhoi  [88.22 89.6  88.26 81.5  43.28 36.56 21.01 13.42]
+  mean nopc    [89.78 91.88 90.06 85.16 49.88 45.32 19.83 13.46]
+  mean nofac   [90.44 91.8  89.94 86.34 54.86 48.86 19.73 13.12]
+  mean full    [90.96 92.42 90.32 86.64 59.06 50.96 19.28 13.  ]
+  Seg/Evt gain over imuhoi contact: [15.8 14.4]
+== IMHD2 motion-F1 bound (R1/R2)
+  F1=0.702 J-Acc=0.822: pooled prevalence bound 0.388; per-seq bound 0.880; min mean negative occupancy 0.120
+  F1=0.702 J-Acc=0.842: pooled prevalence bound 0.344; per-seq bound 0.860; min mean negative occupancy 0.140
+  F1=0.7 J-Acc=0.794: pooled prevalence bound 0.446; per-seq bound 0.906; min mean negative occupancy 0.094
+== Table 6
+  clips: 1543
+  frozen weighted: [20.447 17.865  3.106  7.39 ]
+  ours weighted: [13.515 12.327  3.097  6.381]
+  OMOMO strata reductions %: [[37.  38.5]
+ [32.3 27.4]
+ [35.1 33. ]]
+  BEHAVE unseen-S: Obj -34.1% HOI -40.1%
+  BEHAVE main-split frozen 86.75/75.21 vs ours 21.37/16.61: Obj -75.4% HOI -77.9%
+  unseen-O vs unseen-S gap (ours): Obj 1.99 HOI 3.30 ; vs main split 10.63/8.58: Obj +3.55 (33%) HOI +4.86 (57%)
+== Table 7
+  single mean [19.276 12.996  3.204  5.018 13.6  ]  joint mean [17.518 12.814  3.104  5.006 12.462]
+  joint better (per metric, # of 5 datasets): [4 3 1 1 3]  [Obj, HOI, MPJPE, MPJRE, Root]
+  joint-single per dataset:
+ [[ 0.05  0.24  0.12  0.12  0.5 ]
+ [-3.7  -0.55 -0.79 -0.56 -3.01]
+ [-0.15  0.79  0.06  0.11  0.21]
+ [-3.89 -0.71  0.05  0.17 -2.97]
+ [-1.1  -0.68  0.06  0.1  -0.42]]
+== Online timing
+  first emission wait: sample index 69 -> 2.3 s; 70/30 = 2.333
+  OMOMO: first 60 frames = 35.1% of median clip
+  PAHOI: first 60 frames = 30.3% of median clip
+  IMHD2: first 60 frames = 3.3% of median clip
+  BEHAVE: first 60 frames = 4.2% of median clip
+  HODome: first 60 frames = 3.4% of median clip
+  13.3 ms -> 75.2 fps; delay 346.6 ms; params 11.100000000000001 GFLOPs 1.02
+  refinement leak: after 5 s 0.368, 15 s 0.050
+== synthetic IMHD2 implied: ours 30.59/14.95 ; IMU-HOI 77.26/31.29

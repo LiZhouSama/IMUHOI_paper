@@ -67,6 +67,8 @@ class IMUHOIVelocityContactModule(nn.Module):
 
         self.left_hand_sensor = _SENSOR_NAMES.index("LeftForeArm")
         self.right_hand_sensor = _SENSOR_NAMES.index("RightForeArm")
+        self.register_buffer("_hand_sensor_indices", torch.tensor([self.left_hand_sensor, self.right_hand_sensor]),
+                             persistent=False)
 
     def validate_checkpoint_state_dict(self, state_dict):
         """Reject checkpoints from the current/legacy VC architectures."""
@@ -219,12 +221,7 @@ class IMUHOIVelocityContactModule(nn.Module):
                 "pred_obj_vel": obj_vel,
             }
 
-        hand_imu_feat = human_imu_denorm[
-            :,
-            :,
-            [self.left_hand_sensor, self.right_hand_sensor],
-            :,
-        ].reshape(batch_size, seq_len, -1)
+        hand_imu_feat = human_imu_denorm.index_select(2, self._hand_sensor_indices).flatten(2)
         contact_input = torch.cat(
             (hand_imu_feat, obj_imu, hand_vel_flat, obj_vel),
             dim=-1,

@@ -171,7 +171,12 @@ def select_hand_anchor_positions(joints: torch.Tensor) -> torch.Tensor:
             "SMPL-24 palm positions require joints 22/23; "
             f"got only {int(joints.shape[-2])} joints"
         )
-    return joints[..., list(VIRTUAL_PALM_JOINT_INDICES), :]
+    # Basic slicing avoids a per-call index transfer; keep the independent result
+    # storage of advanced indexing even when this slice is already contiguous.
+    left, right = VIRTUAL_PALM_JOINT_INDICES
+    if right != left + 1:
+        raise ValueError("the palm slice below assumes adjacent palm joint indices")
+    return joints[..., left:right + 1, :].clone(memory_format=torch.contiguous_format)
 
 
 def build_smpl24_joint_positions(joints: torch.Tensor) -> torch.Tensor:

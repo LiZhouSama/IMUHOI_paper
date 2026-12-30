@@ -28,6 +28,49 @@ class KnownPrefixScan:
         return torch.einsum("btji,btj->bti", obj_rotm, vector)
 
     @staticmethod
+    def _prepare_known_sequence_with_length(value, batch_size, seq_len, feature_dim, device, dtype, mask=None):
+        """Return padded values, validity mask, and a shape-proven length (None for caller masks)."""
+        values = torch.zeros(batch_size, seq_len, feature_dim, device=device, dtype=dtype)
+        valid = torch.zeros(batch_size, seq_len, device=device, dtype=torch.bool)
+        has_mask = isinstance(mask, torch.Tensor)
+        empty_length = None if has_mask else 0
+        if not isinstance(value, torch.Tensor) or batch_size == 0:
+            return values, valid, empty_length
+        if value.dim() == 2:
+            value = value.unsqueeze(1)
+        if value.dim() != 3 or value.shape[-1] != feature_dim or value.shape[0] not in (1, batch_size):
+            return values, valid, empty_length
+        length = min(value.shape[1], seq_len)
+        if not length:
+            return values, valid, empty_length
+        # copy_ broadcasts singleton batches; the extent is shared by all rows.
+        values[:, :length].copy_(value[:, :length])
+        valid[:, :length].fill_(True)
+        if has_mask:
+            mask = mask.to(device=device, dtype=torch.bool)
+            if mask.dim() == 1:
+                mask = mask.unsqueeze(0)
+            if mask.shape[0] == 1 and batch_size > 1:
+                mask = mask.expand(batch_size, -1)
+            if mask.shape[0] == batch_size:
+                valid[:, :length] &= mask[:, :length]
+        return values, valid, None if has_mask else length
+
+    @classmethod
+    def _prepare_known_sequence(cls, value, batch_size, seq_len, feature_dim, device, dtype, mask=None):
+        # Existing scan/ablation callers use the (values, mask) pair.
+        return cls._prepare_known_sequence_with_length(value, batch_size, seq_len, feature_dim, device, dtype, mask)[:2]
+
+    @staticmethod
+    def _known_state_covers(known, prefix_len) -> bool:
+        if known is None:
+            return False
+        length = known.get("prefix_len")
+        if length is not None:
+            return length >= prefix_len
+        return bool(known["mask"][:, :prefix_len].all().item())
+
+    @staticmethod
     def _known_prefix_length(known_mask, known_weights_mask) -> int:
         """Leading frames that are teacher-forced for *every* batch row.
 
@@ -39,7 +82,7 @@ class KnownPrefixScan:
         if not isinstance(known_mask, torch.Tensor) or not isinstance(known_weights_mask, torch.Tensor):
             return 0
         joint = known_mask & known_weights_mask.to(device=known_mask.device, dtype=torch.bool)
-        if not bool(joint.any()):
+        if joint.numel() == 0:
             return 0
         return int(joint.to(torch.int32).cumprod(dim=1).sum(dim=1).min().item())
 
@@ -131,17 +174,17 @@ class KnownPrefixScan:
             state.update(state_overrides)
         return state
 
-    def _resolve_known_prefix(self, context, known_mask, known_weights_mask, scan_end):
+    def _resolve_known_prefix(self, context, known_mask, known_weights_mask, scan_end, prefix_len=None):
         """Prefix length to skip, or 0 when the sequential scan has to run.
 
-        At least one frame always stays sequential, so that the caller's
-        published frame comes from a real predictor step.
+        At least one frame always stays sequential. Only inspect mask values
+        when prefix preparation could not determine a common length by shape.
         """
         seq_len = int(context["seq_len"])
         last_needed = seq_len if scan_end is None else min(int(scan_end), seq_len)
-        prefix_len = min(
-            self._known_prefix_length(known_mask, known_weights_mask), last_needed - 1
-        )
+        if prefix_len is None:
+            prefix_len = self._known_prefix_length(known_mask, known_weights_mask)
+        prefix_len = min(prefix_len, last_needed - 1)
         if prefix_len < 1 or not self._fast_known_prefix_supported(context, prefix_len):
             return 0
         return prefix_len

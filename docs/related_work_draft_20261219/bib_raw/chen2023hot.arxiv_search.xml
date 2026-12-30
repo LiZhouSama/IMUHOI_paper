@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/+5Oa4n2RYlj5jh2Md3mtRwJ4vRE</id>
+  <title>arXiv Query: search_query=ti:detecting AND ti:human AND ti:object AND ti:contact AND ti:images&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:17:10Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:detecting+AND+(ti:human+AND+(ti:object+AND+(ti:contact+AND+ti:images)))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2303.03373v2</id>
+    <title>Detecting Human-Object Contact in Images</title>
+    <updated>2023-04-04T13:48:30Z</updated>
+    <link href="https://arxiv.org/abs/2303.03373v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2303.03373v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Humans constantly contact objects to move and perform tasks. Thus, detecting human-object contact is important for building human-centered artificial intelligence. However, there exists no robust method to detect contact between the body and the scene from an image, and there exists no dataset to learn such a detector. We fill this gap with HOT ("Human-Object conTact"), a new dataset of human-object contacts for images. To build HOT, we use two data sources: (1) We use the PROX dataset of 3D human meshes moving in 3D scenes, and automatically annotate 2D image areas for contact via 3D mesh proximity and projection. (2) We use the V-COCO, HAKE and Watch-n-Patch datasets, and ask trained annotators to draw polygons for the 2D image areas where contact takes place. We also annotate the involved body part of the human body. We use our HOT dataset to train a new contact detector, which takes a single color image as input, and outputs 2D contact heatmaps as well as the body-part labels that are in contact. This is a new and challenging task that extends current foot-ground or hand-object contact detectors to the full generality of the whole body. The detector uses a part-attention branch to guide contact estimation through the context of the surrounding body parts and scene. We evaluate our detector extensively, and quantitative results show that our model outperforms baselines, and that all components contribute to better performance. Results on images from an online repository show reasonable detections and generalizability.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-03-06T18:56:26Z</published>
+    <arxiv:comment>Accepted at CVPR 2023</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yixin Chen</name>
+    </author>
+    <author>
+      <name>Sai Kumar Dwivedi</name>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+    </author>
+    <author>
+      <name>Dimitrios Tzionas</name>
+    </author>
+  </entry>
+</feed>

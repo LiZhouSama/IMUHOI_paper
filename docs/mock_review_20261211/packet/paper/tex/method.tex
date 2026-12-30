@@ -1,0 +1,278 @@
+\section{Method}
+\label{sec:method}
+
+Reconstructing 3D human--object interaction (HOI) solely from sparse wearable inertial measurement units (IMUs) poses a fundamental observability challenge: because IMUs provide no direct global position measurements, object localization from a given initial pose exhibits \emph{regime-dependent observability}. During active manipulation, physical hand contact kinematically couples the object to the estimated human skeleton, whereas during static rest object displacement vanishes, and during unheld motion open-loop inertial integration rapidly accumulates translational drift. At the same time, human whole-body motion and object dynamics are inherently coupled in both directions: human posture and limb coordination carry rich temporal cues indicating when and how an interaction begins, continues, or ends, while a localized object trajectory reciprocally constrains plausible human posture and global root translation.
+
+Building upon these principles, we present IMU-HOI++, a closed-loop, mesh-free inertial capture framework. Section~\ref{sec:formulation} formalizes the task, coordinate conventions, and overall modular architecture. Section~\ref{sec:hp} summarizes human motion reconstruction and kinematic anchoring, Section~\ref{sec:vc} introduces pose-prior-guided interaction-state inference, and Section~\ref{sec:ot} develops closed-loop object-state estimation alongside object-aware human motion refinement. Finally, Section~\ref{sec:training} details the staged optimization curriculum and fixed-latency online inference protocol.
+
+\subsection{Problem Formulation and Framework Overview}
+\label{sec:formulation}
+
+\noindent\textbf{Task definition and coordinate systems.}
+At each discrete frame $t$ with sampling interval $\Delta t$, our system observes synchronized inertial streams from six body-worn IMUs---mounted on the pelvis (root), left and right lower legs, head, and left and right forearms---together with a single IMU rigidly attached to the manipulated object, without relying on external cameras or 3D object meshes. Let $\mathcal{W}$ denote a gravity-aligned global world coordinate frame, and let $\phi_{\mathrm{6D}}:\mathrm{SO}(3)\to\mathbb{R}^6$ denote the continuous 6D rotation representation. Following root-normalized inertial conventions~\cite{zhang2024dynamic}, the body IMU input $\mathbf{X}^{\mathrm{hum}}_t\in\mathbb{R}^{6\times 9}$ stacks pelvis-relative free accelerations and 6D orientations, while the pelvis orientation $R_P(t)\in\mathrm{SO}(3)$ maps body-local quantities into $\mathcal{W}$ to recover the world-frame orientation $R_{F,s}(t)\in\mathrm{SO}(3)$ and free acceleration $\mathbf{a}_{F,s}(t)\in\mathbb{R}^3$ of each forearm sensor $s\in\{L,R\}$. The object-mounted IMU provides world-frame free acceleration $\mathbf{a}_O(t)\in\mathbb{R}^3$ and orientation $R_O(t)\in\mathrm{SO}(3)$.
+
+Starting from a known initial state $\mathcal{S}_0=\{\theta_0,\allowbreak\mathbf{r}_0,\allowbreak R_O(0),\allowbreak\mathbf{p}_O(0),\allowbreak\mathbf{c}_0,\allowbreak\mathcal{V}_0\}$---specifying the initial body pose, world-frame root and object positions, object orientation, binary interaction state, and first-window velocity initializers $\mathcal{V}_0$ (pelvis-local sensor-joint velocities alongside world-frame hand and object velocities)---the system publishes at every frame $t$: (i)~the articulated SMPL body pose $\hat{\theta}_t$~\cite{Loper_Mahmood_Romero_Pons-Moll_Black_2015} and global root translation $\hat{\mathbf{r}}_t\in\mathbb{R}^3$; (ii)~the global object translation $\hat{\mathbf{p}}_O(t)\in\mathbb{R}^3$, which forms the 6-DoF object pose alongside $R_O(t)$; and (iii)~the probabilistic interaction state $\hat{\mathbf{c}}_t=(p_{L,t},p_{R,t},p_{m,t})\in[0,1]^3$, comprising left- and right-hand active contact probabilities $p_{L,t},p_{R,t}$ and the object-motion probability $p_{m,t}$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/pipeline.pdf}
+\caption{Overview of IMU-HOI++ (rendered meshes are illustrative only; no 3D object mesh is input). \textbf{(a)}~Online cascade over $W$ past/current frames and $D$ lookahead frames (dashed) from six body IMUs and one object IMU: orange arrows trace the internal closed-loop object state $\hat{\mathbf{p}}^{\mathrm{cl}}_O$, while blue denotes the published human motion $(\hat{\theta}_t,\hat{\mathbf{r}}_t)$ and hand-aligned object trajectory $\hat{\mathbf{p}}_O(t)$. \textbf{(b)}~Pose features $\mathbf{b}_t$ from five yaw-aligned body groups combine with IMU-regressed velocities $(\hat{\mathbf{v}}_{H,s},\hat{\mathbf{v}}_O)$ to infer factorized interaction probabilities $\hat{\mathbf{c}}_t$ via $p_s=p_m\,p_{s\mid m}$, regularized by training-only transition supervision (dashed). \textbf{(c)}~Five regime candidates are fused by modulating the physical prior $\boldsymbol{\pi}_t$ with learned gating logits $\mathbf{g}_t$ and a bimanual pair gate (dashed $\mathrm{B}$) to recursively update $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t)$ from $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-1)$.}
+\label{fig:pipeline}
+\end{figure*}
+
+\noindent\textbf{Framework overview and module dependencies.}
+Fig.~\ref{fig:pipeline}(a) illustrates the overall architecture. Our preliminary system, IMU-HOI~\cite{imuhoi2026}, inferred contact and velocity from raw inertial signals alone \emph{prior} to body pose reconstruction---leaving whole-body interaction cues unexploited---and predicted hand--object offsets in an open-loop manner without trajectory feedback. In contrast, IMU-HOI++ restructures the pipeline into a three-stage, pose-first closed-loop cascade: \emph{Human Motion Reconstruction} $\to$ \emph{Pose-Prior-Guided Interaction-State Inference} $\to$ \emph{Closed-Loop Object-State Estimation}:
+\begin{enumerate}
+\item \emph{Human motion reconstruction} (Section~\ref{sec:hp}) recovers baseline body rotations $\hat{\theta}^{\mathrm{base}}_t$ (superscript $\mathrm{base}$ denoting the baseline body-IMU reconstruction), global root translation $\hat{\mathbf{r}}^{\mathrm{base}}_t$, and global hand kinematic anchors $\hat{\mathbf{h}}_s(t)$ solely from $\mathbf{X}^{\mathrm{hum}}_t$.
+\item \emph{Pose-prior-guided interaction-state inference} (Fig.~\ref{fig:pipeline}(b); Section~\ref{sec:vc}) regresses short-horizon hand and object velocities from their respective IMU streams, and combines them with the reconstructed full-body motion and inertial cues to infer factorized interaction probabilities $\hat{\mathbf{c}}_t=(p_{L,t},p_{R,t},p_{m,t})$.
+\item \emph{Closed-loop object-state estimation} (Fig.~\ref{fig:pipeline}(c); Section~\ref{sec:ot}) fuses hand anchors, object inertial dynamics, and $\hat{\mathbf{c}}_t$ to recursively maintain an internal closed-loop object state $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t)$---binding the object to grasping hands during manipulation and anchoring it during rest---which reciprocally conditions \emph{object-aware human motion refinement} (Fig.~\ref{fig:pipeline}(a), right) to publish $(\hat{\theta}_t,\hat{\mathbf{r}}_t)$ and the hand-aligned object trajectory $\hat{\mathbf{p}}_O(t)$.
+\end{enumerate}
+Following the fixed-lookahead online sliding-window strategy of DIP~\cite{huang2018deep} (operating at 30\,fps with $W=60$ history frames and $D=10$ lookahead frames, incurring a 0.33\,s steady-state observation delay), the first two stages read the full buffer $[t-W+1,\,t+D]$ of $W$ past/current frames ending at $t$ plus $D$ future observations for bounded-delay temporal disambiguation, whereas object-state estimation steps causally up to frame $t$. Long-horizon context propagates across windows strictly via stored internal states, including unrefined baseline body kinematics and $\hat{\mathbf{p}}^{\mathrm{cl}}_O$ (Section~\ref{sec:online}).
+
+\subsection{Human Motion Reconstruction and Kinematic Anchoring}
+\label{sec:hp}
+
+\noindent\textbf{Part-based human motion reconstruction.}
+Our human motion reconstruction module adopts a regional kinematic design built upon DynaIP~\cite{zhang2024dynamic} and TransPose~\cite{yi2021transpose}. A global temporal encoder first summarizes full-body coordination from $\mathbf{X}^{\mathrm{hum}}_t$, after which three dedicated regional sub-networks (lower limbs, trunk, and upper limbs) estimate local sensor-joint velocities and reduced global joint rotations. Assembling these predicted rotations with measured IMU orientations on the SMPL kinematic tree yields the baseline full-body pose $\hat{\theta}^{\mathrm{base}}_t$. In parallel, global root translation $\hat{\mathbf{r}}^{\mathrm{base}}_t$ is estimated by blending two complementary velocity hypotheses via estimated foot-contact confidence: a lower-limb kinematic branch derived from support-foot stationary constraints, and a trunk-dynamics branch regressed from upper-body joint motion and pelvis/head inertial cues, integrated over time under a ground-floor constraint. Unlike IMU-HOI~\cite{imuhoi2026}, which co-fine-tunes its human pose estimator with downstream object losses, IMU-HOI++ pretrains the human motion module exclusively on human motion and keeps its parameters frozen, preventing noisy object-trajectory gradients from degrading baseline pose and root tracking.
+
+\noindent\textbf{Kinematic anchoring and modular interface.}
+Applying differentiable forward kinematics to $(\hat{\theta}^{\mathrm{base}}_t,\hat{\mathbf{r}}^{\mathrm{base}}_t)$ produces global 3D skeletal joint trajectories and left/right hand anchor positions $\hat{\mathbf{h}}_s(t)\in\mathbb{R}^3$ ($s\in\{L,R\}$), which provide world-space kinematic attachment points for hand--object reasoning. Complementing positional anchors---and unlike human motion reconstruction, which observes body IMUs alone (Fig.~\ref{fig:pipeline}(a))---downstream modules pair the world-frame forearm and object IMU orientations from the shared sensor bus to form the hand--object relative orientation:
+\begin{equation}
+B_s(t)=R_O(t)^{\top}R_{F,s}(t)\in\mathrm{SO}(3),
+\label{eq:relrot}
+\end{equation}
+which is directly observable from wearable sensors, invariant to global scene rotation and root drift, and nearly invariant under a wrist-stabilized rigid grasp while varying systematically during wrist articulation, in-hand adjustments, or release. Crucially, because downstream interaction-state and object-state modules depend on the human motion module \emph{solely} through reconstructed joint rotations $\hat{\theta}^{\mathrm{base}}_t$ and root translation $\hat{\mathbf{r}}^{\mathrm{base}}_t$ rather than internal network states, this kinematic interface allows any off-the-shelf sparse-IMU pose estimator to serve as a drop-in backbone.
+
+\subsection{Pose-Prior-Guided Interaction-State Inference}
+\label{sec:vc}
+
+Local inertial signals alone cannot uniquely identify manipulation regimes: similar object accelerations arise across unimanual carrying, bimanual support, and passive post-release settling, while forearm IMUs respond strongly during non-contact locomotion. Whole-body human kinematics resolve this agency and phase ambiguity by providing anticipatory postural cues prior to object acceleration, sustained load-bearing adaptations during active manipulation, and controlled lowering kinematics around release.
+
+To exploit this complementarity, our pose-prior-guided interaction-state inference module (Fig.~\ref{fig:pipeline}(b)) couples local inertial dynamics with a learned whole-body kinematic prior. Alongside two causal velocity encoders initialized from window-start velocities---one regressing world-frame hand velocities $\hat{\mathbf{v}}_{H,s}(t)$ from $\mathbf{X}^{\mathrm{hum}}_t$ and the other regressing short-horizon object velocity $\hat{\mathbf{v}}_O(t)$ from the object IMU---the module infers interaction states via motion-conditioned contact factorization (Section~\ref{sec:vc_fact}) guided by a transition-aware whole-body pose representation (Section~\ref{sec:vc_pose}).
+
+\subsubsection{Motion-Conditioned Contact Factorization}
+\label{sec:vc_fact}
+
+Let $m_t\in\{0,1\}$ indicate whether the object undergoes rigid-body translational or rotational motion at frame $t$, and let $c_{s,t}\in\{0,1\}$ denote active manipulative contact of hand $s\in\{L,R\}$ on a moving object ($c_{s,t}=0$ during static rest $m_t=0$). Because hand contact drives object pose evolution only while the object is in motion---whereas a stationary object ($m_t=0$) undergoes zero displacement regardless of hand proximity---we parameterize marginal hand-contact probability $p_{s,t}=P(c_{s,t}=1)$ via motion-conditioned factorization:
+\begin{equation}
+p_{s,t}=p_{m,t}\,p_{s\mid m,t},\qquad s\in\{L,R\},
+\label{eq:vc_factor}
+\end{equation}
+where $p_{m,t}=P(m_t=1)$ is the object-motion probability and $p_{s\mid m,t}=P(c_{s,t}=1\mid m_t=1)$ is the conditional probability that hand $s$ actively manipulates the moving object.
+
+This factorization aligns each sub-problem with its primary source of physical observability:
+\begin{itemize}
+\item \emph{Object-motion estimation ($p_{m,t}$):} A bounded-lookahead window encoder processes the object IMU, forearm IMUs, multi-scale object rotational/translational intensity summaries, and the whole-body interaction pose encoding $\mathbf{b}_t$ (Section~\ref{sec:vc_pose}) to predict $p_{m,t}$. Because Eq.~\eqref{eq:vc_factor} enforces $p_{s,t}\le p_{m,t}$ (shaded upper envelope over marginal curves $L,R$ in Fig.~\ref{fig:pipeline}(b), right), high-confidence object stationarity ($p_{m,t}\to 0$) immediately suppresses spurious contact predictions on both hands.
+\item \emph{Conditional hand attribution ($p_{s\mid m,t}$):} A causal temporal encoder disambiguates active hand agency conditioned on the same inertial and pose inputs, regressed velocities $(\hat{\mathbf{v}}_{H,s},\hat{\mathbf{v}}_O)$, hand anchor kinematics (velocities and accelerations of $\hat{\mathbf{h}}_s$), and rotation-invariant hand--object coupling cues aggregated over local windows within the $D$-frame lookahead. Specifically, unimanual coupling is captured by the angular rate of $B_s(t)$ in Eq.~\eqref{eq:relrot} and the forearm--object acceleration discrepancy $\lVert\mathbf{a}_{F,s}(t)-\mathbf{a}_O(t)\rVert$, while bimanual coordination is captured by the inter-hand distance $\lVert\hat{\mathbf{h}}_L(t)-\hat{\mathbf{h}}_R(t)\rVert$, its temporal derivative, relative inter-hand speed, and relative forearm angular rate.
+\end{itemize}
+Both encoders initialize their recurrent states from the given or stored window-start interaction state. Furthermore, the resulting triplet $(p_{L,t},p_{R,t},p_{m,t})$ directly parameterizes the downstream four-way physical fusion prior in Section~\ref{sec:ot_fusion}.
+
+Supervision jointly optimizes both probabilistic factors and their marginal product via binary cross-entropy ($\mathrm{BCE}$):
+\begin{multline}
+\mathcal{L}_{\mathrm{con}}=\mathrm{BCE}(p_m,m)+\frac{\lambda_{\mathrm{mar}}}{2}\sum_{s\in\{L,R\}}\mathrm{BCE}(p_s,c_s)\\
++\frac{\sum_{t,s}m_t\,w_{s,t}\,\mathrm{BCE}\big(p_{s\mid m,t},\,c_{s,t}\big)}{\sum_{t,s}m_t\,w_{s,t}},
+\label{eq:vc_con}
+\end{multline}
+where $\lambda_{\mathrm{mar}}>0$ calibrates the marginal product in Eq.~\eqref{eq:vc_factor}. The conditional loss is evaluated on moving frames ($m_t=1$) with class-aware sample weights $w_{s,t}$ that emphasize \emph{hard negatives}---frames in which the object moves passively without hand contact ($m_t=1,\,c_{L,t}=c_{R,t}=0$), where $p_{m,t}$ cannot suppress false positives and accurate rejection relies entirely on $p_{s\mid m,t}$.
+
+\subsubsection{Pose-Conditioned Interaction Encoding and Transition Supervision}
+\label{sec:vc_pose}
+
+\noindent\textbf{Heading-invariant anatomical pose encoding.}
+To extract whole-body interaction semantics without overfitting to global walking direction or absolute room coordinates, the pose encoder transforms all reconstructed skeletal quantities into the instantaneous pelvis yaw-aligned heading frame $Y_t\in\mathrm{SO}(3)$. Reflecting the coordinated biomechanics of whole-body manipulation, the body is partitioned into five anatomical groups: left arm, right arm, torso, left leg, and right leg. Within each group, heading-aligned 6D joint rotations, root-relative joint velocities and smoothed accelerations, and heading-aligned root velocity are independently normalized across modalities so high-frequency accelerations do not overwhelm postural cues. Dedicated causal encoders extract intra-group motion dynamics, which are subsequently aggregated across all five anatomical groups by a bounded-lookahead temporal encoder over the window to form the frame-wise interaction pose representation $\mathbf{b}_t$.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{Figures/transition_supervision.pdf}
+  \vspace{-2.2mm}
+  \caption{Training-only transition supervision on $\mathbf{b}_t$ over a pick-and-place lifecycle (shown for one channel $c_t\in[t_{\mathrm{start}},t_{\mathrm{end}}]$). From body kinematics alone (object unseen), \textbf{1)}~the \emph{endpoint head} supervises onset/release heatmaps ($\mathcal{L}_{\mathrm{end}}$), boundary ordering ($\mathcal{L}_{\mathrm{ord}}$), and state consistency between decoded $\kappa_t$ (solid) and $p_t$ ($\mathcal{L}_{\mathrm{ec}}$, dashed); \textbf{2)}~the \emph{anticipation head} ($\mathcal{L}_{\mathrm{ant}}$) predicts $\Delta k$-frame pre-transition windows (solid curves vs.\ dashed targets).}
+  \label{fig:transition_supervision}
+  \vspace{-2.0mm}
+\end{figure}
+
+\noindent\textbf{Training-only transition supervision.}
+If $\mathbf{b}_t$ is supervised solely through Eq.~\eqref{eq:vc_con} alongside strong inertial inputs, the contact networks tend to rely predominantly on instantaneous IMU spikes, leaving $\mathbf{b}_t$ weakly structured around transition boundaries---for instance, pre-lift stooping where $\mathbf{a}_O\approx\mathbf{0}$ or post-release retraction while residual object settling persists (Fig.~\ref{fig:transition_supervision}, top). We therefore attach two training-supervised auxiliary heads (dashed inset in Fig.~\ref{fig:pipeline}(b); tracks 1--2 in Fig.~\ref{fig:transition_supervision}) exclusively to $\mathbf{b}_t$ across the six transition channels (onsets $t_{\mathrm{start}}$ and last active frames $t_{\mathrm{end}}$ of left contact, right contact, and object motion):
+\begin{enumerate}
+\item \emph{Transition endpoint head:} A causal decoder predicts boundary probability heatmaps $\hat{\mathbf{e}}_t=(\hat{\mathbf{e}}^{\mathrm{start}}_t,\hat{\mathbf{e}}^{\mathrm{end}}_t)\in[0,1]^6$ marking interaction starts and ends. For each channel, it is trained with three complementary terms: (a)~a focal loss~\cite{lin2017focal} $\mathcal{L}_{\mathrm{end}}$ against Gaussian-smoothed ground-truth boundary targets; (b)~a soft window-level ordering penalty $\mathcal{L}_{\mathrm{ord}}=\mathrm{ReLU}(\bar{t}_{\mathrm{start}}-\bar{t}_{\mathrm{end}})$ on expected boundary centroids $\bar{t}=\sum_t t\,\hat{e}_t/\sum_t\hat{e}_t$ over active channels; and (c)~an endpoint-to-frame consistency loss $\mathcal{L}_{\mathrm{ec}}$ that recursively decodes state probabilities for $t>t_0$ from the window-start state $\kappa_{t_0}=c_{t_0}$ via
+\begin{equation}
+\kappa_t=\kappa_{t-1}\big(1-\hat{e}^{\mathrm{end}}_{t-1}\big)+(1-\kappa_{t-1})\,\hat{e}^{\mathrm{start}}_t
+\label{eq:ec_rec}
+\end{equation}
+and minimizes $\mathrm{BCE}\big(\kappa_t,\,\mathrm{sg}(p_t)\big)$ against unidirectional stop-gradient frame predictions $p_t\in\{p_{L,t},p_{R,t},p_{m,t}\}$, enforcing temporal consistency between boundary events and frame-wise contact states without backpropagating auxiliary errors directly into the contact classifiers.
+\item \emph{Transition anticipation head:} A point-wise projection head predicts scores $\hat{\mathbf{a}}_t\in[0,1]^6$ indicating for each channel whether a transition occurs within the upcoming horizon $(t,\,t+\Delta k]$ (dashed binary targets vs.\ solid prediction curves in Fig.~\ref{fig:transition_supervision}, bottom). Supervised by a focal loss $\mathcal{L}_{\mathrm{ant}}$ in conjunction with bounded-lookahead pose encoding, this objective structures $\mathbf{b}_t$ across preparatory whole-body kinematics, such as stooping prior to lifting and decelerating prior to release.
+\end{enumerate}
+Both auxiliary heads serve strictly as training-time representation regularizers; their outputs are unused during online inference.
+
+\subsection{Closed-Loop Object-State Estimation}
+\label{sec:ot}
+
+Over extended interactions, an object transitions repeatedly among static placement, unimanual carrying, bimanual manipulation, in-hand regrasping, and brief unheld motion. Because available motion constraints differ across these regimes---kinematic hand attachment during grasps, zero displacement at rest, and velocity propagation during free motion---open-loop fusion without state feedback accumulates drift across transitions. Without assuming any object mesh, our closed-loop object-state estimation module (Fig.~\ref{fig:pipeline}(c)) recursively maintains a persistent internal closed-loop object state $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t)$ by unifying multi-source motion candidates (Section~\ref{sec:ot_base}), physical-prior-guided adaptive expert fusion (Section~\ref{sec:ot_fusion}), and persistent object-state modeling (Section~\ref{sec:ot_state}), and reciprocally refines the published human and object outputs (Section~\ref{sec:refine}).
+
+\subsubsection{Multi-Source Object Motion Candidate Formulation}
+\label{sec:ot_base}
+
+Under a quasi-rigid grasp by hand $s\in\{L,R\}$, the relative offset $\mathbf{d}_s$ from hand anchor $\mathbf{h}_s(t)$ to the object center remains constant in the object's local coordinate frame~\cite{imuhoi2026}:
+\begin{equation}
+\mathbf{p}_O(t)=\mathbf{h}_s(t)+R_O(t)\,\mathbf{d}_s.
+\label{eq:quasirigid}
+\end{equation}
+In the absence of object geometry, we parameterize $\mathbf{d}_s\approx\hat{\mathbf{u}}_s(t)\,\hat{\ell}_s(t)$ in the object frame via a unit direction $\hat{\mathbf{u}}_s(t)\in\mathbb{S}^2$ and positive reach length $\hat{\ell}_s(t)>0$.
+
+To cover all physical interaction regimes within a unified estimation space, the object-state module constructs five candidate object positions at frame $t$ (top row of Fig.~\ref{fig:pipeline}(c)) from hand anchors $\hat{\mathbf{h}}_s(t)$, object orientation $R_O(t)$, regressed object velocity $\hat{\mathbf{v}}_O(t)$, and the previous closed-loop state $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-1)$:
+\begin{equation}
+\begin{aligned}
+\hat{\mathbf{p}}^{\mathrm{FK},s}(t)&=\hat{\mathbf{h}}_s(t)+R_O(t)\,\hat{\mathbf{u}}_s(t)\,\hat{\ell}_s(t),\quad s\in\{L,R\},\\
+\hat{\mathbf{p}}^{\mathrm{B}}(t)&=\hat{\mathbf{m}}(t)+R_O(t)\,\hat{\mathbf{d}}_{\mathrm{B}}(t),\\
+\hat{\mathbf{p}}^{\mathrm{I}}(t)&=\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-1)+\hat{\mathbf{v}}_O(t)\,\Delta t,\\
+\hat{\mathbf{p}}^{\mathrm{S}}(t)&=\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-1),
+\end{aligned}
+\label{eq:cand_base}
+\end{equation}
+where $\hat{\mathbf{m}}(t)=\tfrac{1}{2}\big(\hat{\mathbf{h}}_L(t)+\hat{\mathbf{h}}_R(t)\big)$ is the inter-hand midpoint. Here, $\hat{\mathbf{p}}^{\mathrm{FK},L}(t)$ and $\hat{\mathbf{p}}^{\mathrm{FK},R}(t)$ represent unimanual forward-kinematic (FK) hypotheses; $\hat{\mathbf{p}}^{\mathrm{B}}(t)$ represents a bimanual kinematic hypothesis parameterized by a midpoint-relative object-frame offset $\hat{\mathbf{d}}_{\mathrm{B}}(t)\in\mathbb{R}^3$ for two-handed holds; $\hat{\mathbf{p}}^{\mathrm{I}}(t)$ propagates the state via short-horizon inertial velocity during unheld motion; and $\hat{\mathbf{p}}^{\mathrm{S}}(t)$ anchors the object in place during static rest. Whereas the unimanual FK experts and gating head additionally receive closed-loop feedback from $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-1)$, the bimanual hypothesis remains feedback-free to avoid inheriting drift (orange arrows in Fig.~\ref{fig:pipeline}(c); Section~\ref{sec:ot_state}).
+
+At each step, the module's recurrent predictors observe a shared context vector $\mathbf{x}_t$ assembling object inertial measurements and incremental rotation, $\hat{\mathbf{v}}_O(t)$, $\hat{\mathbf{c}}_t=(p_{L,t},p_{R,t},p_{m,t})$, world-frame hand anchors $\hat{\mathbf{h}}_s(t)$, pelvis-relative forearm IMUs, forearm--object rotational descriptors (Section~\ref{sec:ot_state}), and cross-window reach quantiles $\Lambda\in\mathbb{R}^{2\times 3}$. Because hand-to-center distance reflects persistent object scale beyond a single sliding window, $\Lambda$ summarizes empirical distance quantiles of $\lVert\hat{\mathbf{p}}^{\mathrm{cl}}_O(t')-\hat{\mathbf{h}}_s(t')\rVert_2$ accumulated over confident contact frames $t'$ in the stored closed-loop history (falling back to the window-start distance before sufficient contact history is observed). At window start $t_0$, each recurrent predictor initializes its hidden state from the window-start hand--object directions and distances, given or stored interaction state, initial relative rotations $B_s(t_0)$, and $\Lambda$.
+
+\subsubsection{Physical-Prior-Guided Adaptive Expert Fusion}
+\label{sec:ot_fusion}
+
+Even with informative contact probabilities, instantaneous candidate reliability varies dynamically with upper-limb reconstruction errors, grasp transitions, and inertial noise. Conversely, an unconstrained learned gate easily degenerates into over-weighting smooth inertial integration, sacrificing kinematic anchoring. We therefore couple decoupled per-hand kinematic experts with a learned gate constrained by a contact-derived physical prior.
+
+\noindent\textbf{Decoupled per-hand FK experts.}
+The object-state module employs three causal recurrent heads with independent parameters and hidden states: a left-hand FK expert predicting $(\hat{\mathbf{u}}_L,\hat{\ell}_L)$, a right-hand FK expert predicting $(\hat{\mathbf{u}}_R,\hat{\ell}_R)$, and a gating head predicting four regime logits $\mathbf{g}_t\in\mathbb{R}^4$. Decoupling the two kinematic experts prevents grasp adaptation, release, or free-swing motion of one hand from corrupting the recurrent grasp memory of the other.
+
+\noindent\textbf{Contact-derived physical prior and adaptive gating.}
+Recovering conditional hand-contact probabilities from the factorized interaction output in Eq.~\eqref{eq:vc_factor} via $\bar{p}_{s,t}=\mathrm{clip}(p_{s,t}/p_{m,t},0,1)$, we construct a four-way physical regime score vector over $(\hat{\mathbf{p}}^{\mathrm{FK},L},\allowbreak\hat{\mathbf{p}}^{\mathrm{FK},R},\allowbreak\hat{\mathbf{p}}^{\mathrm{I}},\allowbreak\hat{\mathbf{p}}^{\mathrm{S}})$ (bottom left of Fig.~\ref{fig:pipeline}(c)):
+\begin{equation}
+\boldsymbol{\pi}_t\propto\big[\,p_{L,t},\ \ p_{R,t},\ \ p_{m,t}(1-\bar{p}_{L,t})(1-\bar{p}_{R,t}),\ \ 1-p_{m,t}\,\big],
+\label{eq:prior}
+\end{equation}
+normalized to unit sum. Physically, $\boldsymbol{\pi}_t$ assigns weight to the grasping hand(s) during active manipulation, to inertial propagation during unheld motion, and to the static anchor during rest. The gating head multiplicatively modulates $\boldsymbol{\pi}_t$ in log space:
+\begin{equation}
+\mathbf{w}_t=\mathrm{softmax}\!\Big(\frac{\mathbf{g}_t+\beta\log\boldsymbol{\pi}_t}{\tau}\Big),
+\label{eq:gate}
+\end{equation}
+where $\beta,\tau>0$ govern prior adherence and softmax temperature, yielding $w_{t,k}\propto\pi_{t,k}^{\beta/\tau}\exp(g_{t,k}/\tau)$. Regimes excluded by the physical prior ($\pi_{t,k}\approx 0$) remain strongly suppressed, curbing dead-reckoning drift during rest or confident grasps, while $\mathbf{g}_t$ dynamically re-weights active hypotheses according to instantaneous kinematic--inertial consistency. Near initialization ($\mathbf{g}_t\approx\mathbf{0}$, with $\beta=\tau$), $\mathbf{w}_t$ recovers $\boldsymbol{\pi}_t$; during training, the gate adapts purely from downstream trajectory losses without heuristic weight supervision.
+
+\noindent\textbf{Fused hand--object interaction supervision.}
+To align expert predictions and gating decisions directly with grasp fidelity, let $\mathcal{C}_s$ denote ground-truth contact frames for hand $s$ and $\mathbf{h}_s(t)$ the ground-truth hand anchors. We penalize the relative hand--object discrepancy of the fused closed-loop state:
+\begin{equation}
+\mathcal{L}_{\mathrm{fus},s}=\frac{1}{|\mathcal{C}_s|}\sum_{t\in\mathcal{C}_s}\big\lVert\big(\hat{\mathbf{p}}^{\mathrm{cl}}_O(t)-\hat{\mathbf{h}}_s(t)\big)-\big(\mathbf{p}_O(t)-\mathbf{h}_s(t)\big)\big\rVert_2,
+\label{eq:hoifused}
+\end{equation}
+propagating end-to-end gradients through $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t)$ to both FK experts, the adaptive gate, and all persistent state-modeling mechanisms below.
+
+\subsubsection{Persistent Object-State Modeling and Closed-Loop Update}
+\label{sec:ot_state}
+
+Whereas Section~\ref{sec:ot_fusion} resolves instantaneous regime weighting, open-loop predictors remain blind to the evolving fused trajectory, leading to spatial discontinuities at grasp transitions and inter-limb divergence during two-handed holds. Persistent object-state modeling closes this loop into a unified state-evolution process across consecutive frames and interaction regimes.
+
+\noindent\textbf{Closed-loop feedback and rotational slip cues.}
+Let $\mathbf{o}_s(t)=R_O(t)^{\top}\big(\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-1)-\hat{\mathbf{h}}_s(t)\big)$ denote the previous closed-loop object offset from hand $s$ in the current object frame. At each step, all three recurrent heads (left-hand FK, right-hand FK, and gating; orange feedback paths in Fig.~\ref{fig:pipeline}(c)) receive a closed-loop feedback vector
+\begin{multline}
+\mathbf{z}_t=\big[\,\mathbf{o}_L(t),\ \mathbf{o}_R(t),\\
+R_O(t)^{\top}\big(\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-1)-\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-2)\big),\ \tilde{\mathbf{w}}_{t-1}\,\big],
+\label{eq:feedback}
+\end{multline}
+injected into $\mathbf{x}_t$ through a zero-initialized residual projection so training starts from the open-loop predictor while enabling each FK expert to maintain spatial continuity with---or actively correct---the fused state. Because a wrist-stabilized grasp keeps $\mathbf{d}_s$ and $B_s(t)$ in Eq.~\eqref{eq:relrot} nearly constant whereas rotational slip or regrasping alters $B_s(t)$, $\mathbf{x}_t$ simultaneously incorporates the rotational descriptor
+\begin{multline}
+\boldsymbol{\beta}_s(t)=\big[\,\phi_{\mathrm{6D}}\big(B_s(t)\big),\ \phi_{\mathrm{6D}}\big(B_s(t-1)^{\top}B_s(t)\big),\\
+\phi_{\mathrm{6D}}\big(B_s(t_0)^{\top}B_s(t)\big),\ \angle\big(B_s(t_0)^{\top}B_s(t)\big)\,\big],
+\label{eq:beta}
+\end{multline}
+allowing the experts to preserve grasp offsets under stable coupling and adapt them upon relative rotation from window start $t_0$.
+
+\noindent\textbf{Bimanual geometric closure.}
+During bimanual manipulation, independent upper-limb errors can pull $\hat{\mathbf{p}}^{\mathrm{FK},L}(t)$ and $\hat{\mathbf{p}}^{\mathrm{FK},R}(t)$ apart. To enforce geometric closure across both arms without inheriting closed-loop feedback drift, a causal bimanual encoder predicts the midpoint-relative offset $\hat{\mathbf{d}}_{\mathrm{B}}(t)$ in Eq.~\eqref{eq:cand_base} solely from object-frame pair kinematics---the inter-hand vector $R_O(t)^{\top}(\hat{\mathbf{h}}_R(t)-\hat{\mathbf{h}}_L(t))$, its norm and temporal increment, root-relative hand positions, $R_O(t)$, $B_L(t),B_R(t)$, object and forearm accelerations, and $\hat{\mathbf{c}}_t$. Whenever two-handed contact is active ($\min(p_{L,t},p_{R,t})\ge\tau_{\mathrm{bi}}$), a pair gate $h_\psi$ blends this bimanual anchor via
+\begin{equation}
+\eta_t=\sigma\!\big(h_\psi(\bar{\mathbf{s}}^{\mathrm{FK}}_t,\ \mathbf{s}^{\mathrm{B}}_t,\ \boldsymbol{\xi}_t)\big),
+\label{eq:pair}
+\end{equation}
+and sets $\eta_t=0$ otherwise, conditioned on the mean FK-expert state $\bar{\mathbf{s}}^{\mathrm{FK}}_t$, the bimanual encoder state $\mathbf{s}^{\mathrm{B}}_t$, and consistency cues $\boldsymbol{\xi}_t$ (the object-frame discrepancy between $\hat{\mathbf{p}}^{\mathrm{FK},L}(t)$ and $\hat{\mathbf{p}}^{\mathrm{FK},R}(t)$, the deviation of $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t-1)$ from $\hat{\mathbf{p}}^{\mathrm{B}}(t)$, their norms, and $\min(p_{L,t},p_{R,t})$). Combining $\eta_t$ with the four-way softmax output $\mathbf{w}_t=[w_{L,t},w_{R,t},w_{\mathrm{I},t},w_{\mathrm{S},t}]$ yields five-way weights $\boldsymbol{\omega}_t=(\omega_{L,t},\omega_{R,t},\omega_{\mathrm{B},t},\omega_{\mathrm{I},t},\omega_{\mathrm{S},t})$ with $\omega_{\mathrm{B},t}=\eta_t$ and $\omega_{k,t}=(1-\eta_t)w_{k,t}$ for $k\in\{L,R,\mathrm{I},\mathrm{S}\}$ (five-bar \emph{Weights} panel in Fig.~\ref{fig:pipeline}(c)), which fold symmetrically into four effective regime weights $\tilde{\mathbf{w}}_t$ and bimanual-regularized hand candidates $\tilde{\mathbf{p}}^{\mathrm{FK},s}(t)$:
+\begin{equation}
+\begin{aligned}
+\tilde{w}_{s,t}&=\omega_{s,t}+\tfrac{1}{2}\omega_{\mathrm{B},t},\\
+\tilde{\mathbf{p}}^{\mathrm{FK},s}(t)&=\frac{\omega_{s,t}\,\hat{\mathbf{p}}^{\mathrm{FK},s}(t)+\tfrac{1}{2}\omega_{\mathrm{B},t}\,\hat{\mathbf{p}}^{\mathrm{B}}(t)}{\omega_{s,t}+\tfrac{1}{2}\omega_{\mathrm{B},t}},
+\end{aligned}
+\label{eq:fold}
+\end{equation}
+for $s\in\{L,R\}$, while $\tilde{w}_{k,t}=\omega_{k,t}$ for $k\in\{\mathrm{I},\mathrm{S}\}$ (setting $\tilde{\mathbf{p}}^{\mathrm{FK},s}(t)=\hat{\mathbf{p}}^{\mathrm{FK},s}(t)$ when $\tilde{w}_{s,t}=0$).
+
+\noindent\textbf{Quiescent rest locking and contact filtering.}
+To suppress accelerometer bias drift during quiescent rest and arm-chain jitter during sustained holds, frames whose $\Delta\tau_s$-frame object rotational change and peak free-acceleration norm fall below $(\tau_{\mathrm{rot}},\tau_{\mathrm{acc}})$ set $\tilde{\mathbf{w}}_t=(0,0,0,1)$ to select the static anchor $\hat{\mathbf{p}}^{\mathrm{S}}(t)$, while across hysteresis-gated contact intervals $(\tau_{\mathrm{on}},\tau_{\mathrm{off}})$, $\tilde{\mathbf{p}}^{\mathrm{FK},s}(t)$ is lightly filtered into $\mathbf{x}_s(t)$ by a persistent constant-gain position--velocity tracker $(\alpha_{\mathrm{f}},\beta_{\mathrm{f}})$ with state $(\mathbf{x}_s,\dot{\mathbf{x}}_s)$ (resetting to $(\tilde{\mathbf{p}}^{\mathrm{FK},s}(t),\mathbf{0})$ outside active contact). Summarized by the $\Sigma$ fusion node in Fig.~\ref{fig:pipeline}(c), the internal closed-loop object state updates recursively via
+\begin{equation}
+\hat{\mathbf{p}}^{\mathrm{cl}}_O(t)=\sum_{s\in\{L,R\}}\tilde{w}_{s,t}\,\mathbf{x}_s(t)+\tilde{w}_{\mathrm{I},t}\,\hat{\mathbf{p}}^{\mathrm{I}}(t)+\tilde{w}_{\mathrm{S},t}\,\hat{\mathbf{p}}^{\mathrm{S}}(t),
+\label{eq:published}
+\end{equation}
+closing the temporal loop for frame $t+1$ through Eqs.~\eqref{eq:cand_base} and~\eqref{eq:feedback} while updating the reach quantiles $\Lambda$.
+
+\subsubsection{Object-Aware Human Motion Refinement}
+\label{sec:refine}
+
+Because baseline human kinematics $(\hat{\theta}^{\mathrm{base}}_t,\hat{\mathbf{r}}^{\mathrm{base}}_t)$ are reconstructed from body IMUs alone, the localized object trajectory and inferred interaction regimes impose additional closed-chain spatial constraints across grasping limbs and global root translation. Let $\hat{\mathbf{q}}^{\mathrm{base}}_t=\phi_{\mathrm{6D}}(\hat{\theta}^{\mathrm{base}}_t)$ denote the baseline 6D joint rotations. Conditioned on $(\hat{\mathbf{q}}^{\mathrm{base}}_t,\hat{\mathbf{r}}^{\mathrm{base}}_t)$ together with stop-gradient interaction features $(\hat{\mathbf{p}}^{\mathrm{cl}}_O(t),\allowbreak\hat{\mathbf{v}}_O(t),\allowbreak\tilde{\mathbf{w}}_t,\allowbreak\hat{\mathbf{c}}_t,\allowbreak\hat{\mathbf{h}}_L(t),\allowbreak\hat{\mathbf{h}}_R(t))$---detached so human-motion losses do not perturb upstream interaction or object-state predictors---a causal recurrent refinement head (Fig.~\ref{fig:pipeline}(a), right) predicts zero-initialized additive residuals $(\Delta\mathbf{q}_t,\Delta\mathbf{r}_t)$:
+\begin{equation}
+\hat{\theta}_t=\mathrm{orth}\!\big(\hat{\mathbf{q}}^{\mathrm{base}}_t+\Delta\mathbf{q}_t\big),\qquad \hat{\mathbf{r}}_t=\hat{\mathbf{r}}^{\mathrm{base}}_t+\Delta\mathbf{r}_t,
+\label{eq:refine}
+\end{equation}
+where $\mathrm{orth}(\cdot)$ maps refined 6D joint representations back onto $\mathrm{SO}(3)$, and forward kinematics updates the global skeletal joints and refined hand anchors $\hat{\mathbf{h}}^{\mathrm{ref}}_s(t)$. To preserve grasp alignment with the refined hands in the published output, each tracked hand term is shifted by $\hat{\mathbf{h}}^{\mathrm{ref}}_s(t)-\hat{\mathbf{h}}_s(t)$ while chaining the inertial and static terms on $\hat{\mathbf{p}}_O(t-1)$ from $\mathbf{p}_O(0)$:
+\begin{multline}
+\hat{\mathbf{p}}_O(t)=\sum_{s\in\{L,R\}}\tilde{w}_{s,t}\big(\mathbf{x}_s(t)+\hat{\mathbf{h}}^{\mathrm{ref}}_s(t)-\hat{\mathbf{h}}_s(t)\big)\\
++\tilde{w}_{\mathrm{I},t}\big(\hat{\mathbf{p}}_O(t-1)+\hat{\mathbf{v}}_O(t)\,\Delta t\big)+\tilde{w}_{\mathrm{S},t}\,\hat{\mathbf{p}}_O(t-1).
+\label{eq:output}
+\end{multline}
+Both $(\hat{\theta}_t,\hat{\mathbf{r}}_t)$ and $\hat{\mathbf{p}}_O(t)$ follow an output-only readout (blue in Fig.~\ref{fig:pipeline}(a)): closed-loop feedback in Eq.~\eqref{eq:feedback}, reach quantiles $\Lambda$, and all cross-window module initializers exclude $(\hat{\theta}_t,\hat{\mathbf{r}}_t,\hat{\mathbf{p}}_O(t))$, reading stored baseline kinematics, velocities, contacts, filter states, and $\hat{\mathbf{p}}^{\mathrm{cl}}_O$ instead to avoid mutual human--object error amplification over long horizons.
+
+\subsection{Training Strategy and Fixed-Latency Online Inference}
+\label{sec:training}
+
+\subsubsection{Staged Optimization and Curriculum}
+\label{sec:schedule}
+
+Because interaction-state inference depends on reconstructed whole-body motion and object-state estimation unrolls a recursive state loop conditioned on upstream predictions, naive joint training from scratch suffers from non-stationary inputs and exposure bias. We optimize the framework progressively on $W$-frame windows initialized from ground-truth window-start states:
+
+\noindent\textbf{Stage I (Human motion pretraining).}
+The human motion module is trained on human inertial sequences using standard joint rotation/position, regional velocity, foot-contact, and root velocity/translation losses~\cite{yi2021transpose,zhang2024dynamic,imuhoi2026}, and remains frozen thereafter.
+
+\noindent\textbf{Stage II (Interaction-state learning).}
+Atop the frozen human motion module, the interaction-state module minimizes
+\begin{equation}
+\mathcal{L}_{\mathrm{int}}=\mathcal{L}_{\mathrm{vel}}+\mathcal{L}_{\mathrm{con}}+\mathcal{L}_{\mathrm{end}}+\lambda_{\mathrm{aux}}\big(\mathcal{L}_{\mathrm{ord}}+\mathcal{L}_{\mathrm{ec}}+\mathcal{L}_{\mathrm{ant}}\big),
+\label{eq:vc_loss}
+\end{equation}
+where $\mathcal{L}_{\mathrm{vel}}$ supervises hand and object velocity regression. First, the inertial velocity encoders are trained under $\mathcal{L}_{\mathrm{vel}}$ with stochastic Gaussian perturbations injected into initial velocities to build robustness against imperfect online initializers, and are then frozen. Second, the pose encoders, factorized contact networks, and auxiliary transition heads are trained under the remaining terms while linearly annealing upstream body kinematics from ground truth to baseline reconstructions via a scheduled-sampling curriculum.
+
+\noindent\textbf{Stage III (Closed-loop object estimation and refinement).}
+With the human motion and interaction-state modules frozen, the object-state and refinement module runs its closed-loop recursion freely across all $W$ window frames with full backpropagation through time, minimizing:
+\begin{equation}
+\mathcal{L}_{\mathrm{obj}}=\mathcal{L}_{\mathrm{traj}}+\sum_{s\in\{L,R\}}\mathcal{L}_{\mathrm{exp},s}+\mathcal{L}_{\mathrm{biman}}+\mathcal{L}_{\mathrm{ref}},
+\label{eq:ot_loss}
+\end{equation}
+comprising closed-loop trajectory position and finite-difference velocity losses ($\mathcal{L}_{\mathrm{traj}}$), per-hand offset geometry ($\hat{\mathbf{u}}_s,\hat{\ell}_s,\Delta\hat{\ell}_s$, Euclidean offset $\hat{\mathbf{u}}_s\hat{\ell}_s$) plus fused hand--object consistency in Eq.~\eqref{eq:hoifused} over $\mathcal{C}_s$ ($\mathcal{L}_{\mathrm{exp},s}$), midpoint offset $\hat{\mathbf{d}}_{\mathrm{B}}$ and bimanual hand--object consistency over $\mathcal{C}_L\cap\mathcal{C}_R$ ($\mathcal{L}_{\mathrm{biman}}$), and refined pose/root regression losses ($\mathcal{L}_{\mathrm{ref}}$). To preserve cross-module coherence under scheduled sampling, a single Bernoulli draw per window governs the ground-truth-to-prediction transition jointly across the entire three-stage cascade so predicted contacts are never paired with ground-truth hands, while $\Lambda$ is simulated from contact prefixes with stochastic distance noise and per-hand dropout.
+
+\noindent\textbf{Stage IV (Interaction--object joint fine-tuning).}
+Finally, the interaction-state and object-state modules are jointly fine-tuned under $\mathcal{L}_{\mathrm{int}}+\mathcal{L}_{\mathrm{obj}}$ at a reduced learning rate while keeping the human motion module frozen and re-running the input curriculum, allowing contact transitions and short-horizon velocities to co-adapt directly to closed-loop fusion without disturbing baseline human pose quality.
+
+\subsubsection{Fixed-Latency Online Inference}
+\label{sec:online}
+
+Online streaming begins with a single warm-up pass over $[0,W+D)$ from $\mathcal{S}_0$ to store initial internal states and publish frames $0,\dots,W-1$. Thereafter, each frame $t\ge W$ is estimated upon receiving sensor frame $t+D$ over the $(W+D)$-frame sliding buffer $[t_0,t+D]$ with $t_0=t-W+1$ (Fig.~\ref{fig:pipeline}(a), top; Algorithm~\ref{alg:online}), incurring a fixed lookahead observation delay of $D\Delta t$ and constant per-frame complexity regardless of sequence duration.
+
+\begin{algorithm}[t]
+\caption{Fixed-latency online inference of IMU-HOI++}
+\label{alg:online}
+\KwIn{Streaming IMUs; initial state $\mathcal{S}_0$; history length $W$; lookahead $D$}
+\KwOut{Published human motion $(\hat{\theta}_t,\hat{\mathbf{r}}_t)$, interaction states $\hat{\mathbf{c}}_t$, and object trajectory $\hat{\mathbf{p}}_O(t)$}
+Execute warm-up pass across all modules on $[0,W+D)$ from $\mathcal{S}_0$, store internal states, and publish frames $0,\dots,W-1$\;
+\For{$t=W,\,W+1,\,\dots$}{
+  Observe sensor frame $t+D$ and set window start $t_0\leftarrow t-W+1$\;
+  \textbf{Human motion:} reconstruct $(\hat{\theta}^{\mathrm{base}},\hat{\mathbf{r}}^{\mathrm{base}},\hat{\mathbf{h}}_s)$ on $[t_0,t+D]$ initialized from stored baseline states around $t_0$\;
+  \textbf{Interaction state:} infer velocities and factorized $\hat{\mathbf{c}}_t$ via~\eqref{eq:vc_factor} on $[t_0,t+D]$ initialized from stored hand velocities, $\mathbf{v}^{\mathrm{init}}_O$ in~\eqref{eq:vinit}, and $\hat{\mathbf{c}}_{t_0}$\;
+  \textbf{Object state:} replay historical prefix $[t_0,t-1]$ using stored $(\hat{\mathbf{p}}^{\mathrm{cl}}_O,\tilde{\mathbf{w}},\mathbf{x}_s,\dot{\mathbf{x}}_s)$, step causally at frame $t$ to update $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t)$ via~\eqref{eq:published}, refine $(\hat{\theta}_t,\hat{\mathbf{r}}_t)$ via~\eqref{eq:refine}, store internal states, and publish $(\hat{\theta}_t,\hat{\mathbf{r}}_t),\hat{\mathbf{c}}_t,\hat{\mathbf{p}}_O(t)$ via~\eqref{eq:output}\;
+}
+\end{algorithm}
+
+At each window start $t_0$, recurrent states re-initialize strictly from stored internal history: the human motion module initializes from baseline pose and joint velocities at $t_0-1$ and root position at $t_0$; the interaction-state module initializes from hand velocities at $t_0-1$ and interaction state $\hat{\mathbf{c}}_{t_0}$; and the object-state module initializes from $\hat{\mathbf{p}}^{\mathrm{cl}}_O(t_0)$ and accumulated reach quantiles $\Lambda$. Crucially, rather than chaining open-loop velocity predictions across windows, the object-velocity initializer is anchored to the closed-loop internal trajectory via backward differencing over stride $\Delta\tau_v$ (shortening the stride when $t_0\le\Delta\tau_v$):
+\begin{equation}
+\mathbf{v}^{\mathrm{init}}_O=\frac{\hat{\mathbf{p}}^{\mathrm{cl}}_O(t_0-1)-\hat{\mathbf{p}}^{\mathrm{cl}}_O(t_0-1-\Delta\tau_v)}{\Delta\tau_v\,\Delta t}.
+\label{eq:vinit}
+\end{equation}
+Within each window, the human motion and interaction-state modules process $[t_0,t+D]$ so bounded lookahead informs pose and motion encoding, whereas the object-state module executes causally up to frame $t$: it replays the prefix $[t_0,t-1]$ conditioned on stored internal states $(\hat{\mathbf{p}}^{\mathrm{cl}}_O,\tilde{\mathbf{w}},\mathbf{x}_s,\dot{\mathbf{x}}_s)$ to restore recurrent and hand-filter memories, performs a single causal closed-loop update at frame $t$ via Eq.~\eqref{eq:published}, and then executes object-aware human refinement via Eq.~\eqref{eq:refine} and hand-aligned trajectory publishing via Eq.~\eqref{eq:output}.

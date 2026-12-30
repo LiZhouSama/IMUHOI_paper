@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/8kR1aIE9RkwhsStXwszN7oprlgE</id>
+  <title>arXiv Query: search_query=ti:wham AND ti:reconstructing AND ti:world AND ti:grounded AND ti:humans AND ti:accurate AND ti:motion&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:18:37Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:wham+AND+(ti:reconstructing+AND+(ti:world+AND+(ti:grounded+AND+(ti:humans+AND+(ti:accurate+AND+ti:motion)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2312.07531v2</id>
+    <title>WHAM: Reconstructing World-grounded Humans with Accurate 3D Motion</title>
+    <updated>2024-04-18T19:43:25Z</updated>
+    <link href="https://arxiv.org/abs/2312.07531v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2312.07531v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The estimation of 3D human motion from video has progressed rapidly but current methods still have several key limitations. First, most methods estimate the human in camera coordinates. Second, prior work on estimating humans in global coordinates often assumes a flat ground plane and produces foot sliding. Third, the most accurate methods rely on computationally expensive optimization pipelines, limiting their use to offline applications. Finally, existing video-based methods are surprisingly less accurate than single-frame methods. We address these limitations with WHAM (World-grounded Humans with Accurate Motion), which accurately and efficiently reconstructs 3D human motion in a global coordinate system from video. WHAM learns to lift 2D keypoint sequences to 3D using motion capture data and fuses this with video features, integrating motion context and visual information. WHAM exploits camera angular velocity estimated from a SLAM method together with human motion to estimate the body's global trajectory. We combine this with a contact-aware trajectory refinement method that lets WHAM capture human motion in diverse conditions, such as climbing stairs. WHAM outperforms all existing 3D human motion recovery methods across multiple in-the-wild benchmarks. Code will be available for research purposes at http://wham.is.tue.mpg.de/</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-12-12T18:57:46Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Soyong Shin</name>
+    </author>
+    <author>
+      <name>Juyong Kim</name>
+    </author>
+    <author>
+      <name>Eni Halilaj</name>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+    </author>
+  </entry>
+</feed>

@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/89TXTnsn7BBIhIVxIJB9jBf3/lE</id>
+  <title>arXiv Query: search_query=ti:neuraldome AND ti:neural AND ti:modeling AND ti:pipeline AND ti:multi AND ti:view AND ti:human&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:02:20Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:neuraldome+AND+(ti:neural+AND+(ti:modeling+AND+(ti:pipeline+AND+(ti:multi+AND+(ti:view+AND+ti:human)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2212.07626v1</id>
+    <title>NeuralDome: A Neural Modeling Pipeline on Multi-View Human-Object Interactions</title>
+    <updated>2022-12-15T05:58:45Z</updated>
+    <link href="https://arxiv.org/abs/2212.07626v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2212.07626v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Humans constantly interact with objects in daily life tasks. Capturing such processes and subsequently conducting visual inferences from a fixed viewpoint suffers from occlusions, shape and texture ambiguities, motions, etc. To mitigate the problem, it is essential to build a training dataset that captures free-viewpoint interactions. We construct a dense multi-view dome to acquire a complex human object interaction dataset, named HODome, that consists of $\sim$75M frames on 10 subjects interacting with 23 objects. To process the HODome dataset, we develop NeuralDome, a layer-wise neural processing pipeline tailored for multi-view video inputs to conduct accurate tracking, geometry reconstruction and free-view rendering, for both human subjects and objects. Extensive experiments on the HODome dataset demonstrate the effectiveness of NeuralDome on a variety of inference, modeling, and rendering tasks. Both the dataset and the NeuralDome tools will be disseminated to the community for further development.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-12-15T05:58:45Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Juze Zhang</name>
+    </author>
+    <author>
+      <name>Haimin Luo</name>
+    </author>
+    <author>
+      <name>Hongdi Yang</name>
+    </author>
+    <author>
+      <name>Xinru Xu</name>
+    </author>
+    <author>
+      <name>Qianyang Wu</name>
+    </author>
+    <author>
+      <name>Ye Shi</name>
+    </author>
+    <author>
+      <name>Jingyi Yu</name>
+    </author>
+    <author>
+      <name>Lan Xu</name>
+    </author>
+    <author>
+      <name>Jingya Wang</name>
+    </author>
+  </entry>
+</feed>

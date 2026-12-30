@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/cu8PMADq4W9NFIPQ7/exlFqrAyI</id>
+  <title>arXiv Query: search_query=ti:dexhlm AND ti:egocentric AND ti:dexterous AND ti:human AND ti:loco AND ti:manipulation AND ti:dataset&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T10:33:00Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:dexhlm+AND+(ti:egocentric+AND+(ti:dexterous+AND+(ti:human+AND+(ti:loco+AND+(ti:manipulation+AND+ti:dataset)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2611.35954v1</id>
+    <title>DexHLM: An Egocentric Dexterous Human Loco-Manipulation Dataset for Humanoids with Tactile Prediction</title>
+    <updated>2026-11-26T11:44:18Z</updated>
+    <link href="https://arxiv.org/abs/2611.35954v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.35954v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Humanoid whole-body loco-manipulation requires scalable and physically reliable demonstrations, yet existing human-object interaction (HOI) datasets lack direct contact supervision and egocentric observability, often resulting in physically inconsistent interactions. We present DexHLM, a multimodal egocentric HOI benchmark for humanoid whole-body dexterous manipulation, featuring synchronized tactile sensing, egocentric RGB-D, body motion, object trajectories, and hand motion across diverse spatial layouts and long-horizon activities. To improve physical consistency, we introduce a tactile-guided refinement pipeline that leverages measured pressure to correct hand-object interactions while preserving global motion fidelity. We further establish an Egocentric HOI Recovery method for tactile-guided reconstruction from first-person observations, along with an egocentric tactile prediction model that supplies contact evidence at recovery time. Together, our work provides a scalable and physically grounded foundation for learning humanoid whole-body dexterous interaction, pointing toward low-cost egocentric data collection for embodied intelligence.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-26T11:44:18Z</published>
+    <arxiv:comment>Accepted at NeurIPS 2026. 17 pages, 8 figures, 5 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Zhenyu Wei</name>
+    </author>
+    <author>
+      <name>Haoyang Luo</name>
+    </author>
+    <author>
+      <name>Chixuan Zhang</name>
+    </author>
+    <author>
+      <name>Guo Chen</name>
+    </author>
+    <author>
+      <name>Suting Ni</name>
+    </author>
+    <author>
+      <name>Siyuan Huang</name>
+    </author>
+    <author>
+      <name>Baoxiong Jia</name>
+    </author>
+    <author>
+      <name>Jingya Wang</name>
+    </author>
+  </entry>
+</feed>

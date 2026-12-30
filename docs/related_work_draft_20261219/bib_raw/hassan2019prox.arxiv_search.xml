@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/ZnPSnYxPpdc968G7Bi+M9Z2ycy8</id>
+  <title>arXiv Query: search_query=ti:resolving AND ti:human AND ti:pose AND ti:ambiguities AND ti:scene AND ti:constraints&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:16:39Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:resolving+AND+(ti:human+AND+(ti:pose+AND+(ti:ambiguities+AND+(ti:scene+AND+ti:constraints))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1908.06963v1</id>
+    <title>Resolving 3D Human Pose Ambiguities with 3D Scene Constraints</title>
+    <updated>2019-08-20T17:23:00Z</updated>
+    <link href="https://arxiv.org/abs/1908.06963v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1908.06963v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>To understand and analyze human behavior, we need to capture humans moving in, and interacting with, the world. Most existing methods perform 3D human pose estimation without explicitly considering the scene. We observe however that the world constrains the body and vice-versa. To motivate this, we show that current 3D human pose estimation methods produce results that are not consistent with the 3D scene. Our key contribution is to exploit static 3D scene structure to better estimate human pose from monocular images. The method enforces Proximal Relationships with Object eXclusion and is called PROX. To test this, we collect a new dataset composed of 12 different 3D scenes and RGB sequences of 20 subjects moving in and interacting with the scenes. We represent human pose using the 3D human body model SMPL-X and extend SMPLify-X to estimate body pose using scene constraints. We make use of the 3D scene information by formulating two main constraints. The inter-penetration constraint penalizes intersection between the body model and the surrounding 3D scene. The contact constraint encourages specific parts of the body to be in contact with scene surfaces if they are close enough in distance and orientation. For quantitative evaluation we capture a separate dataset with 180 RGB frames in which the ground-truth body pose is estimated using a motion capture system. We show quantitatively that introducing scene constraints significantly reduces 3D joint error and vertex error. Our code and data are available for research at https://prox.is.tue.mpg.de.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-08-20T17:23:00Z</published>
+    <arxiv:comment>To appear in ICCV 2019</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Mohamed Hassan</name>
+    </author>
+    <author>
+      <name>Vasileios Choutas</name>
+    </author>
+    <author>
+      <name>Dimitrios Tzionas</name>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+    </author>
+  </entry>
+</feed>

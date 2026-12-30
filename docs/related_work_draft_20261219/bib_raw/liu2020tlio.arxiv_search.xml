@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/mya3i7Yry9kLSgsfT2DhwlGDLaE</id>
+  <title>arXiv Query: search_query=ti:tlio AND ti:tight AND ti:learned AND ti:inertial AND ti:odometry&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:11:20Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:tlio+AND+(ti:tight+AND+(ti:learned+AND+(ti:inertial+AND+ti:odometry)))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2007.01867v3</id>
+    <title>TLIO: Tight Learned Inertial Odometry</title>
+    <updated>2020-07-10T23:15:52Z</updated>
+    <link href="https://arxiv.org/abs/2007.01867v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2007.01867v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In this work we propose a tightly-coupled Extended Kalman Filter framework for IMU-only state estimation. Strap-down IMU measurements provide relative state estimates based on IMU kinematic motion model. However the integration of measurements is sensitive to sensor bias and noise, causing significant drift within seconds. Recent research by Yan et al. (RoNIN) and Chen et al. (IONet) showed the capability of using trained neural networks to obtain accurate 2D displacement estimates from segments of IMU data and obtained good position estimates from concatenating them. This paper demonstrates a network that regresses 3D displacement estimates and its uncertainty, giving us the ability to tightly fuse the relative state measurement into a stochastic cloning EKF to solve for pose, velocity and sensor biases. We show that our network, trained with pedestrian data from a headset, can produce statistically consistent measurement and uncertainty to be used as the update step in the filter, and the tightly-coupled system outperforms velocity integration approaches in position estimates, and AHRS attitude filter in orientation estimates.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.SP" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-07-06T03:13:34Z</published>
+    <arxiv:comment>Correcting graph and bibliography. Adding journal reference information and DOI, in IEEE Robotics and Automation Letters</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Wenxin Liu</name>
+    </author>
+    <author>
+      <name>David Caruso</name>
+    </author>
+    <author>
+      <name>Eddy Ilg</name>
+    </author>
+    <author>
+      <name>Jing Dong</name>
+    </author>
+    <author>
+      <name>Anastasios I. Mourikis</name>
+    </author>
+    <author>
+      <name>Kostas Daniilidis</name>
+    </author>
+    <author>
+      <name>Vijay Kumar</name>
+    </author>
+    <author>
+      <name>Jakob Engel</name>
+    </author>
+    <arxiv:doi>10.1109/LRA.2020.3007421</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1109/LRA.2020.3007421" title="doi"/>
+  </entry>
+</feed>

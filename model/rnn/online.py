@@ -256,11 +256,23 @@ class _TemporalBuffer:
     def append(self, value: torch.Tensor, seq_len: Optional[int] = None) -> None:
         append_len = int(value.shape[1] if seq_len is None else seq_len)
         end = self.length + append_len
-        self.buffer[:, self.length:end].copy_(value[:, :append_len])
+        src = value if append_len == value.shape[1] else value.narrow(1, 0, append_len)
+        self.buffer.narrow(1, self.length, append_len).copy_(src)
         self.length = end
 
     def current(self) -> torch.Tensor:
-        return self.buffer[:, :self.length]
+        return self.buffer.narrow(1, 0, self.length)
+
+
+def detached_copy(value):
+    """Own tensor leaves that must survive another CUDA graph replay."""
+    if isinstance(value, torch.Tensor):
+        return value.detach().clone()
+    if isinstance(value, dict):
+        return {k: detached_copy(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(detached_copy(v) for v in value)
+    return value
 
 
 class TimeDictAccumulator:
@@ -272,7 +284,9 @@ class TimeDictAccumulator:
         total_seq_len: int,
         batch_size: Optional[int] = None,
         seq_len: Optional[int] = None,
+        copy_unbuffered: bool = False,
     ):
+        self._keep = detached_copy if copy_unbuffered else None
         if batch_size is None or seq_len is None:
             batch_size, seq_len = _infer_output_batch_seq(initial)
         self.batch_size = int(batch_size)
@@ -285,7 +299,7 @@ class TimeDictAccumulator:
 
     def _init_value(self, key: str, value: Any, seq_len: int) -> Any:
         if key in NON_TEMPORAL_KEYS:
-            return value
+            return self._keep(value) if self._keep else value
         if is_temporal_tensor(value, self.batch_size, seq_len):
             return _TemporalBuffer(value, self.total_seq_len, seq_len)
         if isinstance(value, dict):
@@ -294,8 +308,9 @@ class TimeDictAccumulator:
                 self.total_seq_len,
                 batch_size=self.batch_size,
                 seq_len=seq_len,
+                copy_unbuffered=self._keep is not None,
             )
-        return value
+        return self._keep(value) if self._keep else value
 
     def append(self, latest: InferenceOutput) -> InferenceOutput:
         if not isinstance(latest, dict):
@@ -310,7 +325,7 @@ class TimeDictAccumulator:
                 # Match concat_time_dicts semantics for keys that first appear
                 # after warmup: keep the latest value instead of pretending a
                 # full absolute-time history exists.
-                self._values[key] = value
+                self._values[key] = self._keep(value) if self._keep else value
                 continue
 
             current_value = self._values[key]
@@ -324,14 +339,14 @@ class TimeDictAccumulator:
                         f"Warning: TimeDictAccumulator dropped buffered history for '{key}' "
                         "(incoming value is incompatible with the temporal buffer)."
                     )
-                    self._values[key] = value
+                    self._values[key] = self._keep(value) if self._keep else value
                 continue
 
             if isinstance(current_value, TimeDictAccumulator) and isinstance(value, dict):
                 current_value.append(value)
                 continue
 
-            self._values[key] = value
+            self._values[key] = self._keep(value) if self._keep else value
 
         if append_len > 0:
             self.seq_len += append_len

@@ -4,7 +4,9 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from pytorch3d.transforms import matrix_to_axis_angle, rotation_6d_to_matrix
+from pytorch3d.transforms import rotation_6d_to_matrix
+
+from utils.capture_geometry import matrix_to_axis_angle
 
 from configs import FRAME_RATE, _SENSOR_NAMES
 from .base import RNNWithInit

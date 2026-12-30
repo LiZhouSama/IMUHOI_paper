@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/FM5pfRqg2RCdhjZzegQmr4xltiE</id>
+  <title>arXiv Query: search_query=ti:embodied AND ti:hands AND ti:modeling AND ti:capturing AND ti:hands AND ti:bodies AND ti:together&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:14:52Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:embodied+AND+(ti:hands+AND+(ti:modeling+AND+(ti:capturing+AND+(ti:hands+AND+(ti:bodies+AND+ti:together)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2201.02610v1</id>
+    <title>Embodied Hands: Modeling and Capturing Hands and Bodies Together</title>
+    <updated>2022-01-07T18:59:32Z</updated>
+    <link href="https://arxiv.org/abs/2201.02610v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2201.02610v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Humans move their hands and bodies together to communicate and solve tasks. Capturing and replicating such coordinated activity is critical for virtual characters that behave realistically. Surprisingly, most methods treat the 3D modeling and tracking of bodies and hands separately. Here we formulate a model of hands and bodies interacting together and fit it to full-body 4D sequences. When scanning or capturing the full body in 3D, hands are small and often partially occluded, making their shape and pose hard to recover. To cope with low-resolution, occlusion, and noise, we develop a new model called MANO (hand Model with Articulated and Non-rigid defOrmations). MANO is learned from around 1000 high-resolution 3D scans of hands of 31 subjects in a wide variety of hand poses. The model is realistic, low-dimensional, captures non-rigid shape changes with pose, is compatible with standard graphics packages, and can fit any human hand. MANO provides a compact mapping from hand poses to pose blend shape corrections and a linear manifold of pose synergies. We attach MANO to a standard parameterized 3D body shape model (SMPL), resulting in a fully articulated body and hand model (SMPL+H). We illustrate SMPL+H by fitting complex, natural, activities of subjects captured with a 4D scanner. The fitting is fully automatic and results in full body models that move naturally with detailed hand motions and a realism not seen before in full body performance capture. The models and data are freely available for research purposes in our website (http://mano.is.tue.mpg.de).</summary>
+    <category term="cs.GR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-01-07T18:59:32Z</published>
+    <arxiv:comment>SIGGRAPH ASIA 2017</arxiv:comment>
+    <arxiv:primary_category term="cs.GR"/>
+    <arxiv:journal_ref>ACM Transactions on Graphics, Vol. 36, No. 6, Article 245. Publication date: November 2017</arxiv:journal_ref>
+    <author>
+      <name>Javier Romero</name>
+    </author>
+    <author>
+      <name>Dimitrios Tzionas</name>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+    </author>
+    <arxiv:doi>10.1145/3130800.3130883</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1145/3130800.3130883" title="doi"/>
+  </entry>
+</feed>

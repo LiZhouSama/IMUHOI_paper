@@ -392,7 +392,67 @@ class ObjectTransLoss:
         if 'refined_root_trans' in pred_dict:
             refined_root_trans = pred_dict['refined_root_trans']
             if refined_root_trans.shape == trans_gt.shape:
-                losses['refine_root_trans'] = _masked_mse(refined_root_trans, trans_gt, obj_mask, zero)
+                vel_corr_local_xz = pred_dict.get('refine_vel_corr_local_xz')
+                if (
+                    isinstance(vel_corr_local_xz, torch.Tensor)
+                    and vel_corr_local_xz.shape == (bs, seq, 2)
+                ):
+                    # Route B2-Gate decoupled root objective (computed in fp32
+                    # under mixed precision so world-frame differences keep
+                    # full accuracy). With the default refine_root_trans weight
+                    # of 10.0, this yields:
+                    #   10*l_y + 10*l_rel_xz + 10*sum_{h in (5,15,30)} l_h
+                    #   + 1.0*l_vel1 + 0.05*l_reg
+                    calc_dtype = (
+                        torch.float32
+                        if refined_root_trans.dtype in (torch.float16, torch.bfloat16)
+                        else refined_root_trans.dtype
+                    )
+                    ref_f = refined_root_trans.to(calc_dtype)
+                    gt_f = trans_gt.to(calc_dtype)
+                    zero_f = zero.to(calc_dtype)
+                    l_y = _masked_mse(ref_f[..., 1], gt_f[..., 1], obj_mask, zero_f)
+                    ref_xz = ref_f[..., [0, 2]]
+                    gt_xz = gt_f[..., [0, 2]]
+                    anchor_idx = obj_mask.to(torch.int64).argmax(dim=1)
+                    batch_idx = torch.arange(bs, device=device)
+                    ref_xz_anchor = ref_xz[batch_idx, anchor_idx].unsqueeze(1)
+                    gt_xz_anchor = gt_xz[batch_idx, anchor_idx].unsqueeze(1)
+                    l_rel_xz = _masked_mse(
+                        ref_xz - ref_xz_anchor,
+                        gt_xz - gt_xz_anchor,
+                        obj_mask,
+                        zero_f,
+                    )
+                    if seq > 1:
+                        v_pred = (ref_xz[:, 1:] - ref_xz[:, :-1]) * FRAME_RATE
+                        v_gt = (gt_xz[:, 1:] - gt_xz[:, :-1]) * FRAME_RATE
+                        vel_mask = obj_mask[:, 1:] & obj_mask[:, :-1]
+                        l_vel1 = _masked_mse(v_pred, v_gt, vel_mask, zero_f)
+                    else:
+                        l_vel1 = zero_f.clone()
+                    l_h = zero_f.clone()
+                    for horizon in (5, 15, 30):
+                        if seq > horizon:
+                            h_mask = obj_mask[:, horizon:] & obj_mask[:, :-horizon]
+                            l_h = l_h + _masked_mse(
+                                ref_xz[:, horizon:] - ref_xz[:, :-horizon],
+                                gt_xz[:, horizon:] - gt_xz[:, :-horizon],
+                                h_mask,
+                                zero_f,
+                            )
+                    vel_corr_f = vel_corr_local_xz.to(calc_dtype)
+                    l_reg = _masked_mse(
+                        vel_corr_f,
+                        torch.zeros_like(vel_corr_f),
+                        obj_mask,
+                        zero_f,
+                    )
+                    losses['refine_root_trans'] = (
+                        l_y + l_rel_xz + l_h + 0.1 * l_vel1 + 0.005 * l_reg
+                    ).to(dtype)
+                else:
+                    losses['refine_root_trans'] = _masked_mse(refined_root_trans, trans_gt, obj_mask, zero)
         
         if position_global_gt is not None:
             hand_pos_gt = select_hand_anchor_positions(position_global_gt)

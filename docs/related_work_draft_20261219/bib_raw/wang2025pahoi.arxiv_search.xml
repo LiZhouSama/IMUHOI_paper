@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/LvPvG3JVDDuYH4f3l0uHutZf63g</id>
+  <title>arXiv Query: search_query=ti:hoi AND ti:physics AND ti:aware AND ti:human AND ti:object AND ti:interaction AND ti:dataset&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:54:01Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:hoi+AND+(ti:physics+AND+(ti:aware+AND+(ti:human+AND+(ti:object+AND+(ti:interaction+AND+ti:dataset)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2508.06205v1</id>
+    <title>PA-HOI: A Physics-Aware Human and Object Interaction Dataset</title>
+    <updated>2025-08-08T10:36:23Z</updated>
+    <link href="https://arxiv.org/abs/2508.06205v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2508.06205v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The Human-Object Interaction (HOI) task explores the dynamic interactions between humans and objects in physical environments, providing essential biomechanical and cognitive-behavioral foundations for fields such as robotics, virtual reality, and human-computer interaction. However, existing HOI data sets focus on details of affordance, often neglecting the influence of physical properties of objects on human long-term motion. To bridge this gap, we introduce the PA-HOI Motion Capture dataset, which highlights the impact of objects' physical attributes on human motion dynamics, including human posture, moving velocity, and other motion characteristics. The dataset comprises 562 motion sequences of human-object interactions, with each sequence performed by subjects of different genders interacting with 35 3D objects that vary in size, shape, and weight. This dataset stands out by significantly extending the scope of existing ones for understanding how the physical attributes of different objects influence human posture, speed, motion scale, and interacting strategies. We further demonstrate the applicability of the PA-HOI dataset by integrating it with existing motion generation methods, validating its capacity to transfer realistic physical awareness.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-08-08T10:36:23Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Ruiyan Wang</name>
+    </author>
+    <author>
+      <name>Lin Zuo</name>
+    </author>
+    <author>
+      <name>Zonghao Lin</name>
+    </author>
+    <author>
+      <name>Qiang Wang</name>
+    </author>
+    <author>
+      <name>Zhengxue Cheng</name>
+    </author>
+    <author>
+      <name>Rong Xie</name>
+    </author>
+    <author>
+      <name>Jun Ling</name>
+    </author>
+    <author>
+      <name>Li Song</name>
+    </author>
+  </entry>
+</feed>

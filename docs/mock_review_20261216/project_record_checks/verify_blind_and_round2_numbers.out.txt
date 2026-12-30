@@ -1,0 +1,70 @@
+== BL1 / BL2: Root reduction vs the best external baseline per dataset (text says 13%-30%)
+  best external Root: [ 7.17 29.94 20.84 23.69  6.65]  ours: [ 5.16 21.09 16.3  20.03  5.42]
+  reduction (%): [28.  29.6 21.8 15.4 18.5] -> range 15.4 .. 29.6
+  vs best of ALL other rows incl. both IMU-HOI rows (%): [21.3  5.9  2.5  6.2 13. ] -> range 2.5 .. 21.3
+== BL2: Table 2, hosts whose own Obj is lower before the plug-in is attached (PAHOI)
+  TIP  PAHOI Obj host-head 15.01 -> plug-in full 9.20  (plug-in lower)
+  TP   PAHOI Obj host-head 11.84 -> plug-in full 13.46  (host head lower)
+  GP   PAHOI Obj host-head 8.29 -> plug-in full 9.15  (host head lower)
+  DIP  PAHOI Obj host-head 25.99 -> plug-in full 8.55  (plug-in lower)
+  TransPose* IMHD2 noref -> full: Obj 37.76 -> 37.97, MPJPE 4.47 -> 4.53, Root 29.94 -> 30.22
+  ours, mean MPJPE gain from refinement: 0.034 cm
+  ours, per-dataset Obj change / Root change: ['-1.40/-1.40', '-1.14/-1.33', '-0.36/-0.41', '-1.19/-1.32', '-1.35/-1.33']
+== BL2-W3: Table 4 long-three, reductions relative to frozen IMU-HOI (Obj, HOI)
+  new int, old obj   22.61 / 16.20
+  old int, new obj   38.00 / 39.53
+  both new           40.84 / 40.32
+  interaction on top of the new object module: 2.84 / 0.79
+  share of the full reduction from the object swap alone: 93.0% / 98.0%
+== BL2-W3: five-dataset means, Table 5 'w/o object-state mod.' vs full vs frozen IMU-HOI
+  w/o state: 21.41 / 15.31   full: 19.28 / 13.00   frozen: 47.41 / 41.44
+  share of the frozen -> full gain already present without the object-state package: 92.4% / 91.9%
+  mean of the displayed jitter cells, w/o state: 11.304
+  jitter ratio rule / full: 2.57
+== BL1-W5 / BL2-W3: Table 3 Seg / Evt, rows vs full
+  BEHAVE: full (37.3, 30.8)  w/o factorization (27.7, 25.3)  w/o pose&coupling (29.5, 27.2)
+  PAHOI: full (84.5, 80.9)  w/o factorization (87.3, 84.2)  w/o pose&coupling (86.6, 82.7)
+== BL1: jitter unit, mm/frame^2 at 30 fps -> m/s^2
+  12.77 mm/frame^2 = 11.49 m/s^2
+  full model, per-dataset Jit (mm/frame^2): [ 3.4  12.77  3.79  3.83  2.39] -> m/s^2: [ 3.06 11.49  3.41  3.45  2.15]
+== BL2-W4: start-up share of a median clip (60 frames at 30 fps)
+  OMOMO: 60 / (5.7 s x 30) = 35%
+  PAHOI: 60 / (6.6 s x 30) = 30%
+  first output waits 70 frames = 2.33 s
+== BL1-W7: leaky integrator, share of a correction left after t seconds (tau = 5 s)
+  5 s: 36.8%   10 s: 13.5%
+== BL1-W4: bound on the IMHD2 motion prevalence implied by M-F1 = 70.2 and J-Acc = 82.2
+  F1_m >= rho - (1 - J)  ->  rho <= 0.880
+== R3 round 2
+  editor observation B1, substitution (illustration): 46.8% / 58.6%
+  BEHAVE main split: baseline ratio 2.27 / 2.19 ; ours +18% / +24%
+  BEHAVE share of the summed gain: Obj 46.5%  HOI 41.2%
+  macro reduction vs the rule: 38.1% / 57.5%
+  rule row (Obj): [12.63 59.65 39.48 34.98  8.92]  (HOI): [12.3  50.31 43.4  36.98  9.92]
+  best non-proposed reference per dataset: Obj [16. 21. 46. 17.  5.]  HOI [30. 46. 62. 30. 30.]  macro 26.1% / 45.8%
+  object swap alone, five datasets: 93.8% / 98.5% of the gain; interaction module worth 1.74 / 0.42 cm
+  HOI spread across the four contact variants per dataset: [0.51 1.14 1.68 0.83 0.33]
+  PAHOI: contacts L/R-F1 old (91.7, 93.5) new (92.1, 92.6) ; new tracker Obj old/new contacts 8.29 8.43 ; frozen predecessor [19.7  22.15] ; rule [8.92 9.92]
+  lookahead bound: Seg/Evt gain of 'w/o pose & coupling' over IMU-HOI contacts as a share of the full gain: 42% / 61%
+  unseen-O vs unseen-S (ours): +1.99 cm (+16%) Obj, +3.30 cm (+33%) HOI
+== BL3 (blind Claude control)
+  Table 2 MPJPE, GlobalPose* host vs ours (full): [2.46 4.85 3.24 3.17 1.81] [2.68 4.24 3.58 3.56 1.96] -> GlobalPose* lower on 4 of 5
+  refinement on our backbone: dMPJPE per dataset [0.07 0.04 0.05 0.01 0.  ]  mean 3.24 -> 3.20
+  largest |dHOI| from refinement anywhere in Table 2: 0.24 cm
+  Root gain from refinement on the three long sets (%): [5.9 2.5 6.2]
+  largest MPJPE gain (DIP host): 1.54
+  baselines Obj, BEHAVE: {'TIP*': 126.25, 'TransPose*': 84.91, 'GlobalPose*': 83.9, 'IMU-HOI': 95.3}  DIP*: 88.1
+  baselines Obj, PAHOI : {'TIP*': 15.01, 'TransPose*': 11.84, 'GlobalPose*': 8.29, 'IMU-HOI': 19.71}  DIP*: 25.99
+  w/o factorization better or tied than full on IMHD2: 7 of 8 ['L-F1', 'R-F1', 'M-F1', 'J-Acc', 'Evt', 'Obj', 'HOI']
+  w/o factorization better or tied than full on PAHOI: 6 of 8 ['L-F1', 'R-F1', 'M-F1', 'J-Acc', 'Seg', 'Evt']
+  w/o factorization better or tied than full on OMOMO: 2 of 8 ['M-F1', 'Seg']
+  mean (full - w/o factorization) on L-F1, R-F1, M-F1, J-Acc: [0.52 0.62 0.38 0.3 ]
+  Seg / Evt of the full model on the long sets: [('IMHD2', 40.5, 23.3), ('BEHAVE', 37.3, 30.8), ('HODome', 45.4, 35.1)]
+  BEHAVE Seg/Evt drop: w/o factorization -9.6 / -5.5 ; w/o pose&coupling -7.8 / -3.6
+  Table 7 (cols Obj, HOI, MPJPE, MPJRE, Root): joint worse on MPJPE for 4 of 5 datasets; single MPJPE mean 3.204
+  Table 7 OMOMO Root 5.16 -> 5.66 ; BEHAVE HOI 16.61 -> 17.40
+  BEHAVE relative Obj gain: main split 75.4% ; unseen-subject split 34.1%
+  cost of each removal, five-dataset mean Obj: w/o state 2.13, w/o fusion 1.64
+  long-three: w/o state 28.75/19.56, w/o fusion 28.13/17.08, full 25.77/16.50 ; share of (44.00 -> full) present without each: 84% / 87%
+  conference Table 2 (checked in packet/prior_cvpr text): GlobalPose* OMOMO 39.31/40.35/10.80, IMHD2 103.27/108.33/58.36, BEHAVE 42.38/45.47/16.05
+  journal Table 1 GlobalPose*: [(18.91, 20.51, 7.17), (270.24, 262.96, 43.12), (83.9, 97.58, 20.84)]

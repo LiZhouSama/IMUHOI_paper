@@ -1,0 +1,10 @@
+Host colab-*
+  User root
+  IdentityFile /home/l/.ssh/colab_ed25519
+  IdentitiesOnly yes
+  StrictHostKeyChecking no
+  UserKnownHostsFile /dev/null
+  LogLevel ERROR
+  ServerAliveInterval 30
+  ServerAliveCountMax 6
+  ProxyCommand /mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/scripts/colab/colab_proxy.sh %n

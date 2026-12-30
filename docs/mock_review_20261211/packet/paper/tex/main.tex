@@ -1,0 +1,91 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\ifCLASSOPTIONcompsoc
+\usepackage[nocompress]{cite}
+\else
+\usepackage{cite}
+\fi
+
+\hyphenation{op-tical net-works semi-conduc-tor}
+\PassOptionsToPackage{table}{xcolor}
+\usepackage{xcolor}
+\definecolor{oursbg}{HTML}{EEF5FC}
+\usepackage{amsfonts}
+\usepackage{mathrsfs}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{epsfig}
+\usepackage{epstopdf}
+\usepackage{psfrag}
+\usepackage{mathtools}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amsmath}
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{}
+\usepackage{multirow}
+\ifCLASSOPTIONcompsoc
+  \usepackage[caption=false,font=footnotesize,labelfont=sf,textfont=sf]{subfig}
+\else
+  \usepackage[caption=false,font=footnotesize]{subfig}
+\fi
+\usepackage{enumerate}
+\usepackage{makecell}
+
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{lettrine}
+\IfFileExists{tabu.sty}{\usepackage{tabu}}{}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{iftex}
+\ifPDFTeX\else
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Sans CJK SC}
+\fi
+
+\begin{document}
+\bibliographystyle{IEEEtran}
+\title{IMU-HOI++}
+
+\author{XXXXXXX,~\IEEEmembership{Graduate Student Member,~IEEE,}
+
+    \IEEEcompsocitemizethanks{\IEEEcompsocthanksitem The work was supported by the National Natural Science Foundation of China under Grant 62273229.
+        \IEEEcompsocthanksitem XXXX are with the Department
+        of Electrical and Computer Engineering, Shanghai Jiao Tong University, Shanghai, China. \protect
+        E-mail: {XXXXX}@sjtu.edu.cn.
+    \IEEEcompsocthanksitem The corresponding author is XXXX.}
+    \thanks{Manuscript received XX, 2023; revised XXX, 2024.}
+}
+
+\markboth{IEEE Transactions on Pattern Analysis and Machine Intelligence}
+{IMU-HOI++}
+
+\IEEEtitleabstractindextext{
+\begin{abstract}
+    Estim.
+\end{abstract}
+
+\begin{IEEEkeywords}
+    Wearable sensors, activity segmentation and recognition, contrastive learning, optimal transport theory, weakly supervised learning.
+\end{IEEEkeywords}}
+
+\maketitle
+
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\input{sec/Introduction}
+
+\section{Related Work}
+Additionally, recent studies further emphasize the integration of scene context and historical motion to produce plausible human motion~\cite{xuan2023narrator, lou2024multimodal}.
+
+\input{sec/method}
+\input{sec/experiments}
+\bibliography{ref}
+
+\ifCLASSOPTIONcaptionsoff
+\newpage
+\fi
+
+\end{document}
+

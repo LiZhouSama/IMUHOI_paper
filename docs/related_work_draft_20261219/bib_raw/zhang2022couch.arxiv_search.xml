@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/czJySdkJamC1IpXa6zzL3NXD06c</id>
+  <title>arXiv Query: search_query=ti:couch AND ti:controllable AND ti:human AND ti:chair AND ti:interactions&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:06:35Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:couch+AND+(ti:controllable+AND+(ti:human+AND+(ti:chair+AND+ti:interactions)))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2205.00541v1</id>
+    <title>COUCH: Towards Controllable Human-Chair Interactions</title>
+    <updated>2022-05-01T19:14:22Z</updated>
+    <link href="https://arxiv.org/abs/2205.00541v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2205.00541v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Humans interact with an object in many different ways by making contact at different locations, creating a highly complex motion space that can be difficult to learn, particularly when synthesizing such human interactions in a controllable manner. Existing works on synthesizing human scene interaction focus on the high-level control of action but do not consider the fine-grained control of motion. In this work, we study the problem of synthesizing scene interactions conditioned on different contact positions on the object. As a testbed to investigate this new problem, we focus on human-chair interaction as one of the most common actions which exhibit large variability in terms of contacts. We propose a novel synthesis framework COUCH that plans ahead the motion by predicting contact-aware control signals of the hands, which are then used to synthesize contact-conditioned interactions. Furthermore, we contribute a large human-chair interaction dataset with clean annotations, the COUCH Dataset. Our method shows significant quantitative and qualitative improvements over existing methods for human-object interactions. More importantly, our method enables control of the motion through user-specified or automatically predicted contacts.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-05-01T19:14:22Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xiaohan Zhang</name>
+    </author>
+    <author>
+      <name>Bharat Lal Bhatnagar</name>
+    </author>
+    <author>
+      <name>Vladimir Guzov</name>
+    </author>
+    <author>
+      <name>Sebastian Starke</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

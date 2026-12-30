@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/SS6oSPAdgnEECLzLBP/ZZgkrlck</id>
+  <title>arXiv Query: search_query=ti:hybridcap AND ti:inertia AND ti:aid AND ti:monocular AND ti:capture AND ti:challenging AND ti:human&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:00:42Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:hybridcap+AND+(ti:inertia+AND+(ti:aid+AND+(ti:monocular+AND+(ti:capture+AND+(ti:challenging+AND+ti:human)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2203.09287v2</id>
+    <title>HybridCap: Inertia-aid Monocular Capture of Challenging Human Motions</title>
+    <updated>2023-03-06T06:50:31Z</updated>
+    <link href="https://arxiv.org/abs/2203.09287v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2203.09287v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Monocular 3D motion capture (mocap) is beneficial to many applications. The use of a single camera, however, often fails to handle occlusions of different body parts and hence it is limited to capture relatively simple movements. We present a light-weight, hybrid mocap technique called HybridCap that augments the camera with only 4 Inertial Measurement Units (IMUs) in a learning-and-optimization framework. We first employ a weakly-supervised and hierarchical motion inference module based on cooperative Gated Recurrent Unit (GRU) blocks that serve as limb, body and root trackers as well as an inverse kinematics solver. Our network effectively narrows the search space of plausible motions via coarse-to-fine pose estimation and manages to tackle challenging movements with high efficiency. We further develop a hybrid optimization scheme that combines inertial feedback and visual cues to improve tracking accuracy. Extensive experiments on various datasets demonstrate HybridCap can robustly handle challenging movements ranging from fitness actions to Latin dance. It also achieves real-time performance up to 60 fps with state-of-the-art accuracy.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-03-17T12:30:17Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Han Liang</name>
+    </author>
+    <author>
+      <name>Yannan He</name>
+    </author>
+    <author>
+      <name>Chengfeng Zhao</name>
+    </author>
+    <author>
+      <name>Mutian Li</name>
+    </author>
+    <author>
+      <name>Jingya Wang</name>
+    </author>
+    <author>
+      <name>Jingyi Yu</name>
+    </author>
+    <author>
+      <name>Lan Xu</name>
+    </author>
+  </entry>
+</feed>

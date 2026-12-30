@@ -1,0 +1,46 @@
+== Sec. 2 / W1(a): OMOMO, conference Table 2 vs journal Table 1 (Obj / HOI / Root)
+  IMU-HOI      CVPR (11.31, 17.44, 11.07)  journal (17.17, 14.64, 7.17)  Obj change +51.8%
+  GlobalPose*  CVPR (39.31, 40.35, 10.8)  journal (18.91, 20.51, 7.17)  Obj change -51.9%
+  TransPose*   CVPR (32.09, 40.43, 19.36)  journal (26.24, 33.15, 15.28)  Obj change -18.2%
+  frozen-HP OMOMO Root 6.56 vs published 11.07: -40.7%
+  margin over GlobalPose*: CVPR 3.48x, journal 1.10x
+  ours 10.63 vs published 11.31: -6.0% ; vs journal 17.17: -38.1%
+  DIP* OMOMO Obj: CVPR Table 1 25.84 -> journal Table 2 66.63
+  PAHOI Obj: IMU-HOI 19.71  baselines {'DIP*': 25.99, 'TIP*': 15.01, 'TransPose*': 11.84, 'GlobalPose*': 8.29}  -> IMU-HOI loses to 3 of 4
+== W1(b)/(c)
+  BEHAVE: new int + conference obj 62.68/67.62 vs Offset-Latch rule [39.48 43.4 ] -> ratio 1.59x Obj, 1.56x HOI
+  IMHD2 Root: IMU-HOI 65.84  frozen 22.42
+  per-dataset Obj reduction vs frozen HP (%): [39.4 31.7 75.4 63.6 57.2]
+== W2 contribution 1
+  (iii) Seg/Evt gain imuhoi -> w/o pose&coupling: [6.6 8.8]  of total [15.8 14.4]
+  (iv) IMHD2: rank of the full model among 4 rows (1 = best, ties share the better rank): {'L-F1': 3, 'R-F1': 3, 'M-F1': 1, 'J-Acc': 3, 'Seg': 1, 'Evt': 2, 'Obj': 3, 'HOI': 2}
+  (iv) PAHOI: rank of the full model among 4 rows (1 = best, ties share the better rank): {'L-F1': 3, 'R-F1': 4, 'M-F1': 2, 'J-Acc': 3, 'Seg': 3, 'Evt': 3, 'Obj': 2, 'HOI': 1}
+  (v) BEHAVE: Seg nofac -9.6 nopc -7.8 | Evt nofac -5.5 nopc -3.6
+  (v) PAHOI: Seg nofac +2.8 nopc +2.1 | Evt nofac +3.3 nopc +1.8
+  (vi) mean Obj imuhoi-contact -> full: -8.3%  HOI -3.1%
+       OMOMO: dObj -0.30 dHOI +0.26 dSeg +23.9
+       HODome: dObj -0.35 dHOI +0.05 dSeg +11.8
+       PAHOI: dObj +0.14 dHOI -0.01 dSeg +1.9
+== W2 contribution 2 / interaction
+  long-three Obj: w/o state 28.75  w/o fusion 28.13  full 25.77  new int + old obj [44.   40.62]
+  value of the new interaction module: with old obj [33.9 28.5] %  with new obj [9.9 4.6] % (Obj, HOI)
+== W4
+  BEHAVE Obj with GT root (DIP* host, full): 16.27  ours 21.37  MPJPE 3.63 vs 3.58
+  HOI on the long three, every host (full): {'DIP': [17.13, 15.66, 20.38], 'TIP': [16.1, 17.0, 16.59], 'TP': [15.47, 16.73, 16.95], 'GP': [15.19, 16.76, 16.69], 'ours': [16.22, 16.61, 16.66]}
+  HOI on the long three, Table 3 rows: {'imuhoi': [16.95, 18.29, 16.61], 'nopc': [17.17, 16.96, 17.42], 'nofac': [16.03, 17.14, 16.59], 'full': [16.22, 16.61, 16.66]}
+  Seg/Evt of the full model on the long three: [(40.5, 23.3), (37.3, 30.8), (45.4, 35.1)]
+  Fig. 7 arithmetic (reading 18 cm @38 s, 32.8 cm @63.7 s): mean over the last segment = 54.7 cm
+  Fig. 8 example below the dataset mean: {'OMOMO': False, 'IMHD2': True, 'BEHAVE': True, 'HODome': True, 'PAHOI': True}
+== W5 refinement on the authors' backbone (noref - full)
+  Root gain: [1.4  1.33 0.41 1.32 1.33]  relative % of noref: [21.3  5.9  2.5  6.2 19.7]
+  MPJPE gain: [0.07 0.04 0.05 0.01 0.  ]  HOI gain: [ 0.01  0.05 -0.04  0.03  0.02]
+  TransPose* IMHD2 (noref -> full): Obj 37.76 -> 37.97, MPJPE 4.47 -> 4.53, Root 29.94 -> 30.22
+  Table 6 BEHAVE unseen-subject Root: frozen 17.19 vs ours 17.73
+== Minor
+  Root reduction vs best external (%): [28.  29.6 21.8 15.4 18.5]  vs IMU-HOI on PAHOI: 13.0%
+  constant-positive F1 = 0.702 -> prevalence 0.541
+  Table 7: joint worse than single (per dataset, Obj/HOI/MPJPE/MPJRE/Root): [[True, True, True, True, True], [False, False, False, False, False], [False, True, True, True, True], [False, False, True, True, False], [False, False, True, True, False]]
+  Table 7 means single [19.28 13.    3.2   5.02 13.6 ]  joint [17.52 12.81  3.1   5.01 12.46]
+  OMOMO Root +9.7%  BEHAVE HOI +4.8%
+  Q8: IMU-only (Table 5) / GlobalPose* (Table 1) Obj on the long three: [1.59 2.18 2.66]
+  Table 1 OMOMO Root: IMU-HOI 7.17  GlobalPose* 7.17

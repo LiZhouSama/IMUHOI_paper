@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/PLsjA7Bfn9LpA5m11792dqYYwtE</id>
+  <title>arXiv Query: search_query=ti:template AND ti:free AND ti:reconstruction AND ti:human AND ti:object AND ti:interaction AND ti:procedural&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:07:46Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:template+AND+(ti:free+AND+(ti:reconstruction+AND+(ti:human+AND+(ti:object+AND+(ti:interaction+AND+ti:procedural)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2312.07063v3</id>
+    <title>Template Free Reconstruction of Human-object Interaction with Procedural Interaction Generation</title>
+    <updated>2024-04-06T12:36:36Z</updated>
+    <link href="https://arxiv.org/abs/2312.07063v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2312.07063v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Reconstructing human-object interaction in 3D from a single RGB image is a challenging task and existing data driven methods do not generalize beyond the objects present in the carefully curated 3D interaction datasets. Capturing large-scale real data to learn strong interaction and 3D shape priors is very expensive due to the combinatorial nature of human-object interactions. In this paper, we propose ProciGen (Procedural interaction Generation), a method to procedurally generate datasets with both, plausible interaction and diverse object variation. We generate 1M+ human-object interaction pairs in 3D and leverage this large-scale data to train our HDM (Hierarchical Diffusion Model), a novel method to reconstruct interacting human and unseen objects, without any templates. Our HDM is an image-conditioned diffusion model that learns both realistic interaction and highly accurate human and object shapes. Experiments show that our HDM trained with ProciGen significantly outperforms prior methods that requires template meshes and that our dataset allows training methods with strong generalization ability to unseen object instances. Our code and data are released.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-12-12T08:32:55Z</published>
+    <arxiv:comment>CVPR'24 camera ready version. 25 pages, 20 figures. Project page: https://virtualhumans.mpi-inf.mpg.de/procigen-hdm</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xianghui Xie</name>
+    </author>
+    <author>
+      <name>Bharat Lal Bhatnagar</name>
+    </author>
+    <author>
+      <name>Jan Eric Lenssen</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

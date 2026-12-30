@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/mxjw0VwLBDrIfa5y3Hik5m9GiiM</id>
+  <title>arXiv Query: search_query=ti:grab AND ti:dataset AND ti:whole AND ti:body AND ti:human AND ti:grasping AND ti:objects&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:00:57Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:grab+AND+(ti:dataset+AND+(ti:whole+AND+(ti:body+AND+(ti:human+AND+(ti:grasping+AND+ti:objects)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2008.11200v1</id>
+    <title>GRAB: A Dataset of Whole-Body Human Grasping of Objects</title>
+    <updated>2020-08-25T17:57:55Z</updated>
+    <link href="https://arxiv.org/abs/2008.11200v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2008.11200v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Training computers to understand, model, and synthesize human grasping requires a rich dataset containing complex 3D object shapes, detailed contact information, hand pose and shape, and the 3D body motion over time. While "grasping" is commonly thought of as a single hand stably lifting an object, we capture the motion of the entire body and adopt the generalized notion of "whole-body grasps". Thus, we collect a new dataset, called GRAB (GRasping Actions with Bodies), of whole-body grasps, containing full 3D shape and pose sequences of 10 subjects interacting with 51 everyday objects of varying shape and size. Given MoCap markers, we fit the full 3D body shape and pose, including the articulated face and hands, as well as the 3D object pose. This gives detailed 3D meshes over time, from which we compute contact between the body and object. This is a unique dataset, that goes well beyond existing ones for modeling and understanding how humans grasp and manipulate objects, how their full body is involved, and how interaction varies with the task. We illustrate the practical value of GRAB with an example application; we train GrabNet, a conditional generative network, to predict 3D hand grasps for unseen 3D object shapes. The dataset and code are available for research purposes at https://grab.is.tue.mpg.de.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-08-25T17:57:55Z</published>
+    <arxiv:comment>ECCV 2020</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Omid Taheri</name>
+    </author>
+    <author>
+      <name>Nima Ghorbani</name>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+    </author>
+    <author>
+      <name>Dimitrios Tzionas</name>
+    </author>
+    <arxiv:doi>10.1007/978-3-030-58548-8_34</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1007/978-3-030-58548-8_34" title="doi"/>
+  </entry>
+</feed>

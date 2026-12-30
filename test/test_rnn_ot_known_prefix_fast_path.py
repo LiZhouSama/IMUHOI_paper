@@ -9,6 +9,7 @@ declares support.
 """
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 import torch
@@ -234,6 +235,88 @@ def test_v2_fk_filter_fast_prefix_matches_sequential_scan(target_index, closure)
             target_index,
             segment_keys=module.SEGMENT_STATE_OUTPUT_KEYS,
         )
+
+
+@pytest.mark.parametrize(
+    "pos_shape, gate_shape, expected",
+    [
+        ((BATCH, PREFIX, 3), (BATCH, PREFIX, 4), PREFIX),
+        ((1, PREFIX + 2, 3), (1, PREFIX - 2, 4), PREFIX - 2),
+        ((BATCH, SEQ + 2, 3), (BATCH, SEQ + 1, 4), PREFIX),  # scan_end - 1
+        ((BATCH, 3), (BATCH, PREFIX, 4), 0),  # one valid frame, not enough to batch
+        ((BATCH, 0, 3), (BATCH, PREFIX, 4), 0),
+        (None, (BATCH, PREFIX, 4), 0),
+        ((BATCH, PREFIX, 2), (BATCH, PREFIX, 4), 0),
+        ((BATCH, PREFIX, 3), (BATCH, PREFIX, 4, 1), 0),
+        ((BATCH + 1, PREFIX, 3), (BATCH, PREFIX, 4), 0),
+    ],
+)
+def test_prefix_metadata_matches_device_masks(pos_shape, gate_shape, expected):
+    data = _inputs(seed=13)
+    module = _v2()
+    segment = {key: torch.randn(BATCH, SEQ, dim)
+               for key, dim in zip(module.SEGMENT_STATE_OUTPUT_KEYS, (6, 6, 2))}
+    pos = torch.randn(pos_shape) if pos_shape is not None else None
+    gate = torch.rand(gate_shape)
+    gates = gate / gate.sum(-1, keepdim=True).clamp_min(1e-6)
+    args = dict(known_obj_trans_prefix=pos, known_gating_weights_prefix=gates,
+                known_segment_state_prefix=segment, fast_known_prefix=True, scan_end=PREFIX + 1)
+
+    # Check the actual input lengths too, before the >=2 and scan_end guards.
+    for value, dim in ((pos, 3), (gates, 4)):
+        _, valid, length = module._prepare_known_sequence_with_length(
+            value, BATCH, SEQ, dim, torch.device("cpu"), torch.float32)
+        assert length == module._known_prefix_length(valid, valid)
+
+    with torch.no_grad(), patch.object(module, "_batched_known_prefix", wraps=module._batched_known_prefix) as batched:
+        with patch.object(module, "_known_prefix_length", side_effect=AssertionError("read a dense mask")):
+            static = module(**data, **args)
+        assert [call.args[4] for call in batched.call_args_list] == ([expected] if expected else [])
+        batched.reset_mock()
+        with patch.object(module, "_known_prefix_length", wraps=module._known_prefix_length) as read_mask:
+            dynamic = module(**data, known_obj_trans_prefix_mask=torch.ones(SEQ, dtype=torch.bool), **args)
+        read_mask.assert_called_once()
+        assert [call.args[4] for call in batched.call_args_list] == ([expected] if expected else [])
+    for key, value in static.items():
+        if isinstance(value, torch.Tensor) and value.ndim >= 2 and value.shape[1] == SEQ:
+            torch.testing.assert_close(value[:, PREFIX], dynamic[key][:, PREFIX], rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("short_key", ["v2_fk_filter_pos", "v2_fk_filter_vel", "v2_fk_filter_active"])
+def test_v2_filter_prefix_requires_every_state_key(short_key):
+    module = _v2()
+    data = _inputs(seed=21)
+    with torch.no_grad():
+        pos, weights, segment = _published_prefix(module, data, module.SEGMENT_STATE_OUTPUT_KEYS)
+        segment[short_key] = segment[short_key][:, :-1]
+        args = dict(known_segment_state_prefix=segment, scan_end=PREFIX + 1)
+        ref = _run(module, data, pos, weights, **args)
+        with patch.object(module, "_batched_known_prefix", side_effect=AssertionError("skipped missing state")):
+            got = _run(module, data, pos, weights, fast_known_prefix=True, **args)
+            dynamic = _run(module, data, pos, weights, fast_known_prefix=True,
+                           known_obj_trans_prefix_mask=torch.ones(SEQ, dtype=torch.bool), **args)
+    for key in ("pred_obj_trans", "gating_weights", *module.SEGMENT_STATE_OUTPUT_KEYS):
+        torch.testing.assert_close(got[key][:, PREFIX], ref[key][:, PREFIX], rtol=0, atol=0)
+        torch.testing.assert_close(dynamic[key][:, PREFIX], ref[key][:, PREFIX], rtol=0, atol=0)
+
+
+def test_explicit_mask_hole_stops_prefix_without_discarding_later_known_frames():
+    module = _v2()
+    data = _inputs(seed=22)
+    mask = torch.ones(BATCH, SEQ, dtype=torch.bool)
+    mask[0, 3] = False
+    mask[1, 5] = False
+    with torch.no_grad():
+        pos, weights, segment = _published_prefix(module, data, module.SEGMENT_STATE_OUTPUT_KEYS)
+        # Use different published positions so ignoring mask holes is observable.
+        pos = pos + torch.randn_like(pos)
+        args = dict(known_obj_trans_prefix_mask=mask, known_segment_state_prefix=segment)
+        ref = _run(module, data, pos, weights, **args)
+        with patch.object(module, "_batched_known_prefix", wraps=module._batched_known_prefix) as batched:
+            got = _run(module, data, pos, weights, fast_known_prefix=True, scan_end=PREFIX + 1, **args)
+    assert [call.args[4] for call in batched.call_args_list] == [3]
+    for key in ("pred_obj_trans", "gating_weights", *module.SEGMENT_STATE_OUTPUT_KEYS):
+        torch.testing.assert_close(got[key][:, 3:PREFIX + 1], ref[key][:, 3:PREFIX + 1], rtol=1e-4, atol=1e-5)
 
 
 def test_v2_without_fk_filter_fast_prefix_matches_sequential_scan():

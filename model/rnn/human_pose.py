@@ -7,9 +7,11 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from human_body_prior.body_model.body_model import BodyModel
-from pytorch3d.transforms import rotation_6d_to_matrix, matrix_to_axis_angle, matrix_to_rotation_6d
+from pytorch3d.transforms import rotation_6d_to_matrix, matrix_to_rotation_6d
 
+from utils.capture_geometry import matrix_to_axis_angle, rigid_transform_joints
 from utils.human_pose import (
+    SMPL_PARENTS,
     WRIST_JOINT_INDICES,
     build_smpl24_joint_positions,
     load_body_models_from_cfg,
@@ -150,7 +152,9 @@ class HumanPoseModule(nn.Module):
                 bidirectional=False,
                 dropout=dropout,
             )
-            self.torso_joints = torch.tensor([0, 3, 6, 9, 12, 15], dtype=torch.long)
+            self.register_buffer(
+                "torso_joints", torch.tensor([0, 3, 6, 9, 12, 15], dtype=torch.long), persistent=False
+            )
             self.prob_threshold = (0.5, 0.9)
             # Small downward bias on the contact branch: paired with the floor
             # clamp below it pulls the root back down whenever foot integration
@@ -159,8 +163,8 @@ class HumanPoseModule(nn.Module):
             # Reading it as a per-frame displacement instead sinks the root ~1 m
             # per 60-frame window, which leaves the clamp — not the network —
             # deciding the root height on almost every frame.
-            self.gravity_velocity = torch.tensor(
-                [0.0, -0.018, 0.0], dtype=torch.float32
+            self.register_buffer(
+                "gravity_velocity", torch.tensor([0.0, -0.018, 0.0], dtype=torch.float32), persistent=False
             )
             # The floor clamp compares against joints 7/8, which are ankles, not
             # soles, so clamping them at y=0 would sink the root by the ankle's
@@ -180,10 +184,8 @@ class HumanPoseModule(nn.Module):
             self.prevent_floor_penetration = True
 
         # SMPL相关
-        self.smpl_parents = torch.tensor(
-            [-1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14, 16, 17, 18, 19, 20, 21],
-            dtype=torch.long,
-        )
+        # Public host metadata (also used by eval); never move this tensor with .to().
+        self.smpl_parents = torch.tensor(SMPL_PARENTS, device="cpu", dtype=torch.long)
         self.body_model = None
         self.body_model_device = None
         try:
@@ -212,6 +214,34 @@ class HumanPoseModule(nn.Module):
             from model.mamba2 import apply_recurrent_core
             apply_recurrent_core(self, cfg)
 
+    def _joint_index(self, indices, device):
+        """Reuse device indices; e.g. x[:, [0, 3]] otherwise copies a host list every call."""
+        cache = self.__dict__.setdefault("_joint_index_cache", {})
+        key = (tuple(indices), device)
+        index = cache.get(key)
+        if index is None:
+            # Training may follow an inference-mode warmup on the same module.
+            # Autograd needs to save these indices for a gather/scatter backward.
+            with torch.inference_mode(False):
+                index = torch.tensor(key[0], dtype=torch.long, device=device)
+            cache[key] = index
+        return index
+
+    def graph_dependencies(self):
+        """Strong references for a captured forward; keep the tuple with the graph until disposal."""
+        return tuple(
+            tensor
+            for name in ("_smoothing_matrix_cache", "_smpl24_rest_cache", "_joint_index_cache")
+            for tensor in self.__dict__.get(name, {}).values()
+        )
+
+    def _chain_parents(self):
+        parents = getattr(self, "_parent_ids", None)
+        if parents is None:  # Partially constructed modules may only have the host table.
+            parents = tuple(self.smpl_parents.tolist())
+            self._parent_ids = parents
+        return parents
+
     def _find_indices(self, names, pool):
         return [pool.index(name) for name in names]
 
@@ -228,7 +258,8 @@ class HumanPoseModule(nn.Module):
         pred_names = [name for config in self.posers_config for name in config["velocity"]]
         if v_init.dim() != 3 or v_init.shape[1] != len(pred_names) or len(pred_names) == len(self.v_names):
             return v_init
-        return v_init[:, [pred_names.index(name) for name in self.v_names], :]
+        slots = self._joint_index([pred_names.index(name) for name in self.v_names], v_init.device)
+        return v_init[:, slots, :]
 
     def _generate_indices_list(self):
         self.indices = []
@@ -252,7 +283,8 @@ class HumanPoseModule(nn.Module):
             R_parent = global_rotmats[:, parent_idx]
             R_parent_inv = R_parent.transpose(-1, -2)
             local_rotmats[:, i] = torch.matmul(R_parent_inv, global_rotmats[:, i])
-        local_rotmats[:, _IGNORED_INDICES] = torch.eye(
+        ignored = self._joint_index(_IGNORED_INDICES, global_rotmats.device)
+        local_rotmats[:, ignored] = torch.eye(
             3, device=global_rotmats.device, dtype=global_rotmats.dtype
         ).view(1, 1, 3, 3).repeat(batch_size, len(_IGNORED_INDICES), 1, 1)
         return local_rotmats
@@ -270,10 +302,13 @@ class HumanPoseModule(nn.Module):
         full_pose = torch.eye(3, device=device, dtype=dtype).view(1, 1, 3, 3).repeat(
             glb_reduced_pose.shape[0], 24, 1, 1
         )
-        full_pose[:, _REDUCED_INDICES] = reduced_rot_global
-        full_pose[:, _SENSOR_ROT_INDICES] = orientation_global
-        ignored_parents = self.smpl_parents[_IGNORED_INDICES]
-        full_pose[:, _IGNORED_INDICES] = full_pose[:, ignored_parents]
+        full_pose[:, self._joint_index(_REDUCED_INDICES, device)] = reduced_rot_global
+        full_pose[:, self._joint_index(_SENSOR_ROT_INDICES, device)] = orientation_global
+        parents = self._chain_parents()
+        ignored_parents = self._joint_index(tuple(parents[i] for i in _IGNORED_INDICES), device)
+        # One simultaneous assignment: ignored children read their parent's *old* rotation.
+        ignored = self._joint_index(_IGNORED_INDICES, device)
+        full_pose[:, ignored] = full_pose[:, ignored_parents]
         return full_pose
 
     def _resolve_batch_body_model_types(self, body_model_type, batch_size: int):
@@ -322,7 +357,7 @@ class HumanPoseModule(nn.Module):
         rotation is identity.  Doing it over 24 joints instead of 52/55 makes a
         mixed-family batch cost the same as a single-family one.
         """
-        from human_body_prior.body_model.lbs import batch_rigid_transform, batch_rodrigues
+        from human_body_prior.body_model.lbs import batch_rodrigues
 
         batch_size, seq_len = pose_aa.shape[:2]
         device, dtype = pose_aa.device, pose_aa.dtype
@@ -335,12 +370,8 @@ class HumanPoseModule(nn.Module):
         rest = rest.unsqueeze(1).expand(batch_size, seq_len, 24, 3).reshape(
             batch_size * seq_len, 24, 3
         )
-        # Host-side parents: batch_rigid_transform indexes its Python transform
-        # chain with parents[i], which costs one GPU sync per joint when the
-        # tensor lives on the device.
-        joints, _ = batch_rigid_transform(
-            rot_mats, rest, self.smpl_parents, dtype=dtype
-        )
+        parents = self._chain_parents()
+        joints = rigid_transform_joints(rot_mats, rest, parents, self._joint_index(parents[1:], device))
         return joints.reshape(batch_size, seq_len, 24, 3)
 
     def _compute_fk_joints_batched(
@@ -364,7 +395,7 @@ class HumanPoseModule(nn.Module):
                 BT, len(_SENSOR_ROT_INDICES), 3, 3
             )
             full_glb = self._reduced_glb_6d_to_full_glb_mat(glb_pose, orientation)
-            local_pose = self._global2local(full_glb, self.smpl_parents.tolist())
+            local_pose = self._global2local(full_glb, self._chain_parents())
             pose_aa = matrix_to_axis_angle(local_pose.reshape(-1, 3, 3)).reshape(
                 batch_size, seq_len, 24, 3
             )
@@ -387,7 +418,7 @@ class HumanPoseModule(nn.Module):
         if isinstance(self.torso_joints, torch.Tensor):
             torso_idx = self.torso_joints.to(device=device, dtype=torch.long)
         else:
-            torso_idx = torch.tensor(self.torso_joints, device=device, dtype=torch.long)
+            torso_idx = self._joint_index(self.torso_joints, device)
         torso_pos = torch.index_select(joints_pos, dim=2, index=torso_idx).contiguous()
 
         torso_vel = torch.zeros_like(torso_pos)
@@ -430,20 +461,15 @@ class HumanPoseModule(nn.Module):
         if joints_pos is None or not getattr(self, "prevent_floor_penetration", False):
             return root_trans, zero_correction
 
-        foot_indices = torch.as_tensor(
-            self._foot_joint_indices, device=joints_pos.device, dtype=torch.long
-        )
-        if joints_pos.size(2) <= int(foot_indices.max().item()):
+        if joints_pos.size(2) <= max(self._foot_joint_indices):
             return root_trans, zero_correction
 
-        floor_height = torch.as_tensor(
-            self.floor_height, device=root_trans.device, dtype=root_trans.dtype
-        )
+        foot_indices = self._joint_index(self._foot_joint_indices, joints_pos.device)
         foot_local_y = torch.index_select(
             joints_pos[..., 1], dim=2, index=foot_indices
         ).to(device=root_trans.device, dtype=root_trans.dtype)
         foot_world_y = foot_local_y + root_trans[..., 1:2]
-        penetration = F.relu(floor_height - foot_world_y.amin(dim=-1))
+        penetration = F.relu(self.floor_height - foot_world_y.amin(dim=-1))
         if preserve_first_frame:
             penetration = torch.cat(
                 (torch.zeros_like(penetration[:, :1]), penetration[:, 1:]), dim=1
@@ -500,14 +526,17 @@ class HumanPoseModule(nn.Module):
         key = (int(seq_len), str(device), self.smoothing_half_width, self.smoothing_polyorder)
         matrix = cache.get(key)
         if matrix is None:
-            matrix = torch.zeros(seq_len, seq_len, dtype=torch.float32)
-            kernels = {}
-            for frame in range(seq_len):
-                half = min(self.smoothing_half_width, frame, seq_len - 1 - frame)
-                if half not in kernels:
-                    kernels[half] = self._savgol_center_kernel(half, self.smoothing_polyorder)
-                matrix[frame, frame - half:frame + half + 1] = kernels[half]
-            matrix = matrix.to(device)
+            # This constant also participates in matmul backward if the same module
+            # goes back to training after an inference-mode cache fill.
+            with torch.inference_mode(False):
+                matrix = torch.zeros(seq_len, seq_len, dtype=torch.float32)
+                kernels = {}
+                for frame in range(seq_len):
+                    half = min(self.smoothing_half_width, frame, seq_len - 1 - frame)
+                    if half not in kernels:
+                        kernels[half] = self._savgol_center_kernel(half, self.smoothing_polyorder)
+                    matrix[frame, frame - half:frame + half + 1] = kernels[half]
+                matrix = matrix.to(device)
             if len(cache) > 16:
                 cache.clear()
             cache[key] = matrix
@@ -637,10 +666,11 @@ class HumanPoseModule(nn.Module):
 
         for poser_idx, poser in enumerate(self.posers):
             indices = self.indices[poser_idx]
-            sensor_feat = human_imu[:, :, indices["sensor_indices"], :].reshape(batch_size, seq_len, -1)
+            sensor_idx = self._joint_index(indices["sensor_indices"], device)
+            sensor_feat = human_imu[:, :, sensor_idx, :].reshape(batch_size, seq_len, -1)
             poser_input = torch.cat((sensor_feat, s_glb), dim=-1)
-            v_init_sub = v_init[:, indices["v_indices"], :].reshape(batch_size, -1)
-            p_init_sub = p_init[:, indices["p_indices"], :].reshape(batch_size, -1)
+            v_init_sub = v_init[:, self._joint_index(indices["v_indices"], device), :].reshape(batch_size, -1)
+            p_init_sub = p_init[:, self._joint_index(indices["p_indices"], device), :].reshape(batch_size, -1)
 
             v_i, p_i = poser(poser_input, v_init_sub, p_init_sub)
             v_components.append(v_i)
@@ -698,7 +728,7 @@ class HumanPoseModule(nn.Module):
             "p_pred": p_pred,
         }
         if joints_pos is not None:
-            results["pred_foot_pos"] = joints_pos[:, :, list(self._foot_joint_indices), :]
+            results["pred_foot_pos"] = joints_pos[:, :, self._joint_index(self._foot_joint_indices, device), :]
 
         if self.no_trans:
             # noTrans模式：使用GT位移
@@ -735,8 +765,8 @@ class HumanPoseModule(nn.Module):
                 torso_vel = torch.zeros(batch_size, seq_len, 18, device=device, dtype=human_imu.dtype)
 
             feet_vel = v_lower[:, :, 3:9]
-            feet_imu = human_imu[:, :, [1, 2], :].reshape(batch_size, seq_len, -1)
-            torso_imu = human_imu[:, :, [0, 3], :].reshape(batch_size, seq_len, -1)
+            feet_imu = human_imu[:, :, self._joint_index((1, 2), device), :].reshape(batch_size, seq_len, -1)
+            torso_imu = human_imu[:, :, self._joint_index((0, 3), device), :].reshape(batch_size, seq_len, -1)
 
             contact_pred = self.tran_b1(torch.cat((feet_vel, feet_imu, s_glb), dim=-1))
             root_vel_local_pred = self.tran_b2(torch.cat((torso_vel, torso_imu, s_glb), dim=-1))

@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/C5Iqw2KK+mBQ5OLcrpDdLoHuc5w</id>
+  <title>arXiv Query: search_query=ti:hmd AND ti:poser AND ti:device AND ti:real AND ti:time AND ti:human AND ti:motion&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:59:24Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:hmd+AND+(ti:poser+AND+(ti:device+AND+(ti:real+AND+(ti:time+AND+(ti:human+AND+ti:motion)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2403.03561v1</id>
+    <title>HMD-Poser: On-Device Real-time Human Motion Tracking from Scalable Sparse Observations</title>
+    <updated>2024-03-06T09:10:36Z</updated>
+    <link href="https://arxiv.org/abs/2403.03561v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2403.03561v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>It is especially challenging to achieve real-time human motion tracking on a standalone VR Head-Mounted Display (HMD) such as Meta Quest and PICO. In this paper, we propose HMD-Poser, the first unified approach to recover full-body motions using scalable sparse observations from HMD and body-worn IMUs. In particular, it can support a variety of input scenarios, such as HMD, HMD+2IMUs, HMD+3IMUs, etc. The scalability of inputs may accommodate users' choices for both high tracking accuracy and easy-to-wear. A lightweight temporal-spatial feature learning network is proposed in HMD-Poser to guarantee that the model runs in real-time on HMDs. Furthermore, HMD-Poser presents online body shape estimation to improve the position accuracy of body joints. Extensive experimental results on the challenging AMASS dataset show that HMD-Poser achieves new state-of-the-art results in both accuracy and real-time performance. We also build a new free-dancing motion dataset to evaluate HMD-Poser's on-device performance and investigate the performance gap between synthetic data and real-captured sensor data. Finally, we demonstrate our HMD-Poser with a real-time Avatar-driving application on a commercial HMD. Our code and free-dancing motion dataset are available https://pico-ai-team.github.io/hmd-poser</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-03-06T09:10:36Z</published>
+    <arxiv:comment>CVPR2024 Accepted</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Peng Dai</name>
+    </author>
+    <author>
+      <name>Yang Zhang</name>
+    </author>
+    <author>
+      <name>Tao Liu</name>
+    </author>
+    <author>
+      <name>Zhen Fan</name>
+    </author>
+    <author>
+      <name>Tianyuan Du</name>
+    </author>
+    <author>
+      <name>Zhuo Su</name>
+    </author>
+    <author>
+      <name>Xiaozheng Zheng</name>
+    </author>
+    <author>
+      <name>Zeming Li</name>
+    </author>
+  </entry>
+</feed>

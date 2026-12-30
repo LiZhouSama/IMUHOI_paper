@@ -17,11 +17,12 @@ for u in macros/latex/contrib/IEEEtran/IEEEtran.cls macros/latex/contrib/algorit
 done
 E="$REPO/experiments"
 cp "$E/11_qualitative_selection/qualitative_overlay.pdf" \
+   "$E/15_pose_encoding_map/figures/transition_supervision.pdf" \
    "$E/15_pose_encoding_map/figures/pose_encoding_map.pdf" "$E/15_pose_encoding_map/figures/pose_encoding_phase.pdf" \
    "$E/03_vc_contact_event_timing/response_curves/vc_response_curves.pdf" \
-   "$E/05_contact_error_sensitivity/contact_sensitivity_obj.pdf" \
+   "$E/05_contact_error_sensitivity/contact_sensitivity_obj.pdf" "$E/05_contact_error_sensitivity/contact_sensitivity_obj_full.pdf" \
    "$E/08_error_drift_curves/drift_long_horizon.pdf" \
    "$E/17_topdown_trajectories/topdown_object_trajectories.pdf" \
    "$E/13_interaction_mode_strata/interaction_modes.pdf" \
-   "$E/10_state_recovery_b3/perturbation_recovery.pdf" "$B/Figures/"
+   "$E/10_state_recovery_b3/perturbation_recovery.pdf" "$E/10_state_recovery_b3/perturbation_recovery_full.pdf" "$B/Figures/"
 echo "build directory ready: $B"

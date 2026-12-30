@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/MorQxbFAOycQ2jjPG5jKLw3uHeE</id>
+  <title>arXiv Query: search_query=ti:lstm AND ti:based AND ti:zero AND ti:velocity AND ti:detection AND ti:robust AND ti:inertial&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:10:36Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:lstm+AND+(ti:based+AND+(ti:zero+AND+(ti:velocity+AND+(ti:detection+AND+(ti:robust+AND+ti:inertial)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1807.05275v2</id>
+    <title>LSTM-Based Zero-Velocity Detection for Robust Inertial Navigation</title>
+    <updated>2019-08-13T17:18:50Z</updated>
+    <link href="https://arxiv.org/abs/1807.05275v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1807.05275v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a method to improve the accuracy of a zero-velocity-aided inertial navigation system (INS) by replacing the standard zero-velocity detector with a long short-term memory (LSTM) neural network. While existing threshold-based zero-velocity detectors are not robust to varying motion types, our learned model accurately detects stationary periods of the inertial measurement unit (IMU) despite changes in the motion of the user. Upon detection, zero-velocity pseudo-measurements are fused with a dead reckoning motion model in an extended Kalman filter (EKF). We demonstrate that our LSTM-based zero-velocity detector, used within a zero-velocity-aided INS, improves zero-velocity detection during human localization tasks. Consequently, localization accuracy is also improved.
+  Our system is evaluated on more than 7.5 km of indoor pedestrian locomotion data, acquired from five different subjects. We show that 3D positioning error is reduced by over 34% compared to existing fixed-threshold zero-velocity detectors for walking, running, and stair climbing motions. Additionally, we demonstrate how our learned zero-velocity detector operates effectively during crawling and ladder climbing. Our system is calibration-free (no careful threshold-tuning is required) and operates consistently with differing users, IMU placements, and shoe types, while being compatible with any generic zero-velocity-aided INS.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.HC" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-07-13T20:25:18Z</published>
+    <arxiv:comment>In Proceedings of the International Conference on Indoor Positioning and Indoor Navigation (IPIN'18), Nantes, France, Sep. 24-27, 2018</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Brandon Wagstaff</name>
+    </author>
+    <author>
+      <name>Jonathan Kelly</name>
+    </author>
+    <arxiv:doi>10.1109/IPIN.2018.8533770</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1109/IPIN.2018.8533770" title="doi"/>
+  </entry>
+</feed>

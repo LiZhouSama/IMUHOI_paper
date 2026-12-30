@@ -46,8 +46,8 @@ GT_COLOR, INK, INK2 = "#b9b8b2", "#0b0b0b", "#52514e"
 CLIP = 1.8
 FPS = 30
 # One sequence per dataset, chosen by eye among the scored candidates (see the module docstring and the README).
-PICKS = {"omomo": "5660", "imhd": "20230827__20230827_yuzhm_bat__bat_holdhead_hit",
-         "behave": "Date01_Sub01_monitor_move", "hodome": "subject01_keyboard", "pahoi": "1_290"}
+PICKS = {"omomo": "2652", "imhd": "20230901__20230901_songzn_suitcase__suitcase_lefthand_carry",
+         "behave": "Date05_Sub06_backpack_hand", "hodome": "subject09_pan", "pahoi": "1_290"}
 # Second choices, drawn by --alternatives for comparison (README: what each of them trades against the pick).
 ALTERNATIVES = {"omomo": "2652", "imhd": "20230901__20230901_songzn_suitcase__suitcase_lefthand_carry", "pahoi": "1_143"}
 

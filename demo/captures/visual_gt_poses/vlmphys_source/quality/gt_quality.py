@@ -1,0 +1,11 @@
+"""Per-take visibility of the object, initial-position offset, action content and results.  ->  quality/gt.json"""
+import sys, json; sys.argv=['x','x','x']; sys.path.insert(0,'/mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/demo/captures/visual_gt_poses/vlmphys_source/heading')
+import eval_methods as M; from eval_methods import *
+E=M.E; Q=Path('/mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/demo/captures/visual_gt_poses/vlmphys_source/quality'); J=json.load(open(REPO/'demo/captures/visual_gt_poses/tb100_heading_latency.json')); WR=J['wrong_segments']; out={}; l=M.linked('captures_corrected','exports'); RT=E.resolve_take; E.resolve_take=lambda q:dataclasses.replace(M.RT(q),pt_path=l/M.RT(q).take_id/M.RT(q).pt_path.name)
+def runs(m): d=np.diff(np.r_[0,m.astype(int),0]); return list(zip(np.flatnonzero(d==1),np.flatnonzero(d==-1)))
+for q in E.ALL_TAKES:
+    M.cur['q']=q; E.GT_TAG['tag']=TAG[q]; r=E.eval_take(q,E.DEFAULT_VARIANT.get(q.split('_')[0],'')); t=M.RT(q); v=torch.load(str(REPO/'demo/captures/visual_gt_poses'/t.obj_cls/f"{t.stem}_{TAG[q]}_visual_gt.pt"),map_location='cpu'); p=v['obj_trans'].numpy(); k=v['kind'].numpy(); iou=np.asarray(v['diagnostics']['pose'].get('keyframe_iou',[]),float); c=v['mask_conf'].numpy(); s=np.linalg.norm(np.diff(p,axis=0),axis=1)*30
+    g=r['gt_contact_frames']; T=r['T']; out[q]=dict(T=T,iou=r['gt_visible_iou_mean'],iou10=float(np.nanpercentile(iou,10)) if np.isfinite(iou).any() else None,seen=r['gt_observed_keyframe_share'],reliable=r['reliable_frames']/T,wrong=sum(b-a+1 for a,b in WR.get(q,[]))/T,t0=r['object']['published']['obj_trans_err_t0'],anchor=r['gt_t0_offset_vs_physical_anchor_cm'],hold=g['any_hand']/T,bi=g['bimanual']/T,move=g['obj']/T,path=float(np.linalg.norm(p[-1]-p[0])),span=float(np.linalg.norm(np.ptp(p,axis=0)[[0,2]])),lift=float(p[:,1].max()-p[:,1].min()),n_hold=len(runs(k==1)),unheld_move=float(((np.r_[s,0]>0.15)[:len(k)] if len(k)==len(s)+1 else np.zeros(1)).mean()))
+M.shutil.rmtree(l); json.dump(out,open(Q/'gt.json','w'),indent=1)
+print('%-12s IoU p10 seen reliable wrong | t0 anchor | hold both move | span lift'%'take')
+for q,r in out.items(): print('%-12s %.2f %s %.2f %.2f %.2f | %4.0f %4.0f | %.2f %.2f %.2f | %.1f %.2f'%(q,r['iou'],'%.2f'%r['iou10'] if r['iou10'] is not None else ' -- ',r['seen'],r['reliable'],r['wrong'],r['t0'],r['anchor'],r['hold'],r['bi'],r['move'],r['span'],r['lift']))

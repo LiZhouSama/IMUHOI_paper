@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/n0IibbJuVzzqkd/x9rlHnwrPx4M</id>
+  <title>arXiv Query: search_query=ti:envposer AND ti:environment AND ti:aware AND ti:realistic AND ti:human AND ti:motion AND ti:estimation&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:58:30Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:envposer+AND+(ti:environment+AND+(ti:aware+AND+(ti:realistic+AND+(ti:human+AND+(ti:motion+AND+ti:estimation)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2412.10235v2</id>
+    <title>EnvPoser: Environment-aware Realistic Human Motion Estimation from Sparse Observations with Uncertainty Modeling</title>
+    <updated>2025-03-23T05:16:55Z</updated>
+    <link href="https://arxiv.org/abs/2412.10235v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2412.10235v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Estimating full-body motion using the tracking signals of head and hands from VR devices holds great potential for various applications. However, the sparsity and unique distribution of observations present a significant challenge, resulting in an ill-posed problem with multiple feasible solutions (i.e., hypotheses). This amplifies uncertainty and ambiguity in full-body motion estimation, especially for the lower-body joints. Therefore, we propose a new method, EnvPoser, that employs a two-stage framework to perform full-body motion estimation using sparse tracking signals and pre-scanned environment from VR devices. EnvPoser models the multi-hypothesis nature of human motion through an uncertainty-aware estimation module in the first stage. In the second stage, we refine these multi-hypothesis estimates by integrating semantic and geometric environmental constraints, ensuring that the final motion estimation aligns realistically with both the environmental context and physical interactions. Qualitative and quantitative experiments on two public datasets demonstrate that our method achieves state-of-the-art performance, highlighting significant improvements in human motion estimation within motion-environment interaction scenarios.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-12-13T16:06:46Z</published>
+    <arxiv:comment>Accepted by CVPR2025</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Songpengcheng Xia</name>
+    </author>
+    <author>
+      <name>Yu Zhang</name>
+    </author>
+    <author>
+      <name>Zhuo Su</name>
+    </author>
+    <author>
+      <name>Xiaozheng Zheng</name>
+    </author>
+    <author>
+      <name>Zheng Lv</name>
+    </author>
+    <author>
+      <name>Guidong Wang</name>
+    </author>
+    <author>
+      <name>Yongjie Zhang</name>
+    </author>
+    <author>
+      <name>Qi Wu</name>
+    </author>
+    <author>
+      <name>Lei Chu</name>
+    </author>
+    <author>
+      <name>Ling Pei</name>
+    </author>
+  </entry>
+</feed>

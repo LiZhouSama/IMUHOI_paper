@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/8ZceIDJVBXboGHbAkxVn0sOsBLg</id>
+  <title>arXiv Query: search_query=ti:perceiving AND ti:human AND ti:object AND ti:spatial AND ti:arrangements AND ti:single AND ti:image&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:06:50Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:perceiving+AND+(ti:human+AND+(ti:object+AND+(ti:spatial+AND+(ti:arrangements+AND+(ti:single+AND+ti:image)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2007.15649v2</id>
+    <title>Perceiving 3D Human-Object Spatial Arrangements from a Single Image in the Wild</title>
+    <updated>2020-08-19T20:17:49Z</updated>
+    <link href="https://arxiv.org/abs/2007.15649v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2007.15649v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a method that infers spatial arrangements and shapes of humans and objects in a globally consistent 3D scene, all from a single image in-the-wild captured in an uncontrolled environment. Notably, our method runs on datasets without any scene- or object-level 3D supervision. Our key insight is that considering humans and objects jointly gives rise to "3D common sense" constraints that can be used to resolve ambiguity. In particular, we introduce a scale loss that learns the distribution of object size from data; an occlusion-aware silhouette re-projection loss to optimize object pose; and a human-object interaction loss to capture the spatial layout of objects with which humans interact. We empirically validate that our constraints dramatically reduce the space of likely 3D spatial configurations. We demonstrate our approach on challenging, in-the-wild images of humans interacting with large objects (such as bicycles, motorcycles, and surfboards) and handheld objects (such as laptops, tennis rackets, and skateboards). We quantify the ability of our approach to recover human-object arrangements and outline remaining challenges in this relatively domain. The project webpage can be found at https://jasonyzhang.com/phosa.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-07-30T17:59:50Z</published>
+    <arxiv:comment>In ECCV 2020. v2: Updated Related Work</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Jason Y. Zhang</name>
+    </author>
+    <author>
+      <name>Sam Pepose</name>
+    </author>
+    <author>
+      <name>Hanbyul Joo</name>
+    </author>
+    <author>
+      <name>Deva Ramanan</name>
+    </author>
+    <author>
+      <name>Jitendra Malik</name>
+    </author>
+    <author>
+      <name>Angjoo Kanazawa</name>
+    </author>
+  </entry>
+</feed>

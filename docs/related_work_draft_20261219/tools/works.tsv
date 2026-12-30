@@ -1,0 +1,102 @@
+# key	title (search string)	first author	year	venue hint
+von2017sparse	Sparse Inertial Poser: Automatic 3D Human Pose Estimation from Sparse IMUs	von Marcard	2017	DOI
+huang2018deep	Deep Inertial Poser: Learning to Reconstruct Human Pose from Sparse Inertial Measurements in Real Time	Huang	2018	DOI
+yi2021transpose	TransPose: Real-time 3D Human Translation and Pose Estimation with Six Inertial Sensors	Yi	2021	DOI
+PIP	Physical Inertial Poser (PIP): Physics-aware Real-time Human Motion Tracking from Sparse Inertial Sensors	Yi	2022	CVF:CVPR2022
+jiang2022tip	Transformer Inertial Poser: Real-time Human Motion Reconstruction from Sparse IMUs with Simultaneous Terrain Generation	Jiang	2022	DOI
+zhang2024dynamic	Dynamic Inertial Poser (DynaIP): Part-Based Motion Dynamics Learning for Enhanced Human Pose Estimation with Sparse Inertial Sensors	Zhang	2024	CVF:CVPR2024
+PNP	Physical Non-inertial Poser (PNP): Modeling Non-inertial Effects in Sparse-inertial Human Motion Capture	Yi	2024	DOI
+globalpose_2025	Improving Global Motion Estimation in Sparse IMU-based Motion Capture with Physics	Yi	2025	DOI
+xiao2024fast	Fast human motion reconstruction from sparse inertial measurement units considering the human shape	Xiao	2024	DOI
+van2024diffusionposer	DiffusionPoser: Real-time Human Motion Reconstruction From Arbitrary Sparse Sensors Using Autoregressive Diffusion	Van Wouwe	2024	CVF:CVPR2024
+IMUPoser	IMUPoser: Full-Body Pose Estimation using IMUs in Phones, Watches, and Earbuds	Mollyn	2023	DOI
+MobilePoser	MobilePoser: Real-Time Full-Body Pose Estimation and 3D Human Translation from IMUs in Mobile Consumer Devices	Xu	2024	DOI
+yi2023egolocate	EgoLocate: Real-time Motion Capture, Localization, and Mapping with Sparse Body-mounted Sensors	Yi	2023	DOI
+armani2024ultra	Ultra Inertial Poser: Scalable Motion Capture and Tracking from Sparse Inertial Sensors and Ultra-Wideband Ranging	Armani	2024	DOI
+ren2023lidar	LiDAR-aid Inertial Poser: Large-scale Human Motion Capture by Sparse Inertial and LiDAR Sensors	Ren	2023	DOI
+guzov2021human	Human POSEitioning System (HPS): 3D Human Pose Estimation and Self-localization in Large Scenes from Body-Mounted Sensors	Guzov	2021	CVF:CVPR2021
+xia2025envposer	EnvPoser: Environment-aware Realistic Human Motion Estimation from Sparse Observations with Uncertainty Modeling	Xia	2025	CVF:CVPR2025
+schepers2018xsens	Xsens MVN: Consistent Tracking of Human Motion Using Inertial Sensing	Schepers	2018	TR
+dai2024hmd	HMD-Poser: On-Device Real-time Human Motion Tracking from Scalable Sparse Observations	Dai	2024	CVF:CVPR2024
+lee2024mocap	Mocap Everyone Everywhere: Lightweight Motion Capture With Smartwatches and a Head-Mounted Camera	Lee	2024	CVF:CVPR2024
+kim2025probabilistic	Probabilistic Inertial Poser (ProbIP): Uncertainty-aware Human Motion Modeling from Sparse Inertial Sensors	Kim	2025	CVF:ICCV2025
+liang2023hybridcap	HybridCap: Inertia-aid Monocular Capture of Challenging Human Motions	Liang	2023	DOI
+taheri2020grab	GRAB: A Dataset of Whole-Body Human Grasping of Objects	Taheri	2020	DOI
+bhatnagar2022behave	BEHAVE: Dataset and Method for Tracking Human Object Interactions	Bhatnagar	2022	CVF:CVPR2022
+InterCap	InterCap: Joint Markerless 3D Tracking of Humans and Objects in Interaction	Huang	2022	DOI
+huang2024intercap	InterCap: Joint Markerless 3D Tracking of Humans and Objects in Interaction from Multi-view RGB-D Images	Huang	2024	DOI
+jiang2023full	Full-Body Articulated Human-Object Interaction	Jiang	2023	CVF:ICCV2023
+zhang2023neuraldome	NeuralDome: A Neural Modeling Pipeline on Multi-View Human-Object Interactions	Zhang	2023	CVF:CVPR2023
+li2023omghm	Object Motion Guided Human Motion Synthesis	Li	2023	DOI
+zhang2024hoim3	HOI-M3: Capture Multiple Humans and Objects Interaction within Contextual Environment	Zhang	2024	CVF:CVPR2024
+zhao2024imhoi	I'M HOI: Inertia-aware Monocular Capture of 3D Human-Object Interactions	Zhao	2024	CVF:CVPR2024
+lv2024himo	HIMO: A New Benchmark for Full-Body Human Interacting with Multiple Objects	Lv	2024	DOI
+liu2025core4d	CORE4D: A 4D Human-Object-Human Interaction Dataset for Collaborative Object REarrangement	Liu	2025	CVF:CVPR2025
+kim2025parahome	ParaHome: Parameterizing Everyday Home Activities Towards 3D Generative Modeling of Human-Object Interactions	Kim	2025	CVF:CVPR2025
+lu2025humoto	HUMOTO: A 4D Dataset of Mocap Human Object Interactions	Lu	2025	CVF:ICCV2025
+xu2025interact	InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation	Xu	2025	CVF:CVPR2025
+wang2025pahoi	PA-HOI: A Physics-Aware Human and Object Interaction Dataset	Wang	2025	ARXIV
+jiang2024scaling	Scaling Up Dynamic Human-Scene Interaction Modeling	Jiang	2024	CVF:CVPR2024
+liu2022hoi4d	HOI4D: A 4D Egocentric Dataset for Category-Level Human-Object Interaction	Liu	2022	CVF:CVPR2022
+fan2023arctic	ARCTIC: A Dataset for Dexterous Bimanual Hand-Object Manipulation	Fan	2023	CVF:CVPR2023
+ma2024nymeria	Nymeria: A Massive Collection of Multimodal Egocentric Daily Motion in the Wild	Ma	2024	DOI
+zhang2022couch	COUCH: Towards Controllable Human-Chair Interactions	Zhang	2022	DOI
+zhang2020perceiving	Perceiving 3D Human-Object Spatial Arrangements from a Single Image in the Wild	Zhang	2020	DOI
+xie2022chore	CHORE: Contact, Human and Object REconstruction from a single RGB image	Xie	2022	DOI
+xie2023visibility	Visibility Aware Human-Object Interaction Tracking from Single RGB Camera	Xie	2023	CVF:CVPR2023
+petrov2023object	Object pop-up: Can we infer 3D objects and their poses from human interactions alone?	Petrov	2023	CVF:CVPR2023
+xie2024template	Template Free Reconstruction of Human-object Interaction with Procedural Interaction Generation	Xie	2024	CVF:CVPR2024
+nam2024joint	Joint Reconstruction of 3D Human and Object via Contact-Based Refinement Transformer	Nam	2024	CVF:CVPR2024
+xie2025intertrack	InterTrack: Tracking Human Object Interaction without Object Templates	Xie	2025	DOI
+guzov2022visually	Visually plausible human-object interaction capture from wearable sensors	Guzov	2022	ARXIV
+guzov2024interaction	Interaction Replica: Tracking Human-Object Interaction and Scene Changes From Human Motion	Guzov	2024	DOI
+petrov2025echo	ECHO: Ego-Centric modeling of Human-Object interactions	Petrov	2025	ARXIV
+behrens2025lost	Lost & Found: Tracking Changes from Egocentric Observations in 3D Dynamic Scene Graphs	Behrens	2025	DOI
+yang2024egochoir	EgoChoir: Capturing 3D Human-Object Interaction Regions from Egocentric Views	Yang	2024	NEURIPS
+xu2025perceiving	Perceiving and Acting in First-Person: A Dataset and Benchmark for Egocentric Human-Object-Human Interactions	Xu	2025	CVF:ICCV2025
+imuhoi2026	IMU-HOI: A Symbiotic Framework for Coherent Human-Object Interaction and Motion Capture via Contact-Conscious Inertial Fusion	Lin	2026	CVF:CVPR2026
+foxlin2005pedestrian	Pedestrian tracking with shoe-mounted inertial sensors	Foxlin	2005	DOI
+skog2010zero	Zero-Velocity Detection - An Algorithm Evaluation	Skog	2010	DOI
+wagstaff2018lstm	LSTM-Based Zero-Velocity Detection for Robust Inertial Navigation	Wagstaff	2018	DOI
+chen2018ionet	IONet: Learning to Cure the Curse of Drift in Inertial Odometry	Chen	2018	DOI
+herath2020ronin	RoNIN: Robust Neural Inertial Navigation in the Wild: Benchmark, Evaluations, & New Methods	Herath	2020	DOI
+liu2020tlio	TLIO: Tight Learned Inertial Odometry	Liu	2020	DOI
+hartley2020contact	Contact-aided invariant extended Kalman filtering for robot state estimation	Hartley	2020	DOI
+brossard2020ai	AI-IMU Dead-Reckoning	Brossard	2020	DOI
+woodman2007introduction	An introduction to inertial navigation	Woodman	2007	TR
+huang2022capturing	Capturing and Inferring Dense Full-Body Human-Scene Contact	Huang	2022	CVF:CVPR2022
+tripathi2023deco	DECO: Dense Estimation of 3D Human-Scene Contact In The Wild	Tripathi	2023	CVF:ICCV2023
+rempe2020contact	Contact and Human Dynamics from Monocular Video	Rempe	2020	DOI
+shimada2020physcap	PhysCap: Physically Plausible Monocular 3D Motion Capture in Real Time	Shimada	2020	DOI
+jacobs1991adaptive	Adaptive Mixtures of Local Experts	Jacobs	1991	DOI
+blom1988interacting	The interacting multiple model algorithm for systems with Markovian switching coefficients	Blom	1988	DOI
+lea2017temporal	Temporal Convolutional Networks for Action Segmentation and Detection	Lea	2017	DOI
+farha2019ms	MS-TCN: Multi-Stage Temporal Convolutional Network for Action Segmentation	Farha	2019	DOI
+lin2018bsn	BSN: Boundary Sensitive Network for Temporal Action Proposal Generation	Lin	2018	DOI
+Loper_Mahmood_Romero_Pons-Moll_Black_2015	SMPL: A Skinned Multi-Person Linear Model	Loper	2015	DOI
+pavlakos2019expressive	Expressive Body Capture: 3D Hands, Face, and Body From a Single Image	Pavlakos	2019	DOI
+romero2017embodied	Embodied Hands: Modeling and Capturing Hands and Bodies Together	Romero	2017	DOI
+lin2017focal	Focal Loss for Dense Object Detection	Lin	2017	DOI
+tautges2011motion	Motion reconstruction using sparse accelerometer data	Tautges	2011	DOI
+zhao2026kinest	KineST: A Kinematics-guided Spatiotemporal State Space Model for Human Motion Tracking from Sparse Signals	Zhao	2026	DOI
+sun2025suitein	Suite-IN: Aggregating Motion Features from Apple Suite for Robust Inertial Navigation	Sun	2025	DOI
+hassan2019prox	Resolving 3D Human Pose Ambiguities With 3D Scene Constraints	Hassan	2019	DOI
+grady2021contactopt	ContactOpt: Optimizing Contact to Improve Grasps	Grady	2021	CVF:CVPR2021
+chen2023hot	Detecting Human-Object Contact in Images	Chen	2023	CVF:CVPR2023
+zhang2021manipnet	ManipNet: neural manipulation synthesis with a hand-object spatial representation	Zhang	2021	DOI
+furnari2021rulstm	Rolling-Unrolling LSTMs for Action Anticipation from First-Person Video	Furnari	2021	DOI
+laput2016viband	ViBand: High-Fidelity Bio-Acoustic Sensing Using Commodity Smartwatch Accelerometers	Laput	2016	DOI
+bloesch2012state	State Estimation for Legged Robots - Consistent Fusion of Leg Kinematics and IMU	Bloesch	2012	DOI
+rempe2021humor	HuMoR: 3D Human Motion Model for Robust Pose Estimation	Rempe	2021	CVF:ICCV2021
+shin2024wham	WHAM: Reconstructing World-Grounded Humans with Accurate 3D Motion	Shin	2024	CVF:CVPR2024
+jayanth2025eqnio	EqNIO: Subequivariant Neural Inertial Odometry	Jayanth	2025	DOI
+slyper2008action	Action Capture with Accelerometers	Slyper	2008	DOI
+hsu2026imu4d	IMU4D: 4D Human-Object Understanding from Wearable IMUs	Hsu	2026	ARXIV
+zhang2025force	FORCE: Physics-aware Human-object Interaction	Zhang	2025	DOI
+kogashi2026mmhoi	MMHOI: Modeling Complex 3D Multi-Human Multi-Object Interactions	Kogashi	2026	CVF:WACV2026
+ji2026hiphi	HiPHI: A Large-Scale Benchmark for High-Precision Human Motion and Object-Interaction	Ji	2026	ARXIV
+wei2026dexhlm	DexHLM: An Egocentric Dexterous Human Loco-Manipulation Dataset for Humanoids with Tactile Prediction	Wei	2026	ARXIV
+krebs2021kit	The KIT Bimanual Manipulation Dataset	Krebs	2021	DOI
+pan2023aria	Aria Digital Twin: A New Benchmark Dataset for Egocentric 3D Machine Perception	Pan	2023	CVF:ICCV2023
+xie2026cari4d	CARI4D: Category Agnostic 4D Reconstruction of Human-Object Interaction	Xie	2026	CVF:CVPR2026
+ishikawa2021asrf	Alleviating Over-segmentation Errors by Detecting Action Boundaries	Ishikawa	2021	CVF:WACV2021

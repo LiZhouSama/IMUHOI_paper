@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/AKjCipdSKUhsYKQJOxOPHomjllU</id>
+  <title>arXiv Query: search_query=ti:chore AND ti:contact AND ti:human AND ti:object AND ti:reconstruction AND ti:single AND ti:rgb&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:07:04Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:chore+AND+(ti:contact+AND+(ti:human+AND+(ti:object+AND+(ti:reconstruction+AND+(ti:single+AND+ti:rgb)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2204.02445v3</id>
+    <title>CHORE: Contact, Human and Object REconstruction from a single RGB image</title>
+    <updated>2023-10-31T16:39:13Z</updated>
+    <link href="https://arxiv.org/abs/2204.02445v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2204.02445v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Most prior works in perceiving 3D humans from images reason human in isolation without their surroundings. However, humans are constantly interacting with the surrounding objects, thus calling for models that can reason about not only the human but also the object and their interaction. The problem is extremely challenging due to heavy occlusions between humans and objects, diverse interaction types and depth ambiguity. In this paper, we introduce CHORE, a novel method that learns to jointly reconstruct the human and the object from a single RGB image. CHORE takes inspiration from recent advances in implicit surface learning and classical model-based fitting. We compute a neural reconstruction of human and object represented implicitly with two unsigned distance fields, a correspondence field to a parametric body and an object pose field. This allows us to robustly fit a parametric body model and a 3D object template, while reasoning about interactions. Furthermore, prior pixel-aligned implicit learning methods use synthetic data and make assumptions that are not met in the real data. We propose a elegant depth-aware scaling that allows more efficient shape learning on real data. Experiments show that our joint reconstruction learned with the proposed strategy significantly outperforms the SOTA. Our code and models are available at https://virtualhumans.mpi-inf.mpg.de/chore</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-04-05T18:38:06Z</published>
+    <arxiv:comment>Accepted at ECCV 2022, edited the acknowledgement</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xianghui Xie</name>
+    </author>
+    <author>
+      <name>Bharat Lal Bhatnagar</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

@@ -82,6 +82,7 @@ PALM_BIMANUAL_SIGNALS = 3
 BODY_GROUPS = ("left_arm", "right_arm", "torso", "left_leg", "right_leg")
 # Everything on the HumanPose input path, removed by vc_ablation_no_pose_prior.
 POSE_PRIOR_MODULES = (
+    "_group_joint_indices",
     "group_encoders",
     "group_pose_norms",
     "group_vel_norms",
@@ -255,11 +256,11 @@ class V5VelocityContactModule(V4VelocityContactModule):
         with torch.autocast(device_type=human_imu_denorm.device.type, enabled=False):
             imu = human_imu_denorm.detach().float()
             obj = obj_imu.detach().float()
-            sensors = [self.left_hand_sensor, self.right_hand_sensor]
-            forearm_rot = rotation_6d_to_matrix(imu[:, :, sensors, 3:9].reshape(-1, 6)).reshape(
+            forearm_imu = imu.index_select(2, self._hand_sensor_indices)
+            forearm_rot = rotation_6d_to_matrix(forearm_imu[..., 3:9].reshape(-1, 6)).reshape(
                 batch_size, seq_len, 2, 3, 3
             )
-            forearm_acc = imu[:, :, sensors, :3]
+            forearm_acc = forearm_imu[..., :3]
             obj_rot = rotation_6d_to_matrix(obj[..., 3:9].reshape(-1, 6)).reshape(batch_size, seq_len, 3, 3)
             obj_acc = obj[..., :3]
 
@@ -310,9 +311,9 @@ class V5VelocityContactModule(V4VelocityContactModule):
             imu = human_imu_denorm.float()
             root_rot = rotation_6d_to_matrix(imu[:, :, 0, 3:9].reshape(-1, 6)).reshape(batch_size, seq_len, 3, 3)
             yaw = heading_rotation_matrix(root_rot)  # row-vector world -> heading operator
-            sensors = [self.left_hand_sensor, self.right_hand_sensor]
-            hand_acc = imu[:, :, sensors, :3] @ yaw  # [B,T,2,3] rows times [B,T,3,3]
-            hand_rot = rotation_6d_to_matrix(imu[:, :, sensors, 3:9].reshape(-1, 6)).reshape(
+            hand_imu = imu.index_select(2, self._hand_sensor_indices)
+            hand_acc = hand_imu[..., :3] @ yaw  # [B,T,2,3] rows times [B,T,3,3]
+            hand_rot = rotation_6d_to_matrix(hand_imu[..., 3:9].reshape(-1, 6)).reshape(
                 batch_size, seq_len, 2, 3, 3
             )
             hand_rot = yaw.transpose(-1, -2).unsqueeze(2) @ hand_rot
@@ -432,9 +433,7 @@ class V5VelocityContactModule(V4VelocityContactModule):
                 human_imu_denorm, obj_imu, hand_vel_flat, obj_vel
             )
         else:
-            hand_imu_feat = human_imu_denorm[
-                :, :, [self.left_hand_sensor, self.right_hand_sensor], :
-            ].reshape(batch_size, seq_len, -1)
+            hand_imu_feat = human_imu_denorm.index_select(2, self._hand_sensor_indices).flatten(2)
             obj_feat, hand_vel_feat, obj_vel_feat = obj_imu, hand_vel_flat, obj_vel
 
         obj_move_input = torch.cat(

@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/AuMPFJJNc69E4cZ5i/mUL8lijto</id>
+  <title>arXiv Query: search_query=ti:lost AND ti:found AND ti:tracking AND ti:changes AND ti:egocentric AND ti:observations AND ti:dynamic&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:09:11Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:lost+AND+(ti:found+AND+(ti:tracking+AND+(ti:changes+AND+(ti:egocentric+AND+(ti:observations+AND+ti:dynamic)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2411.19162v2</id>
+    <title>Lost &amp; Found: Tracking Changes from Egocentric Observations in 3D Dynamic Scene Graphs</title>
+    <updated>2025-03-11T09:49:37Z</updated>
+    <link href="https://arxiv.org/abs/2411.19162v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.19162v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent approaches have successfully focused on the segmentation of static reconstructions, thereby equipping downstream applications with semantic 3D understanding. However, the world in which we live is dynamic, characterized by numerous interactions between the environment and humans or robotic agents. Static semantic maps are unable to capture this information, and the naive solution of rescanning the environment after every change is both costly and ineffective in tracking e.g. objects being stored away in drawers. With Lost &amp; Found we present an approach that addresses this limitation. Based solely on egocentric recordings with corresponding hand position and camera pose estimates, we are able to track the 6DoF poses of the moving object within the detected interaction interval. These changes are applied online to a transformable scene graph that captures object-level relations. Compared to state-of-the-art object pose trackers, our approach is more reliable in handling the challenging egocentric viewpoint and the lack of depth information. It outperforms the second-best approach by 34% and 56% for translational and orientational error, respectively, and produces visibly smoother 6DoF object trajectories. In addition, we illustrate how the acquired interaction information in the dynamic scene graph can be employed in the context of robotic applications that would otherwise be unfeasible: We show how our method allows to command a mobile manipulator through teach &amp; repeat, and how information about prior interaction allows a mobile manipulator to retrieve an object hidden in a drawer. Code, videos and corresponding data are accessible at https://behretj.github.io/LostAndFound.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-28T14:05:07Z</published>
+    <arxiv:comment>Webpage: https://behretj.github.io/LostAndFound; accepted at IEEE Robotics and Automation Letters</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Tjark Behrens</name>
+    </author>
+    <author>
+      <name>René Zurbrügg</name>
+    </author>
+    <author>
+      <name>Marc Pollefeys</name>
+    </author>
+    <author>
+      <name>Zuria Bauer</name>
+    </author>
+    <author>
+      <name>Hermann Blum</name>
+    </author>
+    <arxiv:doi>10.1109/LRA.2025.3544518</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1109/LRA.2025.3544518" title="doi"/>
+  </entry>
+</feed>

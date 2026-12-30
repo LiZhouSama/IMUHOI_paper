@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/xCw7cfIAbRJQOQNv0vRnuhjv9iQ</id>
+  <title>arXiv Query: search_query=ti:suite AND ti:aggregating AND ti:motion AND ti:features AND ti:apple AND ti:suite AND ti:robust&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:16:24Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:suite+AND+(ti:aggregating+AND+(ti:motion+AND+(ti:features+AND+(ti:apple+AND+(ti:suite+AND+ti:robust)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2411.07828v1</id>
+    <title>Suite-IN: Aggregating Motion Features from Apple Suite for Robust Inertial Navigation</title>
+    <updated>2024-11-12T14:23:52Z</updated>
+    <link href="https://arxiv.org/abs/2411.07828v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.07828v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>With the rapid development of wearable technology, devices like smartphones, smartwatches, and headphones equipped with IMUs have become essential for applications such as pedestrian positioning. However, traditional pedestrian dead reckoning (PDR) methods struggle with diverse motion patterns, while recent data-driven approaches, though improving accuracy, often lack robustness due to reliance on a single device.In our work, we attempt to enhance the positioning performance using the low-cost commodity IMUs embedded in the wearable devices. We propose a multi-device deep learning framework named Suite-IN, aggregating motion data from Apple Suite for inertial navigation. Motion data captured by sensors on different body parts contains both local and global motion information, making it essential to reduce the negative effects of localized movements and extract global motion representations from multiple devices.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-12T14:23:52Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Lan Sun</name>
+    </author>
+    <author>
+      <name>Songpengcheng Xia</name>
+    </author>
+    <author>
+      <name>Junyuan Deng</name>
+    </author>
+    <author>
+      <name>Jiarui Yang</name>
+    </author>
+    <author>
+      <name>Zengyuan Lai</name>
+    </author>
+    <author>
+      <name>Qi Wu</name>
+    </author>
+    <author>
+      <name>Ling Pei</name>
+    </author>
+  </entry>
+</feed>

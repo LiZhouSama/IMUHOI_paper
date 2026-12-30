@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/bq1F33CR7/rDzH/mGOh1mrdSLpk</id>
+  <title>arXiv Query: search_query=ti:mmhoi AND ti:modeling AND ti:complex AND ti:multi AND ti:human AND ti:multi AND ti:object&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T10:32:32Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:mmhoi+AND+(ti:modeling+AND+(ti:complex+AND+(ti:multi+AND+(ti:human+AND+(ti:multi+AND+ti:object)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2510.07828v3</id>
+    <title>MMHOI: Modeling Complex 3D Multi-Human Multi-Object Interactions</title>
+    <updated>2025-12-04T16:27:05Z</updated>
+    <link href="https://arxiv.org/abs/2510.07828v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2510.07828v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Real-world scenes often feature multiple humans interacting with multiple objects in ways that are causal, goal-oriented, or cooperative. Yet existing 3D human-object interaction (HOI) benchmarks consider only a fraction of these complex interactions. To close this gap, we present MMHOI -- a large-scale, Multi-human Multi-object Interaction dataset consisting of images from 12 everyday scenarios. MMHOI offers complete 3D shape and pose annotations for every person and object, along with labels for 78 action categories and 14 interaction-specific body parts, providing a comprehensive testbed for next-generation HOI research. Building on MMHOI, we present MMHOI-Net, an end-to-end transformer-based neural network for jointly estimating human-object 3D geometries, their interactions, and associated actions. A key innovation in our framework is a structured dual-patch representation for modeling objects and their interactions, combined with action recognition to enhance the interaction prediction. Experiments on MMHOI and the recently proposed CORE4D datasets demonstrate that our approach achieves state-of-the-art performance in multi-HOI modeling, excelling in both accuracy and reconstruction quality. The MMHOI dataset is publicly available at https://zenodo.org/records/17711786.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-10-09T06:18:12Z</published>
+    <arxiv:comment>Accepted to WACV 2026</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Kaen Kogashi</name>
+    </author>
+    <author>
+      <name>Anoop Cherian</name>
+    </author>
+    <author>
+      <name>Meng-Yu Jennifer Kuo</name>
+    </author>
+  </entry>
+</feed>

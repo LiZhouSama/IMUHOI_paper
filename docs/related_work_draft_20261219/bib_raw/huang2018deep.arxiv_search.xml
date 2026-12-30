@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/TYQ7vGF7ZTm91KtCYcv9qZffri4</id>
+  <title>arXiv Query: search_query=ti:deep AND ti:inertial AND ti:poser AND ti:learning AND ti:reconstruct AND ti:human AND ti:pose&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:54:38Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:deep+AND+(ti:inertial+AND+(ti:poser+AND+(ti:learning+AND+(ti:reconstruct+AND+(ti:human+AND+ti:pose)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1810.04703v1</id>
+    <title>Deep Inertial Poser: Learning to Reconstruct Human Pose from Sparse Inertial Measurements in Real Time</title>
+    <updated>2018-10-10T18:45:55Z</updated>
+    <link href="https://arxiv.org/abs/1810.04703v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1810.04703v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We demonstrate a novel deep neural network capable of reconstructing human full body pose in real-time from 6 Inertial Measurement Units (IMUs) worn on the user's body. In doing so, we address several difficult challenges. First, the problem is severely under-constrained as multiple pose parameters produce the same IMU orientations. Second, capturing IMU data in conjunction with ground-truth poses is expensive and difficult to do in many target application scenarios (e.g., outdoors). Third, modeling temporal dependencies through non-linear optimization has proven effective in prior work but makes real-time prediction infeasible. To address this important limitation, we learn the temporal pose priors using deep learning. To learn from sufficient data, we synthesize IMU data from motion capture datasets. A bi-directional RNN architecture leverages past and future information that is available at training time. At test time, we deploy the network in a sliding window fashion, retaining real time capabilities. To evaluate our method, we recorded DIP-IMU, a dataset consisting of $10$ subjects wearing 17 IMUs for validation in $64$ sequences with $330\,000$ time instants; this constitutes the largest IMU dataset publicly available. We quantitatively evaluate our approach on multiple datasets and show results from a real-time implementation. DIP-IMU and the code are available for research purposes.</summary>
+    <category term="cs.GR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-10-10T18:45:55Z</published>
+    <arxiv:comment>SIGGRAPH Asia 2018. First two authors contributed equally to this work. Project page: http://dip.is.tue.mpg.de/</arxiv:comment>
+    <arxiv:primary_category term="cs.GR"/>
+    <author>
+      <name>Yinghao Huang</name>
+    </author>
+    <author>
+      <name>Manuel Kaufmann</name>
+    </author>
+    <author>
+      <name>Emre Aksan</name>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+    </author>
+    <author>
+      <name>Otmar Hilliges</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

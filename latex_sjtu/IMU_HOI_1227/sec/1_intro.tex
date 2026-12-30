@@ -1,0 +1,35 @@
+\IEEEraisesectionheading{\section{Introduction}\label{sec:intro}}
+
+\IEEEPARstart{H}{uman} motion in everyday life often involves interactions with objects, whether we are lifting a box, pulling a suitcase, or swinging a bat. Capturing these human--object interactions (HOI) in 3D requires tracking the body and object in a common coordinate frame and identifying the contacts that couple their motion. This capability supports virtual and augmented reality, ergonomics, human--computer interaction, and robot learning from demonstrations~\cite{schepers2018xsens,IMUPoser,guzov2024ireplica,xia2025envposer,xu2025intermimic}.
+
+Vision-based HOI systems~\cite{bhatnagar2022behave,InterCap,zhang2023neuraldome,zhang2024hoim3,taheri2020grab} can achieve high spatial accuracy, but they typically require dedicated capture spaces and remain susceptible to occlusions. Wearable inertial measurement units (IMUs) offer a portable alternative that operates independently of external cameras. Recent advances have enabled accurate full-body motion estimation with as few as six body-worn IMUs~\cite{huang2018deep,yi2021transpose,PIP,jiang2022tip,zhang2024dynamic,PNP,globalpose_2025}, or even with everyday devices such as smartphones and smartwatches~\cite{IMUPoser,MobilePoser}. Despite this progress, few methods jointly estimate the motion of the wearer and the objects they manipulate. Recent work has explored this direction by combining an object-mounted IMU with visual observations~\cite{zhao2024imhoi}, retaining the dependence on external cameras. This raises a natural question. \emph{Can we achieve purely inertial HOI capture by adding just one IMU to the manipulated object?}
+
+% Keep the teaser out of the column that holds this source, so it opens the right column of page 1.
+\suppressfloats[t]
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Figures/teaser.pdf}
+\caption{IMU-HOI++ captures human--object interactions with six body-worn IMUs and one object-mounted IMU. \textbf{a.} Real captures of diverse grasping modes, each shown next to our reconstruction. L and R denote the estimated active hands, and pale copies show earlier object positions. \textbf{b.} Three moments of one recording composited into a single view, with the estimates aligned to the person and overlaid on the video. IMU-HOI separates the object from the grasping hand, assigns it to the wrong hand, or lets it drift after release. \textbf{c.} Top view of the object path over a 60\,s HODome~\cite{zhang2023neuraldome} sequence, with mean 3D position errors. \textbf{d.} Active hands throughout the recording in b, with the reference annotated from the video.}
+\label{fig:imuhoi_teaser}
+\end{figure}
+
+Purely inertial HOI capture requires jointly estimating full-body human motion and the object's 6D pose while maintaining their spatial and temporal consistency. The object position is particularly difficult to recover, because double integration of noisy accelerations causes rapid drift~\cite{woodman2007introduction,chen2018ionet,liu2020tlio}. A natural approach is to use the grasping hand as a spatial anchor, as the hand--object offset remains nearly constant in the object frame during a firm grasp. Our preliminary work, IMU-HOI~\cite{imuhoi2026}, exploited this relationship to adaptively fuse hand-based and inertial estimates of object position using predicted contact probabilities, demonstrating the feasibility of purely inertial HOI capture on short sequences.
+
+Real-world HOI capture, however, often requires continuous online tracking over several minutes, through repeated grasping, carrying, placing, and regrasping. Over such sequences, ambiguous contact predictions and accumulating positional drift degrade the accuracy of IMU-HOI. Two key challenges therefore remain. The first is to \emph{accurately infer when the object moves and when each hand actively manipulates it}. The second is to \emph{maintain hand--object alignment during manipulation while limiting drift in the global trajectories of both the human and the object}. To address both challenges, we introduce \textbf{IMU-HOI++} (Fig.~\ref{fig:imuhoi_teaser}), which exploits the reciprocal constraints between human and object motion.
+
+The first challenge arises because local inertial signals can be ambiguous across interaction states, leading to incorrect hand assignments and fragmented contact predictions in IMU-HOI, as shown in Fig.~\ref{fig:imuhoi_teaser}b,d. We observe that whole-body motion provides additional cues about both ongoing interactions and upcoming transitions, such as bending and reaching before lifting a box. We therefore propose \emph{pose-guided interaction state inference}. We first reconstruct human motion and learn a pose representation supervised to detect and anticipate interaction transitions. We then combine it with inertial measurements to infer object motion and motion-conditioned hand contact.
+
+The second challenge remains even with accurate contact estimates, since grasp offsets can change during manipulation, and positional drift can accumulate after release, as illustrated in Fig.~\ref{fig:imuhoi_teaser}b,c. We observe that the previously estimated object position provides a spatial reference for tracking changes in grasp geometry and constraining object displacement at rest. Our \emph{persistent object-state estimation} feeds this position back at every frame to adaptively combine kinematic, inertial, and stationary constraints.
+
+Since the hands anchor the object, errors in human translation also propagate to the object. Conversely, the tracked object, which carries its own IMU, provides additional constraints on human motion. We exploit this reciprocal relationship through \emph{object-aware human motion refinement}, which uses hand--object geometry and motion discrepancies to refine body pose and root translation. We further align the object trajectory with the refined hands.
+
+Together, these components enable \textbf{IMU-HOI++} to jointly estimate full-body human motion, object trajectories, and interaction states over extended sequences using only sparse IMUs. Our main contributions are as follows.
+\begin{itemize}
+    \item We propose \emph{pose-guided interaction state inference}, which combines a transition-aware whole-body pose representation with motion-conditioned hand contact estimation to reduce incorrect and fragmented contact predictions.
+
+    \item We develop \emph{persistent object-state estimation}, which incorporates autoregressive state feedback and physical constraints for two-handed manipulation and stationary objects to suppress long-term drift.
+
+    \item We introduce \emph{object-aware human motion refinement}, which exploits hand--object geometry and motion discrepancies to refine human pose and global root translation.
+
+    \item We conduct extensive full-sequence online evaluations across five HOI benchmarks and demonstrate the compatibility of our framework with four existing sparse-IMU motion capture methods. %
+\end{itemize}

@@ -46,7 +46,7 @@ from typing import Dict, Optional
 
 import torch
 
-from model.rnn.imuhoi_model import IMUHOIModel
+from model.rnn.imuhoi_model import IMUHOIModel, _align_config_refine_coord_frame
 from model.rnn.online import (
     TimeDictAccumulator,
     concat_time_dicts,
@@ -262,7 +262,16 @@ class CascadeIMUHOIModel(IMUHOIModel):
         keys = CARRY_KEYS + tuple(self.object_trans_module.SEGMENT_STATE_OUTPUT_KEYS)
         return {"start": 0, **{key: history.get(key) for key in keys}}
 
-    def _cascade_online_frame(self, plan, history, batch_size, refine_human, carry=None):
+    def _cascade_online_frame(
+        self,
+        plan,
+        history,
+        batch_size,
+        refine_human,
+        carry=None,
+        b2_leaky_state=None,
+        b2_gamma: float = 1.0,
+    ):
         """Run OT -> VC-refine -> OT-refine -> HP-refine for one published frame.
 
         Returns the published frame and the ``e2`` carry for the next window
@@ -337,6 +346,10 @@ class CascadeIMUHOIModel(IMUHOIModel):
         results["cascade_vc_first_pass_prob"] = torch.cat(
             (prefix["cascade_vc_first_pass_prob"], vc_raw["pred_hand_contact_prob"][:, target_local:]), dim=1
         )
+        if b2_leaky_state is not None:
+            ot_refined, b2_leaky_state = self._apply_b2_leaky_online_step(
+                ot_refined, hp_context, prefix, target_local, b2_leaky_state, b2_gamma
+            )
         results.update(ot_refined)
         if refine_human:
             self._promote_refined_human_outputs(results, ot_refined, window_data, derive=True)
@@ -376,7 +389,11 @@ class CascadeIMUHOIModel(IMUHOIModel):
                 next_carry[key] = value[:, :stop] if isinstance(value, torch.Tensor) else None
             next_carry["pred_hand_contact_prob"] = refined["pred_hand_contact_prob"][:, :stop]
             next_carry["cascade_published_obj_trans"] = torch.cat((chain_start.unsqueeze(1), published), dim=1)
-        return slice_time_dict(results, target_local, target_local + 1, batch_size, window_len), next_carry
+        return (
+            slice_time_dict(results, target_local, target_local + 1, batch_size, window_len),
+            next_carry,
+            b2_leaky_state,
+        )
 
     def _inference_online_sequence(
         self,
@@ -416,6 +433,9 @@ class CascadeIMUHOIModel(IMUHOIModel):
             progress_callback(warmup_publish_len, publish_len)
 
         carry = self._initial_carry(history) if self.cascade_mode == "e2" else None
+        b2_leaky_state, b2_gamma = self._init_b2_leaky_state(
+            history, warmup_publish_len, refine_human, run_ot=True
+        )
         chunk = max(1, min(int(online_chunk), max(1, window - 1)))
         for chunk_start in range(warmup_publish_len, publish_len, chunk):
             plans = self._prepare_online_chunk(
@@ -423,7 +443,15 @@ class CascadeIMUHOIModel(IMUHOIModel):
                 window, lookahead, batch_size, seq_len, "normal", None, None,
             )
             for plan in plans:
-                frame, carry = self._cascade_online_frame(plan, history, batch_size, refine_human, carry)
+                frame, carry, b2_leaky_state = self._cascade_online_frame(
+                    plan,
+                    history,
+                    batch_size,
+                    refine_human,
+                    carry,
+                    b2_leaky_state=b2_leaky_state,
+                    b2_gamma=b2_gamma,
+                )
                 missing = history_keys - set(frame)
                 if missing:
                     raise KeyError(f"cascade frame lacks history keys: {sorted(missing)}")
@@ -454,6 +482,9 @@ def build_cascade_model(cfg, device, module_paths: Dict[str, str], kind: str = "
                         no_trans: bool = False, velocity_contact_arch: Optional[str] = None):
     """Build and load a cascade model (``cascade``) or the feedback-free OT baseline (``b0``)."""
     from utils.utils import flatten_lstm_parameters
+
+    if module_paths and module_paths.get("object_trans"):
+        cfg = _align_config_refine_coord_frame(cfg, module_paths.get("object_trans"))
 
     if kind == "cascade":
         model = CascadeIMUHOIModel(cfg, device, no_trans=no_trans, velocity_contact_arch=velocity_contact_arch)

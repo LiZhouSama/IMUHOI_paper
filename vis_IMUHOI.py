@@ -1906,6 +1906,10 @@ def _make_parser() -> argparse.ArgumentParser:
                         help='Disable the scene lights shadow maps; each is an 8192x8192 '
                              'depth texture worth about 257 MiB of GPU memory')
     parser.add_argument('--inference_mode', '--inference-mode', choices=['online', 'offline'], default='online', help='RNN inference mode')
+    # Inference runs on a worker thread: no other thread may issue CUDA work
+    # on the same stream during capture. The render loop must stay GL-only.
+    parser.add_argument('--online_cuda_graph', '--online-cuda-graph', action='store_true',
+                        help='Replay RNN online window forwards with CUDA graphs (opt-in).')
     parser.add_argument('--online_window', '--online-window', type=int, default=None, help='RNN online sliding window size')
     parser.add_argument(
         '--online_chunk', '--online-chunk', type=int, default=None,
@@ -1995,6 +1999,8 @@ def main():
 
     print(f"Loading config from: {comparison_specs[0].config_path if comparison_specs else args.config}")
     config = load_config(str(comparison_specs[0].config_path) if comparison_specs else args.config)
+    if args.online_cuda_graph:
+        config.online_cuda_graph = True
     try:
         # ``--data_dir`` is an explicit input override.  It intentionally does
         # not require a valid dataset key, so a standalone PT can be visualized
@@ -2096,6 +2102,8 @@ def main():
 
     comparison_models = _load_comparison_models(comparison_specs, args.dataset, args.no_trans) if comparison_specs else []
     for lane, bundle in enumerate(comparison_models, 1):
+        if args.online_cuda_graph:
+            bundle.config.online_cuda_graph = True
         offset = ", ".join(f"{value:g}" for value in _lane_offset(args.pred_offset, lane))
         print(f"[Vis] lane {lane}: {bundle.label} -> {_lane_colors(lane)['name']}, offset ({offset})")
     model = comparison_models[0].model if comparison_models else load_model(

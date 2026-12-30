@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/3EljLEk4TWxBa0tutOIDYcYqhO0</id>
+  <title>arXiv Query: search_query=ti:cari4d AND ti:category AND ti:agnostic AND ti:reconstruction AND ti:human AND ti:object AND ti:interaction&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T10:33:40Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:cari4d+AND+(ti:category+AND+(ti:agnostic+AND+(ti:reconstruction+AND+(ti:human+AND+(ti:object+AND+ti:interaction)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2512.11988v4</id>
+    <title>CARI4D: Category Agnostic 4D Reconstruction of Human-Object Interaction</title>
+    <updated>2026-10-19T20:50:08Z</updated>
+    <link href="https://arxiv.org/abs/2512.11988v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2512.11988v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Accurate capture of human-object interaction from ubiquitous sensors like RGB cameras is important for applications in human understanding, gaming, and robot learning. However, inferring 4D interactions from a single RGB view is highly challenging due to the unknown object and human information, depth ambiguity, occlusion, and complex motion, which hinder consistent 3D and temporal reconstruction. Previous methods simplify the setup by assuming ground truth object template or constraining to a limited set of object categories. We present CARI4D, the first category-agnostic method that reconstructs spatially and temporarily consistent 4D human-object interaction at metric scale from monocular RGB videos. To this end, we propose a pose hypothesis selection algorithm that robustly integrates the individual predictions from foundation models, jointly refine them through a learned render-and-compare paradigm to ensure spatial, temporal and pixel alignment, and finally reasoning about intricate contacts for further refinement satisfying physical constraints. Experiments show that our method outperforms prior art by 38% on in-distribution dataset and 36% on unseen dataset in terms of reconstruction error. Our model generalizes beyond the training categories and thus can be applied zero-shot to in-the-wild internet videos. Our code and pretrained models will be publicly released.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-12-12T19:11:11Z</published>
+    <arxiv:comment>Update table 1 and table 2 after fixing a bug in evaluation</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xianghui Xie</name>
+    </author>
+    <author>
+      <name>Bowen Wen</name>
+    </author>
+    <author>
+      <name>Yan Chang</name>
+    </author>
+    <author>
+      <name>Hesam Rabeti</name>
+    </author>
+    <author>
+      <name>Jiefeng Li</name>
+    </author>
+    <author>
+      <name>Ye Yuan</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+    <author>
+      <name>Stan Birchfield</name>
+    </author>
+  </entry>
+</feed>

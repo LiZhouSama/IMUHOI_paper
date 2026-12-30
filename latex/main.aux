@@ -1,0 +1,347 @@
+\relax 
+\citation{IEEEexample:BSTcontrol}
+\bibstyle{IEEEtran}
+\citation{schepers2018xsens,IMUPoser,guzov2024ireplica,xia2025envposer,xu2025intermimic}
+\citation{bhatnagar2022behave,InterCap,zhang2023neuraldome,zhang2024hoim3,taheri2020grab}
+\citation{huang2018deep,yi2021transpose,PIP,jiang2022tip,zhang2024dynamic,PNP,globalpose_2025}
+\citation{IMUPoser,MobilePoser}
+\citation{zhao2024imhoi}
+\citation{woodman2007introduction,chen2018ionet,liu2020tlio}
+\citation{imuhoi2026}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}}
+\citation{imuhoi2026}
+\citation{zhang2023neuraldome}
+\citation{wang2025pahoi}
+\citation{li2023omghm}
+\citation{zhao2024imhoi}
+\citation{bhatnagar2022behave}
+\citation{schepers2018xsens}
+\citation{slyper2008action}
+\citation{tautges2011motion}
+\citation{vonmarcard2017sparse}
+\citation{Loper_Mahmood_Romero_Pons-Moll_Black_2015}
+\citation{huang2018deep}
+\citation{zhang2024dynamic}
+\citation{xiao2024fast}
+\citation{kim2025probip}
+\citation{van2024diffusionposer}
+\citation{IMUPoser,MobilePoser}
+\citation{xia2025envposer}
+\citation{zhao2026kinest}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{}\protected@file@percent }
+\newlabel{sec:related_work}{{2}{2}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Sparse Inertial Human Motion Capture}{2}{}\protected@file@percent }
+\newlabel{sec:rw_imu_mocap}{{2.1}{2}}
+\citation{yi2021transpose}
+\citation{jiang2022tip}
+\citation{PIP}
+\citation{PNP}
+\citation{globalpose_2025}
+\citation{yi2023egolocate}
+\citation{ren2023lidar}
+\citation{armani2024ultra}
+\citation{bhatnagar2022behave}
+\citation{InterCap}
+\citation{zhang2023neuraldome}
+\citation{jiang2023full}
+\citation{li2023omghm}
+\citation{zhang2024hoim3}
+\citation{liu2025core4d}
+\citation{wang2025pahoi}
+\citation{lu2025humoto}
+\citation{zhang2025force}
+\citation{kim2025parahome}
+\citation{taheri2020grab}
+\citation{fan2023arctic}
+\citation{hassan2019prox}
+\citation{zhang2020phosa}
+\citation{xie2022chore}
+\citation{xie2023vistracker}
+\citation{xie2025intertrack}
+\citation{liu2022hoi4d}
+\citation{yang2024egochoir}
+\citation{behrens2025lost}
+\citation{liang2023hybridcap}
+\citation{zhao2024imhoi}
+\citation{guzov2024ireplica}
+\citation{petrov2026echo}
+\citation{hsu2026imu4d}
+\citation{imuhoi2026}
+\citation{grady2021contactopt}
+\citation{chen2023hot,tripathi2023deco}
+\citation{nam2024contho}
+\citation{zhang2021manipnet,li2023omghm}
+\citation{petrov2023objectpopup,guzov2024ireplica}
+\citation{laput2016viband,zhao2024imhoi}
+\citation{imuhoi2026}
+\citation{lea2017temporal,farha2019mstcn}
+\citation{lin2018bsn,ishikawa2021asrf}
+\citation{furnari2021rulstm}
+\citation{woodman2007introduction}
+\citation{foxlin2005pedestrian,skog2010zero}
+\citation{wagstaff2018lstmzupt}
+\citation{chen2018ionet}
+\citation{herath2020ronin}
+\citation{sun2025suitein}
+\citation{liu2020tlio}
+\citation{brossard2020aiimu}
+\citation{jayanth2025eqnio}
+\citation{bloesch2012state,hartley2020contact}
+\citation{shimada2020physcap,rempe2021humor,shin2024wham}
+\citation{yi2021transpose,jiang2022tip}
+\citation{blom1988interacting}
+\citation{jacobs1991adaptive}
+\citation{imuhoi2026}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}3D Human--Object Interaction Capture}{3}{}\protected@file@percent }
+\newlabel{sec:rw_hoi}{{2.2}{3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Contact Estimation and Inertial Drift Suppression}{3}{}\protected@file@percent }
+\newlabel{sec:rw_contact_drift}{{2.3}{3}}
+\citation{zhang2024dynamic}
+\citation{Loper_Mahmood_Romero_Pons-Moll_Black_2015}
+\citation{imuhoi2026}
+\citation{huang2018deep}
+\citation{zhang2024dynamic}
+\citation{yi2021transpose}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Method}{4}{}\protected@file@percent }
+\newlabel{sec:method}{{3}{4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Problem Formulation and Framework Overview}{4}{}\protected@file@percent }
+\newlabel{sec:formulation}{{3.1}{4}}
+\citation{lin2017focal}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overview of our mesh-free IMU-HOI++ framework. \textbf  {(a)}\nobreakspace  {}Online cascade over $W$ past/current frames and $D$ lookahead frames (dashed) from six body IMUs and one object IMU: orange arrows trace the internal persistent object state $\hat  {\mathbf  {p}}^{\mathrm  {int}}_O$, while blue denotes the published human motion $(\hat  {\theta }_t,\hat  {\mathbf  {r}}_t)$ and hand-aligned object trajectory $\hat  {\mathbf  {p}}_O(t)$. \textbf  {(b)}\nobreakspace  {}Pose features $\mathbf  {b}_t$ from five yaw-aligned body groups combine with IMU-regressed velocities $(\hat  {\mathbf  {v}}_{H,s},\hat  {\mathbf  {v}}_O)$ to infer motion-conditioned interaction probabilities $\hat  {\mathbf  {c}}_t$ ($p_s=p_m\,p_{s\mid m}$), regularized by training-only transition supervision (dashed). \textbf  {(c)}\nobreakspace  {}Five regime candidates are fused by modulating the physical prior $\bm  {\pi }_t$ with learned gating logits $\mathbf  {g}_t$ and a bimanual pair gate (dashed $\mathrm  {B}$) to recursively update $\hat  {\mathbf  {p}}^{\mathrm  {int}}_O(t)$ from $\hat  {\mathbf  {p}}^{\mathrm  {int}}_O(t-1)$. Rendered meshes are for visualization only.}}{5}{}\protected@file@percent }
+\newlabel{fig:pipeline}{{1}{5}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Human Motion Reconstruction and Kinematic Anchoring}{5}{}\protected@file@percent }
+\newlabel{sec:hp}{{3.2}{5}}
+\newlabel{eq:relrot}{{1}{5}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Pose-Prior-Guided Interaction-State Inference}{5}{}\protected@file@percent }
+\newlabel{sec:vc}{{3.3}{5}}
+\citation{imuhoi2026}
+\citation{imuhoi2026}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Transition-regularized pose encoding $\mathbf  {b}_t$ over a pick-and-place lifecycle for one active channel ($c_t=1$ over $t\in [t_{\mathrm  {start}},t_{\mathrm  {end}}]$). From body kinematics alone with the object unseen, training-only supervision combines \textbf  {1)}\nobreakspace  {}\emph  {endpoint} onset and release boundary peaks $\hat  {\mathbf  {e}}_t$ with \textbf  {2)}\nobreakspace  {}\emph  {anticipation} $\Delta k$-frame preparatory windows $\hat  {\mathbf  {a}}_t$, shown as solid predictions against dashed targets.}}{6}{}\protected@file@percent }
+\newlabel{fig:transition_supervision}{{2}{6}}
+\newlabel{eq:vc_factor}{{2}{6}}
+\newlabel{eq:vc_con}{{3}{6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Persistent Object-State Estimation}{6}{}\protected@file@percent }
+\newlabel{sec:ot}{{3.4}{6}}
+\newlabel{eq:quasirigid}{{4}{6}}
+\newlabel{eq:cand_base}{{5}{6}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.1}Physical-Prior-Guided Adaptive Expert Fusion}{7}{}\protected@file@percent }
+\newlabel{sec:ot_fusion}{{3.4.1}{7}}
+\newlabel{eq:prior}{{6}{7}}
+\newlabel{eq:gate}{{7}{7}}
+\newlabel{eq:hoifused}{{8}{7}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.2}Autoregressive State Feedback and Regime Constraints}{7}{}\protected@file@percent }
+\newlabel{sec:ot_state}{{3.4.2}{7}}
+\newlabel{eq:feedback}{{9}{7}}
+\newlabel{eq:cand_regime}{{10}{7}}
+\newlabel{eq:published}{{11}{7}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Object-Aware Human Motion Refinement}{7}{}\protected@file@percent }
+\newlabel{sec:refine}{{3.5}{7}}
+\citation{yi2021transpose,zhang2024dynamic,imuhoi2026}
+\newlabel{eq:refine}{{12}{8}}
+\newlabel{eq:output}{{13}{8}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Training Strategy and Fixed-Latency Online Inference}{8}{}\protected@file@percent }
+\newlabel{sec:training}{{3.6}{8}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.6.1}Staged Optimization and Curriculum}{8}{}\protected@file@percent }
+\newlabel{sec:schedule}{{3.6.1}{8}}
+\newlabel{eq:vc_loss}{{14}{8}}
+\newlabel{eq:ot_loss}{{15}{8}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.6.2}Fixed-Latency Online Inference}{8}{}\protected@file@percent }
+\newlabel{sec:online}{{3.6.2}{8}}
+\citation{li2023omghm}
+\citation{zhao2024imhoi}
+\citation{bhatnagar2022behave}
+\citation{imuhoi2026}
+\citation{zhang2023neuraldome}
+\citation{wang2025pahoi}
+\citation{imuhoi2026}
+\citation{pavlakos2019expressive}
+\citation{romero2017embodied}
+\citation{huang2018deep,yi2021transpose}
+\citation{imuhoi2026}
+\citation{imuhoi2026}
+\citation{lea2017temporal}
+\citation{huang2018deep}
+\citation{jiang2022tip}
+\citation{yi2021transpose}
+\citation{globalpose_2025}
+\citation{imuhoi2026}
+\citation{imuhoi2026}
+\citation{imuhoi2026}
+\citation{imuhoi2026}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Experiments}{9}{}\protected@file@percent }
+\newlabel{sec:experiments}{{4}{9}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Experimental Setup}{9}{}\protected@file@percent }
+\newlabel{sec:exp_setup}{{4.1}{9}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.1}Datasets and Preprocessing}{9}{}\protected@file@percent }
+\newlabel{sec:exp_data}{{4.1.1}{9}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.2}Evaluation Metrics}{9}{}\protected@file@percent }
+\newlabel{sec:exp_metrics}{{4.1.2}{9}}
+\newlabel{eq:hoi_err}{{16}{9}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.3}Compared Methods}{9}{}\protected@file@percent }
+\newlabel{sec:exp_methods}{{4.1.3}{9}}
+\citation{imuhoi2026}
+\citation{imuhoi2026}
+\citation{imuhoi2026}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Object trajectory (Obj), hand--object interaction (HOI), and global root translation (Root) errors in cm across five benchmarks. X*: velocity-integrating baseline; ``--'': ground-truth root supplied to DIP*. Best in \textbf  {bold}, second best \underline  {underlined}.}}{10}{}\protected@file@percent }
+\newlabel{tab:sota_object_metrics}{{1}{10}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Comparison under the protocol and metric definitions of our preliminary study\nobreakspace  {}\cite  {imuhoi2026} (cm; clip counts in brackets; better in \textbf  {bold}). The released IMU-HOI row reproduces Table\nobreakspace  {}2 of\nobreakspace  {}\cite  {imuhoi2026}.}}{10}{}\protected@file@percent }
+\newlabel{tab:prelim_protocol}{{2}{10}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.4}Implementation Details}{10}{}\protected@file@percent }
+\newlabel{sec:exp_impl}{{4.1.4}{10}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Comparison with Existing Methods}{10}{}\protected@file@percent }
+\newlabel{sec:exp_comparison}{{4.2}{10}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.1}Quantitative Comparison}{10}{}\protected@file@percent }
+\newlabel{sec:exp_quant}{{4.2.1}{10}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.2}Plug-in Performance Comparison}{10}{}\protected@file@percent }
+\newlabel{sec:exp_plugin}{{4.2.2}{10}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Plug-in evaluation on external sparse-IMU pose estimators in cm (lower is better, best per group in \textbf  {bold}; Pos: root-aligned MPJPE). X*: velocity-integrating baseline; X*-IMUHOI++: our interaction-state and object-state modules trained atop frozen online poses of X (bottom: our own human motion module). ``w/o Ref.'' disables human motion refinement\nobreakspace  {}\textup  {\hbox {\mathsurround \z@ \normalfont  (\ignorespaces 12\hbox {}\unskip \@@italiccorr )}}--\textup  {\hbox {\mathsurround \z@ \normalfont  (\ignorespaces 13\hbox {}\unskip \@@italiccorr )}} and leaves host pose unchanged; ``--'': ground-truth root for DIP*.}}{11}{}\protected@file@percent }
+\newlabel{tab:plug_backbone}{{3}{11}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Qualitative comparison on 2--3\,s two-handed windows (four keyframes/cell, left to right) for OMOMO small box, IMHD$^{2}$ suitcase, BEHAVE small box, HODome round table, and PAHOI water dispenser.}}{11}{}\protected@file@percent }
+\newlabel{fig:qualitative}{{3}{11}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Interaction pose encoding and online contact timeline. (a) t-SNE of test frames from input body kinematics (top) and pose feature $\mathbf  b_t$ (bottom, with three IMHD$^{2}$ classes due to minimal non-contact), with cross-subject 15-NN balanced accuracy in the lower-left corner. (b) Continuous 47.3\,s BEHAVE \emph  {suitcase} sequence with six ground-truth pose keyframes above the four-class contact timeline.}}{12}{}\protected@file@percent }
+\newlabel{fig:pose_encoding}{{4}{12}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.3}Qualitative Comparison}{12}{}\protected@file@percent }
+\newlabel{sec:exp_qual}{{4.2.3}{12}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Analysis of Pose-Prior-Guided Interaction-State Inference}{12}{}\protected@file@percent }
+\newlabel{sec:exp_vc}{{4.3}{12}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}Effect of Interaction-State Inference}{12}{}\protected@file@percent }
+\newlabel{sec:exp_vc_ablation}{{4.3.1}{12}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Comparison of interaction-state inference across five benchmarks and their macro average (\%): frame-wise F1 (L-F1, R-F1, M-F1), three-channel joint accuracy (J-Acc), segment continuity Seg-F1@50 (Seg), and boundary timing Event F1 (Evt); best in \textbf  {bold}. Both pipelines share the identical frozen Stage\nobreakspace  {}I human motion backbone; downstream tracking effects are evaluated via cross-module swap in Table\nobreakspace  {}5\hbox {}.}}{12}{}\protected@file@percent }
+\newlabel{tab:vc_ablation}{{4}{12}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Event-aligned contact and object-motion probability curves on OMOMO, BEHAVE, and HODome (mean and 95\% bootstrap band aligned at GT transition frame 0; gray $[-10,0]$: lookahead window; tangents: peak transition slopes and ratios over IMU-HOI).}}{13}{}\protected@file@percent }
+\newlabel{fig:vc_response}{{5}{13}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.2}Analysis of Interaction Pose Encoding}{13}{}\protected@file@percent }
+\newlabel{sec:exp_pose_encoding}{{4.3.2}{13}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Downstream Obj error increase in cm under $\pm 30$-frame boundary shifts on GT contact (top) and 3--10-frame flicker on predicted or GT contact (bottom) across OMOMO and BEHAVE, shown with 95\% bootstrap bands.}}{13}{}\protected@file@percent }
+\newlabel{fig:contact_sensitivity}{{6}{13}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.3}Contact Transition Characteristics}{13}{}\protected@file@percent }
+\newlabel{sec:exp_vc_response}{{4.3.3}{13}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.4}Downstream Sensitivity to Contact Errors}{13}{}\protected@file@percent }
+\newlabel{sec:exp_vc_sens}{{4.3.4}{13}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Analysis of Persistent Object-State Estimation}{13}{}\protected@file@percent }
+\newlabel{sec:exp_ot}{{4.4}{13}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.1}Ablation of Core Components}{13}{}\protected@file@percent }
+\newlabel{sec:exp_ot_ablation}{{4.4.1}{13}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Cumulative mean Obj (y-axis truncated at 90\,cm; \emph  {IMU-only} diverges off-scale to 218.7\,cm) and pelvis-anchored meshes across intervals \textbf  {A}--\textbf  {D} on BEHAVE 47.3\,s \emph  {black chair}. Rows top to bottom: IMU-only, Prior-Fused FK-Latch, IMU-HOI, IMU-HOI++, GT.}}{14}{}\protected@file@percent }
+\newlabel{fig:drift}{{7}{14}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Top-down horizontal object trajectories $(x,z)$ shifted to ground-truth start $(0,0)$ across (a) OMOMO, (b) BEHAVE (initial 8\,s loop), (c) HODome, and (d) PAHOI, comparing IMU-HOI++ against preliminary IMU-HOI and the strongest velocity-integrating baseline GlobalPose*. Panel headers report 3D window Obj as IMU-HOI $\to $ IMU-HOI++; circles and crosses mark ground-truth start and end positions.}}{14}{}\protected@file@percent }
+\newlabel{fig:topdown_traj}{{8}{14}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Cross-module swap ablation across the three minute-long benchmarks and their macro average (``Mean''; cm; best in \textbf  {bold}). All rows share the identical frozen Stage\nobreakspace  {}I human motion backbone.}}{14}{}\protected@file@percent }
+\newlabel{tab:ablation_swap}{{5}{14}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.2}Long-Horizon Drift and Tracking Stability}{14}{}\protected@file@percent }
+\newlabel{sec:exp_drift}{{4.4.2}{14}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Failure modes of IMU-HOI in amber resolved by IMU-HOI++ in blue over 1.2--2.0\,s windows against gray GT, with three keyframes/row, green/red true/false active-contact spheres, and window Obj/HOI in cm (``--'': no GT contact): (a) OMOMO \emph  {clothes stand}, (b) OMOMO \emph  {trash can}, (c) OMOMO \emph  {white chair}, (d) HODome \emph  {box}, and (e) IMHD$^{2}$ real-IMU \emph  {baseball bat}. Panels (a)--(c) and (e) are pelvis-anchored; (d) uses the window-start world frame.}}{15}{}\protected@file@percent }
+\newlabel{fig:interaction_modes}{{9}{15}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Object-state design and non-learned references across all five benchmarks and their macro average (Obj, HOI in cm; Jit.\ in mm/frame$^2$). Top: non-learned references using the same frozen pose backbone and interaction-state outputs, where ``Prior-Fused FK-Latch'' combines onset-latched rigid FK, IMU velocity, and static candidates weighted directly by the four-way prior $\bm  {\pi }_t$\nobreakspace  {}\textup  {\hbox {\mathsurround \z@ \normalfont  (\ignorespaces 6\hbox {}\unskip \@@italiccorr )}}; bottom: learned ablations, where ``w/o state feedback \& constraints'' omits Section\nobreakspace  {}3.4.2\hbox {} and ``w/o adaptive fusion'' replaces Section\nobreakspace  {}3.4.1\hbox {} with a single shared FK predictor weighted directly by $\bm  {\pi }_t$ (best learned in \textbf  {bold}).}}{15}{}\protected@file@percent }
+\newlabel{tab:ablation_ot}{{6}{15}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.3}Interaction Modes and Failure-Case Analysis}{15}{}\protected@file@percent }
+\newlabel{sec:exp_modes}{{4.4.3}{15}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Contraction of a 20\,cm internal state perturbation relative to the unperturbed rollout on BEHAVE and HODome (median $r$ and IQR): (a) during active contact (dotted lines mark sliding-window boundaries); (b) outside contact, aligned to contact onset $t=0$.}}{15}{}\protected@file@percent }
+\newlabel{fig:perturbation}{{10}{15}}
+\citation{schepers2018xsens}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Generalization to unseen subjects and unseen objects in cm on isolated OMOMO (\texttt  {sub16/17}; \texttt  {largebox}, \texttt  {smalltable}, \texttt  {floorlamp}) and cross-subject BEHAVE (\texttt  {Sub07/08}). Unseen-S: unseen subjects, seen objects; Unseen-O: seen subjects, unseen objects; Pos: root-aligned MPJPE; clip counts in brackets, better in \textbf  {bold}.}}{16}{}\protected@file@percent }
+\newlabel{tab:unseen_gen}{{7}{16}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.4}Sensitivity to Object Position Perturbations}{16}{}\protected@file@percent }
+\newlabel{sec:exp_perturb}{{4.4.4}{16}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Generalization and Practical Evaluation}{16}{}\protected@file@percent }
+\newlabel{sec:exp_general}{{4.5}{16}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.1}Unseen-Subject and Unseen-Object Generalization}{16}{}\protected@file@percent }
+\newlabel{sec:exp_unseen}{{4.5.1}{16}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Single-domain (``Single'') vs.\ unified five-dataset joint training (``Joint'') of IMU-HOI++ (cm; Pos: root-aligned MPJPE, Ang: MPJRE in deg; better in \textbf  {bold}).}}{16}{}\protected@file@percent }
+\newlabel{tab:cross_dataset}{{8}{16}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.2}Unified Multi-Dataset Joint Training}{16}{}\protected@file@percent }
+\newlabel{sec:exp_cross}{{4.5.2}{16}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.3}Evaluation on Real-World Captures}{16}{}\protected@file@percent }
+\newlabel{sec:exp_real}{{4.5.3}{16}}
+\bibdata{ref}
+\bibcite{schepers2018xsens}{1}
+\bibcite{IMUPoser}{2}
+\bibcite{guzov2024ireplica}{3}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Real-world captures with six body IMUs and one object IMU. Top: capture procedure. (a)--(f) Three moments of one sequence per object, composited from left to right and spread apart in (d). Each estimated body is translated onto the performer together with its object. Only the IMU-HOI++ body is drawn.}}{17}{}\protected@file@percent }
+\newlabel{fig:real_capture}{{11}{17}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.4}Computational Efficiency and Latency}{17}{}\protected@file@percent }
+\newlabel{sec:exp_efficiency}{{4.5.4}{17}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusion}{17}{}\protected@file@percent }
+\newlabel{sec:conclusion}{{5}{17}}
+\@writefile{toc}{\contentsline {section}{References}{17}{}\protected@file@percent }
+\bibcite{xia2025envposer}{4}
+\bibcite{xu2025intermimic}{5}
+\bibcite{bhatnagar2022behave}{6}
+\bibcite{InterCap}{7}
+\bibcite{zhang2023neuraldome}{8}
+\bibcite{zhang2024hoim3}{9}
+\bibcite{taheri2020grab}{10}
+\bibcite{huang2018deep}{11}
+\bibcite{yi2021transpose}{12}
+\bibcite{PIP}{13}
+\bibcite{jiang2022tip}{14}
+\bibcite{zhang2024dynamic}{15}
+\bibcite{PNP}{16}
+\bibcite{globalpose_2025}{17}
+\bibcite{MobilePoser}{18}
+\bibcite{zhao2024imhoi}{19}
+\bibcite{woodman2007introduction}{20}
+\bibcite{chen2018ionet}{21}
+\bibcite{liu2020tlio}{22}
+\bibcite{imuhoi2026}{23}
+\bibcite{wang2025pahoi}{24}
+\bibcite{li2023omghm}{25}
+\bibcite{slyper2008action}{26}
+\bibcite{tautges2011motion}{27}
+\bibcite{vonmarcard2017sparse}{28}
+\bibcite{Loper_Mahmood_Romero_Pons-Moll_Black_2015}{29}
+\bibcite{xiao2024fast}{30}
+\bibcite{kim2025probip}{31}
+\bibcite{van2024diffusionposer}{32}
+\bibcite{zhao2026kinest}{33}
+\bibcite{yi2023egolocate}{34}
+\bibcite{ren2023lidar}{35}
+\bibcite{armani2024ultra}{36}
+\bibcite{jiang2023full}{37}
+\bibcite{liu2025core4d}{38}
+\bibcite{lu2025humoto}{39}
+\bibcite{zhang2025force}{40}
+\bibcite{kim2025parahome}{41}
+\bibcite{fan2023arctic}{42}
+\bibcite{hassan2019prox}{43}
+\bibcite{zhang2020phosa}{44}
+\bibcite{xie2022chore}{45}
+\bibcite{xie2023vistracker}{46}
+\bibcite{xie2025intertrack}{47}
+\bibcite{liu2022hoi4d}{48}
+\bibcite{yang2024egochoir}{49}
+\bibcite{behrens2025lost}{50}
+\bibcite{liang2023hybridcap}{51}
+\bibcite{petrov2026echo}{52}
+\bibcite{hsu2026imu4d}{53}
+\bibcite{grady2021contactopt}{54}
+\bibcite{chen2023hot}{55}
+\bibcite{tripathi2023deco}{56}
+\bibcite{nam2024contho}{57}
+\bibcite{zhang2021manipnet}{58}
+\bibcite{petrov2023objectpopup}{59}
+\bibcite{laput2016viband}{60}
+\bibcite{lea2017temporal}{61}
+\bibcite{farha2019mstcn}{62}
+\bibcite{lin2018bsn}{63}
+\bibcite{ishikawa2021asrf}{64}
+\bibcite{furnari2021rulstm}{65}
+\bibcite{foxlin2005pedestrian}{66}
+\bibcite{skog2010zero}{67}
+\bibcite{wagstaff2018lstmzupt}{68}
+\bibcite{herath2020ronin}{69}
+\bibcite{sun2025suitein}{70}
+\bibcite{brossard2020aiimu}{71}
+\bibcite{jayanth2025eqnio}{72}
+\bibcite{bloesch2012state}{73}
+\bibcite{hartley2020contact}{74}
+\bibcite{shimada2020physcap}{75}
+\bibcite{rempe2021humor}{76}
+\bibcite{shin2024wham}{77}
+\bibcite{blom1988interacting}{78}
+\bibcite{jacobs1991adaptive}{79}
+\bibcite{lin2017focal}{80}
+\bibcite{pavlakos2019expressive}{81}
+\bibcite{romero2017embodied}{82}
+\gdef \@abspage@last{19}

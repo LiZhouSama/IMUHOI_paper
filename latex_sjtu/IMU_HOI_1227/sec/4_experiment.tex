@@ -1,0 +1,370 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate IMU-HOI++ on five HOI benchmarks to assess contact timing and continuity, hand--object alignment, and global tracking accuracy over complete sequences. We also examine how the tracked object contributes to human motion estimation.
+
+\subsection{Experimental Setup}
+\label{sec:exp_setup}
+
+\subsubsection{Datasets and Evaluation Protocol}
+\label{sec:exp_data}
+
+Our evaluation includes OMOMO~\cite{li2023omghm}, IMHD$^{2}$~\cite{zhao2024imhoi}, and BEHAVE~\cite{bhatnagar2022behave} from our preliminary study~\cite{imuhoi2026}, together with HODome~\cite{zhang2023neuraldome} and PA-HOI~\cite{wang2025pahoi}, hereafter PAHOI. OMOMO and PAHOI consist mainly of short manipulation clips, whereas sequences in IMHD$^{2}$, BEHAVE, and HODome typically span about a minute of continuous interaction. For the main comparisons, we split each dataset by sequence, using 80\% for training and 20\% for testing. Section~\ref{sec:exp_general} evaluates separate splits with held-out subjects and objects.
+
+We resample all sequences at 30\,fps and set the body shape coefficients to zero on neutral templates. We use SMPL-X~\cite{pavlakos2019expressive} for OMOMO and PAHOI and SMPL-H~\cite{romero2017embodied} for the other three datasets. Following~\cite{huang2018deep,yi2021transpose}, we synthesize measurements for six body IMUs and one object IMU. We compute accelerations from sensor positions using smoothed second-order finite differences over a $\pm 4$-frame window.
+
+For each sequence, we simulate acceleration errors with $0.04\,\mathrm{m/s^2}$ bias, $0.005\,\mathrm{m/s^2}/\sqrt{\mathrm{s}}$ random walk, $0.5\%$ scale error, $0.3^\circ$ axis misalignment, and $0.06\,\mathrm{m/s^2}$ white noise. Orientation errors include a $1^\circ$ offset, $0.01^\circ/\sqrt{\mathrm{s}}$ random walk, and $0.1^\circ$ white noise.
+
+We train all models on synthetic IMU measurements. IMHD$^{2}$ is the only benchmark with real object IMU recordings. We use these recordings at test time without fine-tuning, while retaining synthetic body IMUs. All seven IMU streams are synthetic on the other four benchmarks.
+
+We derive object motion labels $m_t$ from object kinematics and active contact labels $c_{s,t}$ from object motion and palm-to-surface proximity. We use object meshes only for offline labeling.
+
+We initialize each method from $\mathcal{S}_0$ and evaluate every test sequence online from start to finish. IMU-HOI++ uses a 70-frame startup buffer and a steady-state lookahead of 10 frames, or approximately $0.33$\,s, as described in Section~\ref{sec:online}.
+
+\subsubsection{Evaluation Metrics}
+\label{sec:exp_metrics}
+
+\emph{Obj} measures the mean Euclidean error of the output object position $\hat{\mathbf{p}}_O(t)$ in the world frame. \emph{HOI} measures the relative position error over the set $\mathcal{C}$ of ground-truth active contact pairs,
+\begin{multline}
+\mathrm{HOI}=\frac{1}{|\mathcal{C}|}\sum_{(t,s)\in\mathcal{C}}
+\big\lVert\big(\hat{\mathbf{p}}_O(t)
+-\hat{\mathbf{h}}^{\mathrm{out}}_s(t)\big)\\
+-\big(\mathbf{p}_O(t)-\mathbf{h}_s(t)\big)\big\rVert.
+\label{eq:hoi_err}
+\end{multline}
+Here $\hat{\mathbf{h}}^{\mathrm{out}}_s(t)$ denotes the hand position from the final body estimate. For IMU-HOI++, this is $\hat{\mathbf{h}}^{\mathrm{ref}}_s(t)$. Both hands contribute during two-handed grasps. A common translation of the estimated hand and object cancels in \emph{HOI} but affects \emph{Obj}. We also report \emph{Jit.}, the mean norm of the second-order finite difference of $\hat{\mathbf{p}}_O(t)$, in $\mathrm{mm/frame^2}$.
+
+\emph{Pos} denotes the root-aligned mean per-joint position error over 22 joints, and \emph{Root} denotes global root translation error. We report all position errors in centimeters. \emph{Ang} measures the mean absolute difference between corresponding components of the local axis-angle vectors over 21 non-root joints, in degrees.
+
+We threshold the interaction probabilities and evaluate the binary predictions at three temporal scales. At the frame level, \emph{L-F1}, \emph{R-F1}, and \emph{M-F1} are the F1 scores for left-hand contact, right-hand contact, and object motion, respectively. \emph{J-Acc} is the fraction of frames with all three states correctly predicted.
+
+For \emph{Seg-F1@50}, abbreviated \emph{Seg}, we match predicted and ground-truth hand contact intervals one-to-one at temporal $\mathrm{IoU}\geq 0.5$~\cite{lea2017temporal} and pool results across hands. For \emph{Event F1}, abbreviated \emph{Evt}, we match events one-to-one within $\pm 10$ frames and average the F1 scores for contact onsets and releases.
+
+We average scores across test sequences, restricting \emph{HOI} to sequences with ground-truth active contact. We give each dataset equal weight when averaging across benchmarks. Shaded bands in Figs.~\ref{fig:vc_response} and~\ref{fig:contact_sensitivity} show 95\% confidence intervals from sequence-level bootstrapping.
+
+\subsubsection{Baselines}
+\label{sec:exp_methods}
+
+For the full-sequence comparison, IMU-HOI~\cite{imuhoi2026} and IMU-HOI++ share the same frozen Stage~I human motion estimator. We retrain the velocity, contact, and three-branch fusion networks of IMU-HOI using the original loss weights and the same 60-frame training windows and sensor noise realizations as IMU-HOI++. Both systems use $W=60$ and $D=10$ at inference. Section~\ref{sec:exp_quant} separately compares the released IMU-HOI model with IMU-HOI++ under the original short-clip protocol.
+
+We also extend DIP~\cite{huang2018deep}, TIP~\cite{jiang2022tip}, TransPose~\cite{yi2021transpose}, and GlobalPose~\cite{globalpose_2025} to object tracking. Following~\cite{imuhoi2026}, we augment each estimator with a temporal network that predicts object velocity from the human motion stream and object IMU measurements. We train these networks on the same windows. Integrating these velocities from $\mathbf{p}_O(0)$ yields the object trajectories for DIP*, TIP*, TransPose*, and GlobalPose*.
+
+We train all four human motion estimators and our Stage~I model from scratch on each dataset with identical splits and sensor noise realizations. Each external estimator follows its original online inference protocol at 30\,fps. DIP* receives ground-truth root translation.
+
+\subsubsection{Implementation Details}
+\label{sec:exp_impl}
+
+We use AdamW with a batch size of 800, weight decay of $10^{-4}$, and stepwise learning rate decay. We train on 60-frame windows with an initial learning rate of $2\times10^{-3}$ for Stages~I--III and $2\times10^{-4}$ for Stage~IV. We follow the scheduled sampling strategy in Section~\ref{sec:training}.
+
+We use the same settings across all five benchmarks. We set $\lambda_{\mathrm{mar}}=\lambda_{\mathrm{ant}}=0.5$, the anticipation horizon $\Delta k=15$ frames, the fusion temperature $\tau=5$, the bimanual gating threshold $p_{\mathrm{bi}}=0.2$, and the refinement time constant $\tau_{\mathrm{ref}}=5$\,s. The interaction, tracking, and refinement modules use two-layer LSTM and GRU encoders with hidden sizes of 64--192.
+
+\subsection{Comparison with Existing Methods}
+\label{sec:exp_comparison}
+We compare IMU-HOI++ with existing methods both quantitatively and qualitatively across five benchmarks. We also evaluate the effectiveness of our modules when integrated with different human motion estimators.
+
+\subsubsection{Quantitative Comparison}
+\label{sec:exp_quant}
+We conduct quantitative comparisons under two evaluation protocols, covering full-sequence online tracking and the original short-clip evaluation of IMU-HOI~\cite{imuhoi2026}.
+
+
+\begin{table*}[t]
+\centering
+\caption{Full-sequence online errors in cm for object position, hand--object alignment, and root translation. Methods marked with an asterisk integrate predicted object velocities. DIP* uses ground-truth root translation.}
+\label{tab:sota_object_metrics}
+\footnotesize
+\setlength{\tabcolsep}{2.9pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{15}{r}@{}}
+\toprule
+& \multicolumn{3}{c}{OMOMO} & \multicolumn{3}{c}{IMHD$^{2}$} & \multicolumn{3}{c}{BEHAVE} & \multicolumn{3}{c}{HODome} & \multicolumn{3}{c}{PAHOI} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Method & Obj & HOI & Root & Obj & HOI & Root & Obj & HOI & Root & Obj & HOI & Root & Obj & HOI & Root \\
+\midrule
+DIP*
+ & 66.63 & 68.61 & -- & 301.83 & 297.66 & -- & 88.10 & 95.99 & -- & 162.36 & 171.92 & -- & 25.99 & 30.39 & -- \\
+TIP*
+ & 34.64 & 35.81 & 11.38 & 354.20 & 337.25 & 55.54 & 126.25 & 134.08 & 27.28 & 198.22 & 206.24 & 28.00 & 15.01 & 17.74 & 7.27 \\
+TransPose*
+ & 26.24 & 33.15 & 15.28 & 324.84 & 325.78 & 29.94 & 84.91 & 100.96 & 23.92 & 169.37 & 178.94 & 33.05 & 11.84 & 21.92 & 15.16 \\
+GlobalPose*
+ & 18.91 & 20.51 & 7.17 & 270.24 & 262.96 & 43.12 & 83.90 & 97.58 & 20.84 & 116.14 & 128.71 & 23.69 & \textbf{8.29} & \underline{11.72} & \underline{6.65} \\
+\midrule
+IMU-HOI
+ & \underline{13.94} & \underline{13.17} & \underline{6.56} & \underline{33.68} & \underline{22.64} & \underline{22.42} & \underline{33.73} & \underline{28.84} & \underline{16.71} & \underline{35.51} & \underline{29.58} & \underline{21.35} & 17.34 & 21.36 & 6.75 \\
+\textbf{IMU-HOI++}
+ & \textbf{10.63} & \textbf{8.58} & \textbf{5.16} & \textbf{31.71} & \textbf{16.22} & \textbf{21.09} & \textbf{21.37} & \textbf{16.61} & \textbf{16.30} & \textbf{24.24} & \textbf{16.66} & \textbf{20.03} & \underline{8.43} & \textbf{6.91} & \textbf{5.42} \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\textbf{Human-object interaction capture performance.}
+Table~\ref{tab:sota_object_metrics} compares object tracking, human--object alignment, and global root translation across five benchmarks. On minute-long sequences, velocity integration accumulates substantial drift, with object position errors exceeding one meter on IMHD$^{2}$ and HODome. IMU-HOI mitigates this drift by incorporating contact information, but inaccurate contact predictions and the lack of object-state feedback limit its long-term accuracy. By combining pose-guided interaction inference with persistent object-state estimation, IMU-HOI++ better captures changes in both contact states and human--object geometry. With the same frozen human motion estimator, it reduces mean Obj and HOI by 28.2\% and 43.8\%, respectively, relative to IMU-HOI.
+
+On the shorter PAHOI sequences, velocity integration accumulates relatively little drift, allowing GlobalPose* to achieve a slightly lower Obj error. Nevertheless, IMU-HOI++ substantially improves human--object alignment, reducing HOI from 11.72 to 6.91\,cm. On IMHD$^{2}$, IMU-HOI++ also transfers directly to real object IMU recordings without fine-tuning. With synthetic body IMU signals in both settings, replacing synthetic object IMU measurements with real recordings increases Obj and HOI by only 1.12 and 1.27\,cm, respectively.
+
+%没必要后面直接 再讲人体运动，root直接合并到上面讲
+% \noindent\textbf{Human pose and global translation.}
+% IMU-HOI++ achieves the lowest Root error on all five benchmarks among the methods in Table~\ref{tab:sota_object_metrics} that estimate global translation. It also achieves competitive root-aligned pose accuracy, outperforming DIP*, TIP*, and TransPose* across all benchmarks and closely matching GlobalPose*, as shown in Table~\ref{tab:plug_backbone}.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison under the protocol and metric definitions of our preliminary study~\cite{imuhoi2026}. The released IMU-HOI row reproduces Table~2 of~\cite{imuhoi2026}.}
+\vspace{-2.5mm}
+\label{tab:prelim_protocol}
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.05}
+\footnotesize
+\begin{tabular}{@{}ll*{3}{c}@{}}
+\toprule
+\textbf{Dataset [Clips]} & \textbf{Method} & Obj$\downarrow$ & HOI$\downarrow$ & Root$\downarrow$ \\
+\midrule
+ & IMU-HOI (released) & \textbf{11.31} & 17.44 & 11.07 \\
+\rowcolor{oursbg}\cellcolor{white}\multirow{-2}{*}{OMOMO [1177]} & \textbf{IMU-HOI++} & 11.69 & \textbf{10.11} & \phantom{0}\textbf{7.56} \\
+\midrule
+ & IMU-HOI (released) & 43.97 & 43.39 & 18.37 \\
+\rowcolor{oursbg}\cellcolor{white}\multirow{-2}{*}{IMHD$^{2}$ [114]} & \textbf{IMU-HOI++} & \textbf{24.83} & \textbf{15.65} & \textbf{16.41} \\
+\midrule
+ & IMU-HOI (released) & 20.90 & 25.74 & 11.14 \\
+\rowcolor{oursbg}\cellcolor{white}\multirow{-2}{*}{BEHAVE [340]} & \textbf{IMU-HOI++} & \textbf{16.44} & \textbf{15.29} & \textbf{10.04} \\
+\midrule
+ & IMU-HOI (released) & 25.39 & 28.86 & 13.53 \\
+\rowcolor{oursbg}\cellcolor{white}\multirow{-2}{*}{\textbf{Mean}} & \textbf{IMU-HOI++} & \textbf{17.65} & \textbf{13.68} & \textbf{11.34} \\
+\bottomrule
+\end{tabular}
+\vspace{-0.7em}
+\end{table}
+
+\textbf{Comparison under the original IMU-HOI protocol.}
+In the full-sequence evaluation of Table~\ref{tab:sota_object_metrics}, IMU-HOI and IMU-HOI++ share the same frozen human motion estimator. To further compare the two systems under the original protocol~\cite{imuhoi2026}, we retrain IMU-HOI++ using the original data splits, 120-frame training windows, and Gaussian white sensor noise. Each 5--10\,s test clip is processed in a single pass, following the preliminary study.
+
+Table~\ref{tab:prelim_protocol} compares IMU-HOI++ with the published results of IMU-HOI. Across the three benchmarks, IMU-HOI++ reduces mean Obj and HOI by 30.5\% and 52.6\%, respectively. Human--object alignment and root translation improve consistently across all three benchmarks, while object tracking improves substantially on IMHD$^{2}$ and BEHAVE and remains comparable on OMOMO. These results demonstrate that the benefits of IMU-HOI++ extend to both short manipulation clips and long continuous interactions.
+
+\subsubsection{Plug-in Evaluation with Existing Motion Estimators}
+\label{sec:exp_plugin}
+
+\begin{table*}[t]
+\centering
+\caption{Plug-in evaluation across sparse-IMU pose estimators. X*: velocity-integrating baseline; X*-IMUHOI++: our interaction-state and object-state modules trained atop frozen online poses of X (bottom: our own human motion module). ``w/o Ref.'' disables human motion refinement~\eqref{eq:refine}--\eqref{eq:output} and leaves host pose unchanged.}
+\vspace{-2.5mm}
+\label{tab:plug_backbone}
+\setlength{\tabcolsep}{1.93pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l cccc >{\hspace{3.5pt}}c ccc >{\hspace{3.5pt}}c ccc >{\hspace{3.5pt}}c ccc >{\hspace{3.5pt}}c ccc@{}}
+\toprule
+& \multicolumn{4}{c}{OMOMO} & \multicolumn{4}{c}{IMHD$^{2}$} & \multicolumn{4}{c}{BEHAVE} & \multicolumn{4}{c}{HODome} & \multicolumn{4}{c}{PAHOI} \\
+\cmidrule(lr){2-5}\cmidrule(l{5.5pt}r){6-9}\cmidrule(l{5.5pt}r){10-13}\cmidrule(l{5.5pt}r){14-17}\cmidrule(l{5.5pt}r){18-21}
+\textbf{Methods}
+& Obj & HOI & Pos & Root
+& Obj & HOI & Pos & Root
+& Obj & HOI & Pos & Root
+& Obj & HOI & Pos & Root
+& Obj & HOI & Pos & Root \\
+\midrule
+DIP*
+& 66.63 & 68.61 & 3.94 & -- & 301.83 & 297.66 & 6.56 & -- & \phantom{0}88.10 & \phantom{0}95.99 & 3.96 & -- & 162.36 & 171.92 & 7.82 & -- & 25.99 & 30.39 & 3.09 & -- \\
+DIP*-IMUHOI++ w/o Ref.
+& 11.72 & 10.07 & 3.94 & -- & \phantom{0}27.47 & \phantom{0}17.29 & 6.56 & -- & \phantom{0}16.32 & \phantom{0}15.70 & 3.96 & -- & \phantom{0}26.37 & \phantom{0}\textbf{20.30} & 7.82 & -- & \phantom{0}9.63 & \phantom{0}8.23 & 3.09 & -- \\
+\rowcolor{oursbg}DIP*-IMUHOI++
+& \textbf{11.15} & \phantom{0}\textbf{9.93} & \textbf{3.38} & -- & \phantom{0}\textbf{25.73} & \phantom{0}\textbf{17.13} & \textbf{5.80} & -- & \phantom{0}\textbf{16.27} & \phantom{0}\textbf{15.66} & \textbf{3.63} & -- & \phantom{0}\textbf{24.94} & \phantom{0}20.38 & \textbf{6.28} & -- & \phantom{0}\textbf{8.55} & \phantom{0}\textbf{7.99} & \textbf{2.70} & -- \\
+\midrule
+TIP*
+& 34.64 & 35.81 & 3.55 & 11.38 & 354.20 & 337.25 & 5.39 & 55.54 & 126.25 & 134.08 & 4.01 & 27.28 & 198.22 & 206.24 & 4.22 & 28.00 & 15.01 & 17.74 & 2.80 & \phantom{0}7.27 \\
+TIP*-IMUHOI++ w/o Ref.
+& 15.33 & 10.09 & 3.55 & 11.38 & \phantom{0}64.33 & \phantom{0}16.18 & 5.39 & 55.54 & \phantom{0}28.65 & \phantom{0}17.02 & 4.01 & 27.28 & \phantom{0}28.83 & \phantom{0}16.60 & 4.22 & 28.00 & 10.28 & \phantom{0}7.24 & 2.80 & \phantom{0}7.27 \\
+\rowcolor{oursbg}TIP*-IMUHOI++
+& \textbf{12.78} & \textbf{10.04} & \textbf{3.35} & \phantom{0}\textbf{8.33} & \phantom{0}\textbf{63.36} & \phantom{0}\textbf{16.10} & \textbf{5.31} & \textbf{54.54} & \phantom{0}\textbf{27.90} & \phantom{0}\textbf{17.00} & \textbf{3.91} & \textbf{26.46} & \phantom{0}\textbf{27.88} & \phantom{0}\textbf{16.59} & \textbf{4.11} & \textbf{26.88} & \phantom{0}\textbf{9.20} & \phantom{0}\textbf{7.19} & \textbf{2.51} & \phantom{0}\textbf{6.31} \\
+\midrule
+TransPose*
+& 26.24 & 33.15 & 3.67 & 15.28 & 324.84 & 325.78 & \textbf{4.47} & \textbf{29.94} & \phantom{0}84.91 & 100.96 & 3.67 & 23.92 & 169.37 & 178.94 & 3.71 & 33.05 & \textbf{11.84} & 21.92 & 2.61 & 15.16 \\
+TransPose*-IMUHOI++ w/o Ref.
+& 19.12 & \phantom{0}9.70 & 3.67 & 15.28 & \phantom{0}\textbf{37.76} & \phantom{0}15.48 & \textbf{4.47} & \textbf{29.94} & \phantom{0}26.59 & \phantom{0}16.79 & 3.67 & 23.92 & \phantom{0}33.32 & \phantom{0}\textbf{16.93} & 3.71 & 33.05 & 16.46 & \phantom{0}\textbf{7.36} & 2.61 & 15.16 \\
+\rowcolor{oursbg}TransPose*-IMUHOI++
+& \textbf{12.73} & \phantom{0}\textbf{9.57} & \textbf{3.14} & \phantom{0}\textbf{8.63} & \phantom{0}37.97 & \phantom{0}\textbf{15.47} & 4.53 & 30.22 & \phantom{0}\textbf{25.00} & \phantom{0}\textbf{16.73} & \textbf{3.52} & \textbf{23.14} & \phantom{0}\textbf{32.02} & \phantom{0}16.95 & \textbf{3.57} & \textbf{32.24} & 13.46 & \phantom{0}7.37 & \textbf{2.22} & \textbf{10.80} \\
+\midrule
+GlobalPose*
+& 18.91 & 20.51 & 2.46 & \phantom{0}7.17 & 270.24 & 262.96 & 4.85 & 43.12 & \phantom{0}83.90 & \phantom{0}97.58 & 3.24 & 20.84 & 116.14 & 128.71 & 3.17 & 23.69 & \phantom{0}\textbf{8.29} & 11.72 & 1.81 & \phantom{0}6.65 \\
+GlobalPose*-IMUHOI++ w/o Ref.
+& 11.68 & \phantom{0}8.42 & 2.46 & \phantom{0}7.17 & \phantom{0}48.37 & \phantom{0}15.23 & 4.85 & 43.12 & \phantom{0}23.80 & \phantom{0}\textbf{16.75} & 3.24 & 20.84 & \phantom{0}25.50 & \phantom{0}16.70 & 3.17 & 23.69 & \phantom{0}9.42 & \phantom{0}6.99 & 1.81 & \phantom{0}6.65 \\
+\rowcolor{oursbg}GlobalPose*-IMUHOI++
+& \textbf{10.52} & \phantom{0}\textbf{8.41} & \textbf{2.41} & \phantom{0}\textbf{5.97} & \phantom{0}\textbf{48.06} & \phantom{0}\textbf{15.19} & \textbf{4.83} & \textbf{42.62} & \phantom{0}\textbf{23.54} & \phantom{0}16.76 & \textbf{3.19} & \textbf{20.51} & \phantom{0}\textbf{25.04} & \phantom{0}\textbf{16.69} & \textbf{3.14} & \textbf{23.37} & \phantom{0}9.15 & \phantom{0}\textbf{6.96} & \textbf{1.79} & \phantom{0}\textbf{6.11} \\
+\midrule
+IMU-HOI++ w/o Ref.
+& 12.03 & \phantom{0}8.59 & 2.75 & \phantom{0}6.56 & \phantom{0}32.85 & \phantom{0}16.27 & 4.28 & 22.42 & \phantom{0}21.73 & \phantom{0}\textbf{16.57} & 3.63 & 16.71 & \phantom{0}25.43 & \phantom{0}16.69 & 3.57 & 21.35 & \phantom{0}9.78 & \phantom{0}6.93 & \textbf{1.96} & \phantom{0}6.75 \\
+\rowcolor{oursbg}\textbf{IMU-HOI++}
+& \textbf{10.63} & \phantom{0}\textbf{8.58} & \textbf{2.68} & \phantom{0}\textbf{5.16} & \phantom{0}\textbf{31.71} & \phantom{0}\textbf{16.22} & \textbf{4.24} & \textbf{21.09} & \phantom{0}\textbf{21.37} & \phantom{0}16.61 & \textbf{3.58} & \textbf{16.30} & \phantom{0}\textbf{24.24} & \phantom{0}\textbf{16.66} & \textbf{3.56} & \textbf{20.03} & \phantom{0}\textbf{8.43} & \phantom{0}\textbf{6.91} & \textbf{1.96} & \phantom{0}\textbf{5.42} \\
+\bottomrule
+\end{tabular}
+}
+\vspace{-0.7em}
+\end{table*}
+
+Our modules require only joint rotations and root translation from the human motion estimator, allowing them to extend existing sparse-IMU motion capture methods to HOI capture regardless of their internal architectures. We replace Stage~I with each of the four external estimators, freeze its parameters, and train Stages~II--IV using its online outputs and the IMU measurements.
+
+\textbf{Object tracking across motion estimators.}
+Comparing \emph{Base} and \emph{w/o Ref.} in Table~\ref{tab:plug_backbone} shows that, with human motion estimates held fixed, our modules consistently improve human--object alignment and substantially reduce object position errors on long sequences across all four estimators.
+
+An interesting observation is that different estimators often achieve similar human--object alignment despite considerable differences in global object accuracy. On IMHD$^{2}$, for example, the object position errors of TIP, TransPose, and GlobalPose closely follow their root translation errors. Since the object position is estimated relative to the hands during manipulation, errors in human translation can shift both the human and the object while preserving their relative positions. This also explains why improved alignment may coincide with higher object position errors on short sequences, where velocity integration accumulates relatively little drift.
+
+\textbf{Effect of object-aware refinement.}
+The physical coupling between the human and the object also allows the tracked object to constrain human motion. Comparing \emph{w/o Ref.} and \emph{Full} in Table~\ref{tab:plug_backbone} isolates the contribution of object-aware human motion refinement. With our own motion estimator, refinement improves both human and object localization on all five benchmarks while preserving human--object alignment.
+
+These benefits extend to external estimators, where refinement generally improves global localization and root-aligned pose accuracy. The results highlight the reciprocal benefits of jointly capturing human and object motion and demonstrate the applicability of our approach to different sparse-IMU motion capture methods.
+
+
+\subsubsection{Qualitative Comparison}
+\label{sec:exp_qual}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.97\textwidth]{Figures/qualitative_overlay.pdf}
+  \vspace{-1.5mm}
+  \caption{Qualitative comparison of human--object interactions across five benchmarks. IMU-HOI++ maintains more consistent human--object alignment during manipulation and more closely matches the ground truth.}
+  \label{fig:qualitative}
+  \vspace{-1.5mm}
+\end{figure*}
+
+Fig.~\ref{fig:qualitative} compares reconstructed human--object interactions across all five benchmarks. While the baseline methods generally recover plausible human motion, the estimated objects often drift away from the body or move inconsistently with the grasping limbs. IMU-HOI improves human--object alignment but still exhibits noticeable spatial discrepancies, such as the elevated suitcase on IMHD$^{2}$ and the misplaced box during overhead lifting on BEHAVE. IMU-HOI++ more accurately captures the evolving spatial relationship between the human and the object, maintaining consistent alignment throughout these interactions even as body posture and object orientation change.
+
+%补一个大的消融实验 三个大模块的
+
+\subsection{Analysis of Pose-Guided Interaction State Inference}
+\label{sec:exp_vc}
+
+To evaluate the effectiveness of our pose-guided interaction state inference module, we first compare IMU-HOI++ with IMU-HOI in terms of prediction accuracy, contact continuity, and transition timing. We then analyze the learned pose representations and the model's response to interaction transitions, followed by an investigation of how contact errors affect object tracking.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of interaction state estimation at the frame,
+segment, and event levels across five benchmarks.
+All scores are reported as percentages.
+The best result for each dataset is highlighted in \textbf{bold}.}
+\label{tab:vc_ablation}
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.08}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll*{6}{c}@{}}
+\toprule
+\multirow{2}{*}{\textbf{Dataset}}
+& \multirow{2}{*}{\textbf{Method}}
+& \multicolumn{4}{c}{Frame-level}
+& Segment-level
+& Event-level \\
+\cmidrule(lr){3-6}
+\cmidrule(lr){7-7}
+\cmidrule(lr){8-8}
+& & L-F1$\uparrow$ & R-F1$\uparrow$
+& M-F1$\uparrow$ & J-Acc$\uparrow$
+& Seg$\uparrow$ & Evt$\uparrow$ \\
+\midrule
+& IMU-HOI
+& 91.6 & 91.3 & 95.9 & 83.2 & 61.8 & 55.3 \\
+\rowcolor{oursbg}
+\cellcolor{white}\multirow{-2}{*}{OMOMO}
+& \textbf{IMU-HOI++}
+& \textbf{95.8} & \textbf{96.0}
+& \textbf{98.1} & \textbf{91.2}
+& \textbf{87.6} & \textbf{84.7} \\
+\midrule
+& IMU-HOI
+& 89.9 & 95.5 & 70.1 & 79.9
+& \phantom{0}7.7 & \phantom{0}5.8 \\
+\rowcolor{oursbg}
+\cellcolor{white}\multirow{-2}{*}{IMHD$^{2}$}
+& \textbf{IMU-HOI++}
+& \textbf{90.6} & \textbf{96.1}
+& \textbf{70.2} & \textbf{82.2}
+& \textbf{40.5} & \textbf{23.3} \\
+\midrule
+& IMU-HOI
+& 78.0 & 77.6 & 88.1 & 70.0
+& \phantom{0}7.8 & 10.2 \\
+\rowcolor{oursbg}
+\cellcolor{white}\multirow{-2}{*}{BEHAVE}
+& \textbf{IMU-HOI++}
+& \textbf{84.6} & \textbf{84.9}
+& \textbf{92.1} & \textbf{80.5}
+& \textbf{37.3} & \textbf{30.8} \\
+\midrule
+& IMU-HOI
+& 80.8 & 83.9 & 86.0 & 75.3
+& \phantom{0}5.9 & \phantom{0}7.2 \\
+\rowcolor{oursbg}
+\cellcolor{white}\multirow{-2}{*}{HODome}
+& \textbf{IMU-HOI++}
+& \textbf{91.7} & \textbf{92.5}
+& \textbf{93.9} & \textbf{88.8}
+& \textbf{45.4} & \textbf{35.1} \\
+\midrule
+& IMU-HOI
+& \textbf{93.2} & \textbf{94.1}
+& 96.7 & 89.6 & \textbf{87.9} & 79.5 \\
+\rowcolor{oursbg}
+\cellcolor{white}\multirow{-2}{*}{PAHOI}
+& \textbf{IMU-HOI++}
+& 92.1 & 92.6
+& \textbf{97.3} & \textbf{90.5}
+& 84.5 & \textbf{80.9} \\
+\midrule
+& IMU-HOI
+& 86.7 & 88.5 & 87.4 & 79.6 & 34.2 & 31.6 \\
+\rowcolor{oursbg}
+\cellcolor{white}\multirow{-2}{*}{\textbf{Mean}}
+& \textbf{IMU-HOI++}
+& \textbf{91.0} & \textbf{92.4}
+& \textbf{90.3} & \textbf{86.6}
+& \textbf{59.1} & \textbf{51.0} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+To investigate whether pose guidance and explicit transition supervision help resolve ambiguities in local inertial measurements, we compare IMU-HOI++ with IMU-HOI using the same frozen human motion estimator. As shown in Table~\ref{tab:vc_ablation}, IMU-HOI++ improves all six metrics on average, increasing joint prediction accuracy from 79.6\% to 86.6\%. More pronounced improvements are observed in contact continuity and transition timing, with Seg-F1@50 and Event F1 increasing by 24.9 and 19.4 percentage points, respectively.
+
+High frame-level accuracy can mask considerable temporal fragmentation, as brief prediction errors may split a sustained grasp into multiple segments. This is particularly evident on IMHD$^{2}$, where IMU-HOI++ improves per-hand contact F1 by less than one percentage point, yet increases Seg-F1@50 from 7.7\% to 40.5\% and Event F1 from 5.8\% to 23.3\%. Similar improvements on BEHAVE and HODome demonstrate the benefits of modeling interaction transitions for maintaining continuous contact predictions over extended sequences. On the shorter PAHOI sequences, IMU-HOI retains slightly higher contact F1 and Seg-F1@50, while IMU-HOI++ achieves better object motion detection, joint prediction accuracy, and transition timing.
+
+\subsubsection{Analysis of Interaction Pose Encoding}
+\label{sec:exp_pose_encoding}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{Figures/pose_encoding_map.pdf}
+    \caption{Pose representations and interaction state prediction.
+    \textbf{a.} t-SNE visualization of input body kinematics and learned pose features across five benchmarks. Each plot reports the cross-subject balanced accuracy of a 15-nearest-neighbor classifier. IMHD$^{2}$ includes three classes due to the scarcity of non-contact frames.
+    \textbf{b.} Predicted contact states and corresponding ground-truth poses on a continuous suitcase manipulation sequence from BEHAVE.}
+    \label{fig:pose_encoding}
+\end{figure*}
+
+To investigate how whole-body motion contributes to interaction state inference, we examine the ability of the learned pose representation $\mathbf{b}_t$ to distinguish different contact states using body motion alone. As shown in Fig.~\ref{fig:pose_encoding}a, the learned features exhibit clearer separation between contact states than the input body kinematics, improving cross-subject classification accuracy by 13--21 percentage points across all five benchmarks. Some overlap remains on BEHAVE and HODome, where similar body movements can occur under different interaction states. This observation highlights the complementary roles of whole-body motion and inertial cues in resolving interaction ambiguities.
+
+Fig.~\ref{fig:pose_encoding}b further illustrates how pose guidance contributes to temporally consistent contact predictions. During walking and object manipulation, IMU-HOI frequently misinterprets free-arm movements as active contact and interrupts sustained grasps. By incorporating whole-body motion, IMU-HOI++ better distinguishes free walking from carrying and captures transitions between single-handed and two-handed manipulation. Consequently, contact state accuracy increases from 62.9\% to 91.1\%, while the number of predicted state transitions decreases from 89 to 12, closer to the eight ground-truth transitions.
+
+\subsubsection{Temporal Analysis of Interaction State Transitions}
+\label{sec:exp_vc_response}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\columnwidth]{Figures/vc_response_curves.pdf}
+    \caption{Predicted contact and object motion probabilities around interaction transitions on OMOMO, BEHAVE, and HODome. Curves are aligned at the ground-truth transition at frame zero. Colored bands indicate 95\% bootstrap confidence intervals, and gray regions mark the 10-frame lookahead window. Tangents indicate peak transition slopes.}
+    \label{fig:vc_response}
+\end{figure}
+
+To examine how accurately our method captures interaction transitions, we analyze the predicted probabilities around the onset and termination of active contact and object motion. As shown in Fig.~\ref{fig:vc_response}, IMU-HOI++ generally maintains lower contact probabilities before grasping and exhibits a sharper decline after release. Similar improvements are observed when objects come to rest, reducing residual motion predictions during stationary periods.
+
+The improvement is particularly evident during release, where IMU-HOI often continues to predict active contact after the hands disengage. This behavior persists when its contact predictor is combined with our object tracking module, highlighting the contribution of pose-guided interaction inference. By more accurately identifying when contact ends, IMU-HOI++ reduces the influence of subsequent hand movements on the estimated object trajectory.
+
+\subsubsection{Impact of Contact Errors on Object Tracking}
+\label{sec:exp_vc_sens}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\columnwidth]{Figures/contact_sensitivity_obj.pdf}
+    \caption{Increase in object position error under different contact perturbations on OMOMO and BEHAVE. The top row shows the effects of shifting ground-truth contact onsets and releases by up to 30 frames. The bottom row shows the effects of introducing 3--10-frame interruptions into predicted and ground-truth contact sequences. Shaded bands indicate 95\% bootstrap confidence intervals.}
+    \label{fig:contact_sensitivity}
+\end{figure}
+
+To investigate how contact timing and continuity affect object tracking, we introduce controlled perturbations to contact states during inference. As shown in Fig.~\ref{fig:contact_sensitivity}, moderate boundary shifts have a relatively limited impact on tracking accuracy. Larger shifts reveal an asymmetric sensitivity to contact errors. Delayed grasp detection and premature release introduce substantial errors on OMOMO by removing useful spatial constraints during manipulation. On BEHAVE, delayed release also degrades tracking accuracy, as subsequent hand movements can continue to influence the estimated object position.
+
+Brief interruptions during sustained contact also lead to progressively larger tracking errors as their frequency increases. These results highlight the importance of both accurate transition timing and continuous contact predictions. They further motivate maintaining a persistent object state to preserve tracking continuity when contact information becomes unreliable or temporarily unavailable, which we investigate in Section~\ref{sec:exp_ot}.

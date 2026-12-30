@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/tLHIq85wZ8E8OsIaSmsKzO9EGDs</id>
+  <title>arXiv Query: search_query=ti:imu AND ti:hoi AND ti:symbiotic AND ti:framework AND ti:coherent AND ti:human AND ti:object&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:09:57Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:imu+AND+(ti:hoi+AND+(ti:symbiotic+AND+(ti:framework+AND+(ti:coherent+AND+(ti:human+AND+ti:object)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2606.28604v1</id>
+    <title>IMU-HOI: A Symbiotic Framework for Coherent Human-Object Interaction and Motion Capture via Contact-Conscious Inertial Fusion</title>
+    <updated>2026-06-26T20:52:54Z</updated>
+    <link href="https://arxiv.org/abs/2606.28604v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.28604v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Capturing full-body human motion with object interactions is crucial for AR/VR and robotics applications, yet it remains challenging for conventional vision-based methods due to occlusions and constrained capture volumes. Inertial measurement units (IMUs) offer a compelling alternative without line-of-sight requirements, but existing IMU-based motion capture assumes an isolated human and ignores object contacts and dynamics. To bridge this gap, we present IMU-HOI, a novel framework that jointly recovers full-body human pose and 6-DoF object trajectory from sparse IMUs on the body and object, explicitly modeling human-object interaction. Our approach first infers probabilistic hand-object contacts directly from IMU streams and uses them as a high-level signal to route between kinematic and inertial reasoning. These contact cues drive a three-stage fusion pipeline that refines human pose and root translation, and fuses hand-based forward kinematics with object-IMU integration for object motion, yielding coherent, drift-resilient trajectories for both human and object. Experiments on challenging human-object interaction scenarios demonstrate substantial accuracy gains over prior inertial motion capture methods. Moreover, IMU-HOI can be plugged into existing sparse-IMU mocap backbones with minimal changes, effectively extending the scope of purely inertial motion capture from isolated humans to full human-object interaction and joint motion estimation.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-06-26T20:52:54Z</published>
+    <arxiv:comment>10 pages, 5 figures. Accepted by CVPR 2026</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <arxiv:journal_ref>Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), 2026, pp. 42901-42910</arxiv:journal_ref>
+    <author>
+      <name>Lizhou Lin</name>
+    </author>
+    <author>
+      <name>Songpengcheng Xia</name>
+    </author>
+    <author>
+      <name>Zengyuan Lai</name>
+    </author>
+    <author>
+      <name>Lan Sun</name>
+    </author>
+    <author>
+      <name>Jiarui Yang</name>
+    </author>
+    <author>
+      <name>Ling Pei</name>
+    </author>
+  </entry>
+</feed>

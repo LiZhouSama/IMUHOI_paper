@@ -550,6 +550,8 @@ def _make_parser() -> argparse.ArgumentParser:
             "Sequences per padded online batch. Each batch also reports frame-level progress."
         ),
     )
+    parser.add_argument("--online_cuda_graph", "--online-cuda-graph", action="store_true",
+                        help="Replay RNN online window forwards with CUDA graphs (opt-in).")
     parser.add_argument(
         "--online_window",
         "--online-window",
@@ -803,6 +805,8 @@ def main() -> int:
     for dataset_name, dataset_cfg in dataset_runs:
         print(f"\n=== Batch-online evaluating dataset: {dataset_name} ===")
         config = load_config(args.config)
+        if args.online_cuda_graph:
+            config.online_cuda_graph = True
         config.model_arch = "rnn"
         if args.object_trans_arch is not None:
             config.object_trans_arch = args.object_trans_arch

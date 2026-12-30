@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/E3WgGsjcMeXSEbtXTS7udWLZRfU</id>
+  <title>arXiv Query: search_query=ti:diffusionposer AND ti:real AND ti:time AND ti:human AND ti:motion AND ti:reconstruction AND ti:arbitrary&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:56:36Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:diffusionposer+AND+(ti:real+AND+(ti:time+AND+(ti:human+AND+(ti:motion+AND+(ti:reconstruction+AND+ti:arbitrary)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2308.16682v2</id>
+    <title>DiffusionPoser: Real-time Human Motion Reconstruction From Arbitrary Sparse Sensors Using Autoregressive Diffusion</title>
+    <updated>2024-03-28T15:49:42Z</updated>
+    <link href="https://arxiv.org/abs/2308.16682v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2308.16682v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Motion capture from a limited number of body-worn sensors, such as inertial measurement units (IMUs) and pressure insoles, has important applications in health, human performance, and entertainment. Recent work has focused on accurately reconstructing whole-body motion from a specific sensor configuration using six IMUs. While a common goal across applications is to use the minimal number of sensors to achieve required accuracy, the optimal arrangement of the sensors might differ from application to application. We propose a single diffusion model, DiffusionPoser, which reconstructs human motion in real-time from an arbitrary combination of sensors, including IMUs placed at specified locations, and, pressure insoles. Unlike existing methods, our model grants users the flexibility to determine the number and arrangement of sensors tailored to the specific activity of interest, without the need for retraining. A novel autoregressive inferencing scheme ensures real-time motion reconstruction that closely aligns with measured sensor signals. The generative nature of DiffusionPoser ensures realistic behavior, even for degrees-of-freedom not directly measured. Qualitative results can be found on our website: https://diffusionposer.github.io/.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-08-31T12:36:50Z</published>
+    <arxiv:comment>accepted at CVPR2024</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Tom Van Wouwe</name>
+    </author>
+    <author>
+      <name>Seunghwan Lee</name>
+    </author>
+    <author>
+      <name>Antoine Falisse</name>
+    </author>
+    <author>
+      <name>Scott Delp</name>
+    </author>
+    <author>
+      <name>C. Karen Liu</name>
+    </author>
+  </entry>
+</feed>

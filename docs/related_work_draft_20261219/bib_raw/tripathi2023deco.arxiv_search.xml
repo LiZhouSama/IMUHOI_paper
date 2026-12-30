@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/FpL15bB/PAvZJxvsJCI/DAE/LW0</id>
+  <title>arXiv Query: search_query=ti:deco AND ti:dense AND ti:estimation AND ti:human AND ti:scene AND ti:contact AND ti:wild&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:12:31Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:deco+AND+(ti:dense+AND+(ti:estimation+AND+(ti:human+AND+(ti:scene+AND+(ti:contact+AND+ti:wild)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2309.15273v1</id>
+    <title>DECO: Dense Estimation of 3D Human-Scene Contact In The Wild</title>
+    <updated>2023-09-26T21:21:07Z</updated>
+    <link href="https://arxiv.org/abs/2309.15273v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2309.15273v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Understanding how humans use physical contact to interact with the world is key to enabling human-centric artificial intelligence. While inferring 3D contact is crucial for modeling realistic and physically-plausible human-object interactions, existing methods either focus on 2D, consider body joints rather than the surface, use coarse 3D body regions, or do not generalize to in-the-wild images. In contrast, we focus on inferring dense, 3D contact between the full body surface and objects in arbitrary images. To achieve this, we first collect DAMON, a new dataset containing dense vertex-level contact annotations paired with RGB images containing complex human-object and human-scene contact. Second, we train DECO, a novel 3D contact detector that uses both body-part-driven and scene-context-driven attention to estimate vertex-level contact on the SMPL body. DECO builds on the insight that human observers recognize contact by reasoning about the contacting body parts, their proximity to scene objects, and the surrounding scene context. We perform extensive evaluations of our detector on DAMON as well as on the RICH and BEHAVE datasets. We significantly outperform existing SOTA methods across all benchmarks. We also show qualitatively that DECO generalizes well to diverse and challenging real-world human interactions in natural images. The code, data, and models are available at https://deco.is.tue.mpg.de.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-09-26T21:21:07Z</published>
+    <arxiv:comment>Accepted as Oral in ICCV'23. Project page: https://deco.is.tue.mpg.de</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Shashank Tripathi</name>
+    </author>
+    <author>
+      <name>Agniv Chatterjee</name>
+    </author>
+    <author>
+      <name>Jean-Claude Passy</name>
+    </author>
+    <author>
+      <name>Hongwei Yi</name>
+    </author>
+    <author>
+      <name>Dimitrios Tzionas</name>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+    </author>
+  </entry>
+</feed>

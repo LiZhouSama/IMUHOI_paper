@@ -89,6 +89,8 @@ def parse_args() -> argparse.Namespace:
         help="Enable FK branch outputs inside the object module (adds slight runtime overhead).",
     )
     parser.add_argument("--inference-mode", "--inference_mode", choices=["online", "offline"], default="online", help="RNN inference mode.")
+    parser.add_argument("--online_cuda_graph", "--online-cuda-graph", action="store_true",
+                        help="Replay RNN online window forwards with CUDA graphs (opt-in).")
     parser.add_argument("--online-window", "--online_window", type=int, default=None, help="RNN online sliding window size.")
     parser.add_argument("--online-lookahead", "--online_lookahead", type=int, default=5, help="RNN online fixed-lag lookahead frames (strict tail).")
     parser.add_argument(
@@ -674,6 +676,8 @@ def main():
     args = parse_args()
     device = resolve_device(args.device)
     cfg = load_config(args.config, device)
+    if args.online_cuda_graph:
+        cfg.online_cuda_graph = True
     if args.model_arch is not None:
         cfg.model_arch = args.model_arch
     print(

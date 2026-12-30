@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/BTFAA0IfvBGwmJrh3VMWbxMq6F0</id>
+  <title>arXiv Query: search_query=ti:mobileposer AND ti:real AND ti:time AND ti:full AND ti:body AND ti:pose AND ti:estimation&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:57:06Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:mobileposer+AND+(ti:real+AND+(ti:time+AND+(ti:full+AND+(ti:body+AND+(ti:pose+AND+ti:estimation)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2504.12492v1</id>
+    <title>MobilePoser: Real-Time Full-Body Pose Estimation and 3D Human Translation from IMUs in Mobile Consumer Devices</title>
+    <updated>2025-04-16T21:19:47Z</updated>
+    <link href="https://arxiv.org/abs/2504.12492v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2504.12492v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>There has been a continued trend towards minimizing instrumentation for full-body motion capture, going from specialized rooms and equipment, to arrays of worn sensors and recently sparse inertial pose capture methods. However, as these techniques migrate towards lower-fidelity IMUs on ubiquitous commodity devices, like phones, watches, and earbuds, challenges arise including compromised online performance, temporal consistency, and loss of global translation due to sensor noise and drift. Addressing these challenges, we introduce MobilePoser, a real-time system for full-body pose and global translation estimation using any available subset of IMUs already present in these consumer devices. MobilePoser employs a multi-stage deep neural network for kinematic pose estimation followed by a physics-based motion optimizer, achieving state-of-the-art accuracy while remaining lightweight. We conclude with a series of demonstrative applications to illustrate the unique potential of MobilePoser across a variety of fields, such as health and wellness, gaming, and indoor navigation to name a few.</summary>
+    <category term="cs.HC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-04-16T21:19:47Z</published>
+    <arxiv:primary_category term="cs.HC"/>
+    <author>
+      <name>Vasco Xu</name>
+    </author>
+    <author>
+      <name>Chenfeng Gao</name>
+    </author>
+    <author>
+      <name>Henry Hoffmann</name>
+    </author>
+    <author>
+      <name>Karan Ahuja</name>
+    </author>
+    <arxiv:doi>10.1145/3654777.3676461</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1145/3654777.3676461" title="doi"/>
+  </entry>
+</feed>

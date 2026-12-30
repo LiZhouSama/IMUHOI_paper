@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/H9fae+UFky9c4FRsl0FWxUfAVdg</id>
+  <title>arXiv Query: search_query=ti:kinest AND ti:kinematics AND ti:guided AND ti:spatiotemporal AND ti:state AND ti:space AND ti:model&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:16:10Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:kinest+AND+(ti:kinematics+AND+(ti:guided+AND+(ti:spatiotemporal+AND+(ti:state+AND+(ti:space+AND+ti:model)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2512.16791v1</id>
+    <title>KineST: A Kinematics-guided Spatiotemporal State Space Model for Human Motion Tracking from Sparse Signals</title>
+    <updated>2025-12-18T17:25:47Z</updated>
+    <link href="https://arxiv.org/abs/2512.16791v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2512.16791v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Full-body motion tracking plays an essential role in AR/VR applications, bridging physical and virtual interactions. However, it is challenging to reconstruct realistic and diverse full-body poses based on sparse signals obtained by head-mounted displays, which are the main devices in AR/VR scenarios. Existing methods for pose reconstruction often incur high computational costs or rely on separately modeling spatial and temporal dependencies, making it difficult to balance accuracy, temporal coherence, and efficiency. To address this problem, we propose KineST, a novel kinematics-guided state space model, which effectively extracts spatiotemporal dependencies while integrating local and global pose perception. The innovation comes from two core ideas. Firstly, in order to better capture intricate joint relationships, the scanning strategy within the State Space Duality framework is reformulated into kinematics-guided bidirectional scanning, which embeds kinematic priors. Secondly, a mixed spatiotemporal representation learning approach is employed to tightly couple spatial and temporal contexts, balancing accuracy and smoothness. Additionally, a geometric angular velocity loss is introduced to impose physically meaningful constraints on rotational variations for further improving motion stability. Extensive experiments demonstrate that KineST has superior performance in both accuracy and temporal consistency within a lightweight framework. Project page: https://kaka-1314.github.io/KineST/</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-12-18T17:25:47Z</published>
+    <arxiv:comment>Accepted by AAAI 2026</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Shuting Zhao</name>
+    </author>
+    <author>
+      <name>Zeyu Xiao</name>
+    </author>
+    <author>
+      <name>Xinrong Chen</name>
+    </author>
+  </entry>
+</feed>

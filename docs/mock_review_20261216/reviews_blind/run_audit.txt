@@ -1,0 +1,36 @@
+Audit of the three clean-context runs (stream-json logs of the headless sessions; the logs themselves are not kept).
+Columns: init cwd / model / session, tool-call counts, paths outside the run directory, web queries, result stats.
+
+=== BL1
+init: cwd = /tmp/claude-1000/s/024957606924/scratchpad/ws/g1 | model = gpt-6.3-astra | session = f3e34d5d-b619-4b58-bcf7-60caba6b29ae
+      tools: 26 | memory paths: {'auto': '/home/l/.claude/projects/-tmp-claude-1000-s-024957606924-scratchpad-ws-g1/memory/'}
+tool calls: {'Read': 40, 'Glob': 1, 'Bash': 1}
+paths outside the workspace: 0
+web: 0
+result: subtype = success | is_error = False | turns = 53 | duration_s = 424 | cost_usd = 1.0841066000000001 | chars = 36764
+        usage: {'input_tokens': 156377, 'output_tokens': 11721, 'cache_read_input_tokens': 1120893, 'cache_creation_input_tokens': 0}
+
+=== BL2
+init: cwd = /tmp/claude-1000/s/024957606924/scratchpad/ws/g2 | model = gpt-6.3-astra | session = a809b441-8660-4f59-bef9-c9ed741041c0
+      tools: 26 | memory paths: {'auto': '/home/l/.claude/projects/-tmp-claude-1000-s-024957606924-scratchpad-ws-g2/memory/'}
+tool calls: {'Read': 38, 'Glob': 1, 'Bash': 2}
+paths outside the workspace: 0
+web: 0
+result: subtype = success | is_error = False | turns = 52 | duration_s = 445 | cost_usd = 1.125887 | chars = 34052
+        usage: {'input_tokens': 156792, 'output_tokens': 11655, 'cache_read_input_tokens': 1328095, 'cache_creation_input_tokens': 0}
+
+=== BL3
+init: cwd = /tmp/claude-1000/s/024957606924/scratchpad/ws/c1 | model = claude-fable-5-2 | session = b997e088-a67c-4f39-9073-4234e14c581f
+      tools: 26 | memory paths: {'auto': '/home/l/.claude/projects/-tmp-claude-1000-s-024957606924-scratchpad-ws-c1/memory/'}
+tool calls: {'Bash': 9, 'Read': 36, 'ToolSearch': 1, 'WebSearch': 7}
+paths outside the workspace: 0
+web: 7
+    ('WebSearch', 'human-object interaction capture from sparse wearable IMUs with object-mounted IMU, no cameras, 2025 2026')
+    ('WebSearch', 'OMOMO dataset "Object Motion Guided Human Motion Synthesis" 15 objects list largebox smallbox floorlamp clothesstand train test split subjects')
+    ('WebSearch', 'ECHO ego-centric modeling of human-object interactions head and wrist IMU diffusion; Interaction Replica tracking human-object interaction from human motion')
+    ('WebSearch', 'sparse inertial motion capture UWB ranging inter-sensor distance drift "Ultra Inertial Poser" object tracking IMU UWB human-object')
+    ('WebSearch', 'PA-HOI "physics-aware human and object interaction dataset" arXiv 2508.06205 capture setup number of sequences objects subjects')
+    ('WebSearch', 'BEHAVE dataset official train test split sequences subjects; HODome NeuralDome dataset number of sequences subjects objects')
+    ('WebSearch', 'IEEE TPAMI author guidelines conference paper extension "prior publication" substantial new material at least 30% summary of differences')
+result: subtype = success | is_error = False | turns = 64 | duration_s = 1220 | cost_usd = 11.0743532 | chars = 28886
+        usage: {'input_tokens': 54, 'output_tokens': 96995, 'cache_read_input_tokens': 3869206, 'cache_creation_input_tokens': 268103}

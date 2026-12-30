@@ -1,0 +1,2014 @@
+
+%% bare_jrnl_compsoc.tex
+%% V1.4b
+%% 2015/08/26
+%% by Michael Shell
+%% See:
+%% http://www.michaelshell.org/
+%% for current contact information.
+%%
+%% This is a skeleton file demonstrating the use of IEEEtran.cls
+%% (requires IEEEtran.cls version 1.8b or later) with an IEEE
+%% Computer Society journal paper.
+%%
+%% Support sites:
+%% http://www.michaelshell.org/tex/ieeetran/
+%% http://www.ctan.org/pkg/ieeetran
+%% and
+%% http://www.ieee.org/
+
+%%*************************************************************************
+%% Legal Notice:
+%% This code is offered as-is without any warranty either expressed or
+%% implied; without even the implied warranty of MERCHANTABILITY or
+%% FITNESS FOR A PARTICULAR PURPOSE! 
+%% User assumes all risk.
+%% In no event shall the IEEE or any contributor to this code be liable for
+%% any damages or losses, including, but not limited to, incidental,
+%% consequential, or any other damages, resulting from the use or misuse
+%% of any information contained here.
+%%
+%% All comments are the opinions of their respective authors and are not
+%% necessarily endorsed by the IEEE.
+%%
+%% This work is distributed under the LaTeX Project Public License (LPPL)
+%% ( http://www.latex-project.org/ ) version 1.3, and may be freely used,
+%% distributed and modified. A copy of the LPPL, version 1.3, is included
+%% in the base LaTeX documentation of all distributions of LaTeX released
+%% 2003/12/01 or later.
+%% Retain all contribution notices and credits.
+%% ** Modified files should be clearly indicated as such, including  **
+%% ** renaming them and changing author support contact information. **
+%%*************************************************************************
+
+
+% *** Authors should verify (and, if needed, correct) their LaTeX system  ***
+% *** with the testflow diagnostic prior to trusting their LaTeX platform ***
+% *** with production work. The IEEE's font choices and paper sizes can   ***
+% *** trigger bugs that do not appear when using other class files.       ***                          ***
+% The testflow support page is at:
+% http://www.michaelshell.org/tex/testflow/
+
+
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+%
+% If IEEEtran.cls has not been installed into the LaTeX system files,
+% manually specify the path to it like:
+% \documentclass[10pt,journal,compsoc]{../sty/IEEEtran}
+
+
+
+
+
+% Some very useful LaTeX packages include:
+% (uncomment the ones you want to load)
+
+
+% *** MISC UTILITY PACKAGES ***
+%
+%\usepackage{ifpdf}
+% Heiko Oberdiek's ifpdf.sty is very useful if you need conditional
+% compilation based on whether the output is pdf or dvi.
+% usage:
+% \ifpdf
+%   % pdf code
+% \else
+%   % dvi code
+% \fi
+% The latest version of ifpdf.sty can be obtained from:
+% http://www.ctan.org/pkg/ifpdf
+% Also, note that IEEEtran.cls V1.7 and later provides a builtin
+% \ifCLASSINFOpdf conditional that works the same way.
+% When switching from latex to pdflatex and vice-versa, the compiler may
+% have to be run twice to clear warning/error messages.
+
+
+
+
+
+
+% *** CITATION PACKAGES ***
+%
+\ifCLASSOPTIONcompsoc
+% IEEE Computer Society needs nocompress option
+% requires cite.sty v4.0 or later (November 2003)
+\usepackage[nocompress]{cite}
+\else
+% normal IEEE
+\usepackage{cite}
+\fi
+% cite.sty was written by Donald Arseneau
+% V1.6 and later of IEEEtran pre-defines the format of the cite.sty package
+% \cite{} output to follow that of the IEEE. Loading the cite package will
+% result in citation numbers being automatically sorted and properly
+% "compressed/ranged". e.g., [1], [9], [2], [7], [5], [6] without using
+% cite.sty will become [1], [2], [5]--[7], [9] using cite.sty. cite.sty's
+% \cite will automatically add leading space, if needed. Use cite.sty's
+% noadjust option (cite.sty V3.8 and later) if you want to turn this off
+% such as if a citation ever needs to be enclosed in parenthesis.
+% cite.sty is already installed on most LaTeX systems. Be sure and use
+% version 5.0 (2009-03-20) and later if using hyperref.sty.
+% The latest version can be obtained at:
+% http://www.ctan.org/pkg/cite
+% The documentation is contained in the cite.sty file itself.
+%
+% Note that some packages require special options to format as the Computer
+% Society requires. In particular, Computer Society  papers do not use
+% compressed citation ranges as is done in typical IEEE papers
+% (e.g., [1]-[4]). Instead, they list every citation separately in order
+% (e.g., [1], [2], [3], [4]). To get the latter we need to load the cite
+% package with the nocompress option which is supported by cite.sty v4.0
+% and later. Note also the use of a CLASSOPTION conditional provided by
+% IEEEtran.cls V1.7 and later.
+
+
+
+
+
+% *** GRAPHICS RELATED PACKAGES ***
+%
+\ifCLASSINFOpdf
+% \usepackage[pdftex]{graphicx}
+% declare the path(s) where your graphic files are
+% \graphicspath{{../pdf/}{../jpeg/}}
+% and their extensions so you won't have to specify these with
+% every instance of \includegraphics
+% \DeclareGraphicsExtensions{.pdf,.jpeg,.png}
+\else
+% or other class option (dvipsone, dvipdf, if not using dvips). graphicx
+% will default to the driver specified in the system graphics.cfg if no
+% driver is specified.
+% \usepackage[dvips]{graphicx}
+% declare the path(s) where your graphic files are
+% \graphicspath{{../eps/}}
+% and their extensions so you won't have to specify these with
+% every instance of \includegraphics
+% \DeclareGraphicsExtensions{.eps}
+\fi
+% graphicx was written by David Carlisle and Sebastian Rahtz. It is
+% required if you want graphics, photos, etc. graphicx.sty is already
+% installed on most LaTeX systems. The latest version and documentation
+% can be obtained at: 
+% http://www.ctan.org/pkg/graphicx
+% Another good source of documentation is "Using Imported Graphics in
+% LaTeX2e" by Keith Reckdahl which can be found at:
+% http://www.ctan.org/pkg/epslatex
+%
+% latex, and pdflatex in dvi mode, support graphics in encapsulated
+% postscript (.eps) format. pdflatex in pdf mode supports graphics
+% in .pdf, .jpeg, .png and .mps (metapost) formats. Users should ensure
+% that all non-photo figures use a vector format (.eps, .pdf, .mps) and
+% not a bitmapped formats (.jpeg, .png). The IEEE frowns on bitmapped formats
+% which can result in "jaggedy"/blurry rendering of lines and letters as
+% well as large increases in file sizes.
+%
+% You can find documentation about the pdfTeX application at:
+% http://www.tug.org/applications/pdftex
+
+
+
+
+
+
+% *** MATH PACKAGES ***
+%
+%\usepackage{amsmath}
+% A popular package from the American Mathematical Society that provides
+% many useful and powerful commands for dealing with mathematics.
+%
+% Note that the amsmath package sets \interdisplaylinepenalty to 10000
+% thus preventing page breaks from occurring within multiline equations. Use:
+%\interdisplaylinepenalty=2500
+% after loading amsmath to restore such page breaks as IEEEtran.cls normally
+% does. amsmath.sty is already installed on most LaTeX systems. The latest
+% version and documentation can be obtained at:
+% http://www.ctan.org/pkg/amsmath
+
+
+
+
+
+% *** SPECIALIZED LIST PACKAGES ***
+%
+%\usepackage{algorithmic}
+% algorithmic.sty was written by Peter Williams and Rogerio Brito.
+% This package provides an algorithmic environment fo describing algorithms.
+% You can use the algorithmic environment in-text or within a figure
+% environment to provide for a floating algorithm. Do NOT use the algorithm
+% floating environment provided by algorithm.sty (by the same authors) or
+% algorithm2e.sty (by Christophe Fiorio) as the IEEE does not use dedicated
+% algorithm float types and packages that provide these will not provide
+% correct IEEE style captions. The latest version and documentation of
+% algorithmic.sty can be obtained at:
+% http://www.ctan.org/pkg/algorithms
+% Also of interest may be the (relatively newer and more customizable)
+% algorithmicx.sty package by Szasz Janos:
+% http://www.ctan.org/pkg/algorithmicx
+
+
+
+
+% *** ALIGNMENT PACKAGES ***
+%
+%\usepackage{array}
+% Frank Mittelbach's and David Carlisle's array.sty patches and improves
+% the standard LaTeX2e array and tabular environments to provide better
+% appearance and additional user controls. As the default LaTeX2e table
+% generation code is lacking to the point of almost being broken with
+% respect to the quality of the end results, all users are strongly
+% advised to use an enhanced (at the very least that provided by array.sty)
+% set of table tools. array.sty is already installed on most systems. The
+% latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/array
+
+
+% IEEEtran contains the IEEEeqnarray family of commands that can be used to
+% generate multiline equations as well as matrices, tables, etc., of high
+% quality.
+
+
+
+
+% *** SUBFIGURE PACKAGES ***
+%\ifCLASSOPTIONcompsoc
+%  \usepackage[caption=false,font=footnotesize,labelfont=sf,textfont=sf]{subfig}
+%\else
+%  \usepackage[caption=false,font=footnotesize]{subfig}
+%\fi
+% subfig.sty, written by Steven Douglas Cochran, is the modern replacement
+% for subfigure.sty, the latter of which is no longer maintained and is
+% incompatible with some LaTeX packages including fixltx2e. However,
+% subfig.sty requires and automatically loads Axel Sommerfeldt's caption.sty
+% which will override IEEEtran.cls' handling of captions and this will result
+% in non-IEEE style figure/table captions. To prevent this problem, be sure
+% and invoke subfig.sty's "caption=false" package option (available since
+% subfig.sty version 1.3, 2005/06/28) as this is will preserve IEEEtran.cls
+% handling of captions.
+% Note that the Computer Society format requires a sans serif font rather
+% than the serif font used in traditional IEEE formatting and thus the need
+% to invoke different subfig.sty package options depending on whether
+% compsoc mode has been enabled.
+%
+% The latest version and documentation of subfig.sty can be obtained at:
+% http://www.ctan.org/pkg/subfig
+
+
+
+
+% *** FLOAT PACKAGES ***
+%
+%\usepackage{fixltx2e}
+% fixltx2e, the successor to the earlier fix2col.sty, was written by
+% Frank Mittelbach and David Carlisle. This package corrects a few problems
+% in the LaTeX2e kernel, the most notable of which is that in current
+% LaTeX2e releases, the ordering of single and double column floats is not
+% guaranteed to be preserved. Thus, an unpatched LaTeX2e can allow a
+% single column figure to be placed prior to an earlier double column
+% figure.
+% Be aware that LaTeX2e kernels dated 2015 and later have fixltx2e.sty's
+% corrections already built into the system in which case a warning will
+% be issued if an attempt is made to load fixltx2e.sty as it is no longer
+% needed.
+% The latest version and documentation can be found at:
+% http://www.ctan.org/pkg/fixltx2e
+
+
+%\usepackage{stfloats}
+% stfloats.sty was written by Sigitas Tolusis. This package gives LaTeX2e
+% the ability to do double column floats at the bottom of the page as well
+% as the top. (e.g., "\begin{figure*}[!b]" is not normally possible in
+	% LaTeX2e). It also provides a command:
+	%\fnbelowfloat
+	% to enable the placement of footnotes below bottom floats (the standard
+	% LaTeX2e kernel puts them above bottom floats). This is an invasive package
+	% which rewrites many portions of the LaTeX2e float routines. It may not work
+	% with other packages that modify the LaTeX2e float routines. The latest
+	% version and documentation can be obtained at:
+	% http://www.ctan.org/pkg/stfloats
+	% Do not use the stfloats baselinefloat ability as the IEEE does not allow
+	% \baselineskip to stretch. Authors submitting work to the IEEE should note
+	% that the IEEE rarely uses double column equations and that authors should try
+	% to avoid such use. Do not be tempted to use the cuted.sty or midfloat.sty
+	% packages (also by Sigitas Tolusis) as the IEEE does not format its papers in
+	% such ways.
+	% Do not attempt to use stfloats with fixltx2e as they are incompatible.
+	% Instead, use Morten Hogholm'a dblfloatfix which combines the features
+	% of both fixltx2e and stfloats:
+	%
+	% \usepackage{dblfloatfix}
+	% The latest version can be found at:
+	% http://www.ctan.org/pkg/dblfloatfix
+	
+	
+	
+	
+	%\ifCLASSOPTIONcaptionsoff
+	%  \usepackage[nomarkers]{endfloat}
+	% \let\MYoriglatexcaption\caption
+	% \renewcommand{\caption}[2][\relax]{\MYoriglatexcaption[#2]{#2}}
+	%\fi
+	% endfloat.sty was written by James Darrell McCauley, Jeff Goldberg and 
+	% Axel Sommerfeldt. This package may be useful when used in conjunction with 
+	% IEEEtran.cls'  captionsoff option. Some IEEE journals/societies require that
+	% submissions have lists of figures/tables at the end of the paper and that
+	% figures/tables without any captions are placed on a page by themselves at
+	% the end of the document. If needed, the draftcls IEEEtran class option or
+	% \CLASSINPUTbaselinestretch interface can be used to increase the line
+	% spacing as well. Be sure and use the nomarkers option of endfloat to
+	% prevent endfloat from "marking" where the figures would have been placed
+	% in the text. The two hack lines of code above are a slight modification of
+	% that suggested by in the endfloat docs (section 8.4.1) to ensure that
+	% the full captions always appear in the list of figures/tables - even if
+	% the user used the short optional argument of \caption[]{}.
+	% IEEE papers do not typically make use of \caption[]'s optional argument,
+	% so this should not be an issue. A similar trick can be used to disable
+	% captions of packages such as subfig.sty that lack options to turn off
+	% the subcaptions:
+	% For subfig.sty:
+	% \let\MYorigsubfloat\subfloat
+	% \renewcommand{\subfloat}[2][\relax]{\MYorigsubfloat[]{#2}}
+	% However, the above trick will not work if both optional arguments of
+	% the \subfloat command are used. Furthermore, there needs to be a
+	% description of each subfigure *somewhere* and endfloat does not add
+	% subfigure captions to its list of figures. Thus, the best approach is to
+	% avoid the use of subfigure captions (many IEEE journals avoid them anyway)
+	% and instead reference/explain all the subfigures within the main caption.
+	% The latest version of endfloat.sty and its documentation can obtained at:
+	% http://www.ctan.org/pkg/endfloat
+	%
+	% The IEEEtran \ifCLASSOPTIONcaptionsoff conditional can also be used
+	% later in the document, say, to conditionally put the References on a 
+	% page by themselves.
+	
+	
+	
+	
+	% *** PDF, URL AND HYPERLINK PACKAGES ***
+	%
+	%\usepackage{url}
+	% url.sty was written by Donald Arseneau. It provides better support for
+	% handling and breaking URLs. url.sty is already installed on most LaTeX
+	% systems. The latest version and documentation can be obtained at:
+	% http://www.ctan.org/pkg/url
+	% Basically, \url{my_url_here}.
+	
+	
+	
+	
+	
+	% *** Do not adjust lengths that control margins, column widths, etc. ***
+	% *** Do not use packages that alter fonts (such as pslatex).         ***
+	% There should be no need to do such things with IEEEtran.cls V1.6 and later.
+	% (Unless specifically asked to do so by the journal or conference you plan
+	% to submit to, of course. )
+	
+	
+	% correct bad hyphenation here
+	\hyphenation{op-tical net-works semi-conduc-tor}
+	\usepackage{xcolor}
+	\usepackage{amsfonts}
+	\usepackage{mathrsfs}
+	\usepackage{amsfonts}
+	\usepackage{amssymb}
+	\usepackage{graphicx}
+	\usepackage{epsfig}
+	\usepackage{epstopdf}
+	\usepackage{psfrag}
+	\usepackage{mathtools}
+	\usepackage{array}
+	\usepackage{subfigure}
+	\usepackage{float}
+	\usepackage{cite,graphicx,amsmath,amssymb,color}
+	\usepackage{stmaryrd}
+	\usepackage{multirow}
+	\usepackage{subfig}
+	\usepackage{graphicx,times,amsmath} % Add all your packages here
+	\usepackage{enumerate}
+	\usepackage{makecell}
+	
+	\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+	\usepackage{lettrine}
+	\usepackage{tabu}
+	\usepackage{booktabs}
+	\usepackage{color}
+	\usepackage{bm}
+    % XeLaTeX only (Chinese draft notes in the body). Under XeLaTeX the Times fonts of IEEEtran are not available
+    % and the text falls back to Latin Modern, which changes every line and page break. Compile with pdfLaTeX to
+    % get the IEEE fonts; the float positions of Sec. 5 are tuned for that build (scripts/paper_layout).
+    \usepackage{iftex}
+    \ifPDFTeX\else
+    \usepackage{fontspec}
+    \usepackage{xeCJK}
+    \setCJKmainfont{Noto Sans CJK SC}
+    \fi
+
+	
+	\begin{document}
+		\bibliographystyle{IEEEtran}
+		%
+		% paper title
+		% Titles are generally capitalized except for words such as a, an, and, as,
+		% at, but, by, for, in, nor, of, on, or, the, to and up, which are usually
+		% not capitalized unless they are the first or last word of the title.
+		% Linebreaks \\ can be used within to get better formatting as desired.
+		% Do not put math or special symbols in the title.
+		\title{IMU-HOI++}
+		%
+		%
+		% author names and IEEE memberships
+		% note positions of commas and nonbreaking spaces ( ~ ) LaTeX will not break
+		% a structure at a ~ so this keeps an author's name from being broken across
+		% two lines.
+		% use \thanks{} to gain access to the first footnote area
+		% a separate \thanks must be used for each paragraph as LaTeX2e's \thanks
+		% was not built to handle multiple paragraphs
+		%
+		%
+		%\IEEEcompsocitemizethanks is a special \thanks that produces the bulleted
+		% lists the Computer Society journals use for "first footnote" author
+		% affiliations. Use \IEEEcompsocthanksitem which works much like \item
+		% for each affiliation group. When not in compsoc mode,
+		% \IEEEcompsocitemizethanks becomes like \thanks and
+		% \IEEEcompsocthanksitem becomes a line break with idention. This
+		% facilitates dual compilation, although admittedly the differences in the
+		% desired content of \author between the different types of papers makes a
+		% one-size-fits-all approach a daunting prospect. For instance, compsoc 
+		% journal papers have the author affiliations above the "Manuscript
+		% received ..."  text while in non-compsoc journals this is reversed. Sigh.
+		
+		\author{XXXXXXX,~\IEEEmembership{Graduate Student Member,~IEEE,}
+                
+			
+			% <-this % stops a space
+			\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem The work was supported by the National Natural Science Foundation of China under Grant 62273229.
+				\IEEEcompsocthanksitem XXXX are with the Department
+				of Electrical and Computer Engineering, Shanghai Jiao Tong University, Shanghai, China. \protect
+				% note need leading \protect in front of \\ to get a newline within \thanks as
+				% \\ is fragile and will error, could use \hfil\break instead.
+				E-mail: {XXXXX}@sjtu.edu.cn.  
+			\IEEEcompsocthanksitem The corresponding author is XXXX.}% <-this % stops an unwanted space
+			\thanks{Manuscript received XX, 2023; revised XXX, 2024.}
+   }
+		
+		% note the % following the last \IEEEmembership and also \thanks - 
+		% these prevent an unwanted space from occurring between the last author name
+		% and the end of the author line. i.e., if you had this:
+		% 
+		% \author{....lastname \thanks{...} \thanks{...} }
+		%                     ^------------^------------^----Do not want these spaces!
+		%
+		% a space would be appended to the last name and could cause every name on that
+		% line to be shifted left slightly. This is one of those "LaTeX things". For
+		% instance, "\textbf{A} \textbf{B}" will typeset as "A B" not "AB". To get
+		% "AB" then you have to do: "\textbf{A}\textbf{B}"
+		% \thanks is no different in this regard, so shield the last } of each \thanks
+	% that ends a line with a % and do not let a space in before the next \thanks.
+	% Spaces after \IEEEmembership other than the last one are OK (and needed) as
+	% you are supposed to have spaces between the names. For what it is worth,
+	% this is a minor point as most people would not even notice if the said evil
+	% space somehow managed to creep in.
+	
+	
+	
+	% The paper headers
+	\markboth{Journal of \LaTeX\ Class Files,~Vol.~14, No.~8, August~2015}%
+	{Shell \MakeLowercase{\textit{et al.}}: Bare Demo of IEEEtran.cls for Computer Society Journals}
+	% The only time the second header will appear is for the odd numbered pages
+	% after the title page when using the twoside option.
+	% 
+	% *** Note that you probably will NOT want to include the author's ***
+	% *** name in the headers of peer review papers.                   ***
+	% You can use \ifCLASSOPTIONpeerreview for conditional compilation here if
+	% you desire.
+	
+	
+	
+	% The publisher's ID mark at the bottom of the page is less important with
+	% Computer Society journal papers as those publications place the marks
+	% outside of the main text columns and, therefore, unlike regular IEEE
+	% journals, the available text space is not reduced by their presence.
+	% If you want to put a publisher's ID mark on the page you can do it like
+	% this:
+	%\IEEEpubid{0000--0000/00\$00.00~\copyright~2015 IEEE}
+	% or like this to get the Computer Society new two part style.
+	%\IEEEpubid{\makebox[\columnwidth]{\hfill 0000--0000/00/\$00.00~\copyright~2015 IEEE}%
+		%\hspace{\columnsep}\makebox[\columnwidth]{Published by the IEEE Computer Society\hfill}}
+	% Remember, if you use this you must call \IEEEpubidadjcol in the second
+	% column for its text to clear the IEEEpubid mark (Computer Society jorunal
+	% papers don't need this extra clearance.)
+	
+	
+	
+	% use for special paper notices
+	%\IEEEspecialpapernotice{(Invited Paper)}
+	
+	
+	
+	% for Computer Society papers, we must declare the abstract and index terms
+	% PRIOR to the title within the \IEEEtitleabstractindextext IEEEtran
+	% command as these need to go into the title area created by \maketitle.
+	% As a general rule, do not put math, special symbols or citations
+	% in the abstract or keywords.
+	\IEEEtitleabstractindextext{%
+		\begin{abstract}
+			Estim.
+		\end{abstract}
+		
+		% Note that keywords are not normally used for peerreview papers.
+		\begin{IEEEkeywords}
+			Wearable sensors, activity segmentation and recognition, contrastive learning, optimal transport theory, weakly supervised learning.
+	\end{IEEEkeywords}}
+	
+	
+	% make the title area
+	\maketitle
+	
+	
+	% To allow for easy dual compilation without having to reenter the
+	% abstract/keywords data, the \IEEEtitleabstractindextext text will
+	% not be used in maketitle, but will appear (i.e., to be "transported")
+	% here as \IEEEdisplaynontitleabstractindextext when the compsoc 
+	% or transmag modes are not selected <OR> if conference mode is selected 
+	% - because all conference papers position the abstract like regular
+	% papers do.
+	\IEEEdisplaynontitleabstractindextext
+	% \IEEEdisplaynontitleabstractindextext has no effect when using
+	% compsoc or transmag under a non-conference mode.
+	
+	
+	
+	% For peer review papers, you can put extra information on the cover
+	% page as needed:
+	% \ifCLASSOPTIONpeerreview
+	% \begin{center} \bfseries EDICS Category: 3-BBND \end{center}
+	% \fi
+	%
+	% For peerreview papers, this IEEEtran command inserts a page break and
+	% creates the second title. It will be ignored for other modes.
+	\IEEEpeerreviewmaketitle
+	
+	
+	
+	%\IEEEraisesectionheading{\section{Introduction}\label{sec:introduction}}
+\section{Introduction}
+	
+\IEEEPARstart{I}{n} recent years, 
+
+% In summary, the main contributions of this article are fourfold:
+% \begin{itemize}
+% \item We propose IMU-HOI++, a purely inertial framework for coherent human–object interaction motion capture, which jointly estimates full-body human motion, 6-DoF object trajectories, and interaction states from sparse body- and object-mounted IMUs.
+
+% \item We develop a contact-conscious inertial fusion architecture that integrates human kinematics, object inertial dynamics, and hand–object contact reasoning, improving long-horizon object tracking and preserving coherent human–object motion under sparse sensing.
+
+% \item Beyond the preliminary IMU-HOI framework, IMU-HOI++ introduces a pose-prior-guided contact estimation strategy that exploits reconstructed human motion as an implicit semantic cue for interaction transitions, enabling more reliable contact estimation and object-motion recovery.
+
+% \item We further introduce training-only object-mesh supervision and comprehensive experimental analyses. The proposed supervision enhances geometry-aware interaction modeling without requiring object meshes at inference time, while extensive ablations and representation analyses validate the effectiveness of the new extensions.
+% \end{itemize}
+
+In summary, this article substantially extends our preliminary IMU-HOI framework into IMU-HOI++, with four major contributions:
+
+\begin{itemize}
+\item We present IMU-HOI++, a purely inertial framework for coherent human--object interaction motion capture, jointly recovering full-body human motion, object trajectories, and interaction states from sparse body- and object-mounted IMUs. Operating online with a bounded 0.33\,s lookahead and remaining mesh-free in both training and inference, IMU-HOI++ stays accurate and stable throughout minute-long interactions on which the preliminary IMU-HOI collapses, and its interaction modules plug into existing sparse-IMU mocap backbones, extending them from isolated humans to full human--object interaction.
+
+\item We introduce pose-prior-guided contact estimation, which turns the reconstructed full-body motion into a cue for hand--object interaction. By factorizing contact through object motion and reasoning over full-body pose dynamics, palm kinematics, and rotation-invariant hand--object coupling cues, it delivers clean, decisive contact transitions and the best contact F1 on all five benchmarks.
+
+\item We develop closed-loop object translation for long-horizon robustness. Per-hand FK experts track evolving grasps using closed-loop object-state feedback and forearm--object relative rotations, while a learned gate guided by a contact-derived physical prior, together with an IMU-certified stationarity gate and a bimanual-closure candidate, binds the object to the hands while held and to its resting pose once released, suppressing dead-reckoning drift.
+
+\item We significantly expand the evaluation with HODome and PAHOI, stronger baselines, comprehensive ablations, representation analyses, and long-horizon robustness studies. IMU-HOI++ achieves the lowest hand--object and root-translation errors on all five benchmarks, and reduces the object and hand--object errors of the preliminary version by 69.0\% and 76.1\% on average.
+\end{itemize}
+	
+\section{Related Work}
+
+
+
+Additionally, recent studies further emphasize the integration of scene context and historical motion to produce plausible human motion~\cite{xuan2023narrator, lou2024multimodal}. 
+	
+\section{Preliminaries}
+\label{sec:prelim}
+
+We formulate sparse-IMU human--object interaction (HOI) capture and summarize the online architecture and human-pose backbone shared with our preliminary framework, IMU-HOI~\cite{imuhoi2026}. Section~\ref{sec:formulation} defines the sensor inputs, outputs, and online protocol, and Section~\ref{sec:hp} describes the human-pose module.
+
+\subsection{Problem Formulation and System Overview}
+\label{sec:formulation}
+
+\noindent\textbf{Inputs and outputs.}
+At frame $t$ ($\Delta t=1/30$\,s), the system receives six body-worn IMU measurements on the pelvis, lower legs, head, and forearms, $\mathbf X^{\mathrm{hum}}_t\in\mathbb R^{6\times 9}$, each stacking free acceleration and continuous 6D orientation relative to the pelvis sensor following DynaIP~\cite{zhang2024dynamic}. Let $\phi_{\mathrm{6D}}:\mathrm{SO}(3)\to\mathbb R^6$ denote the 6D rotation representation. An object-mounted IMU provides world-frame free acceleration $\mathbf a_O(t)\in\mathbb R^3$ and orientation $R_O(t)\in\mathrm{SO}(3)$, while $R_{F,s}(t)\in\mathrm{SO}(3)$ and $\mathbf a_{F,s}(t)\in\mathbb R^3$ denote the world-frame orientation and acceleration of the forearm IMU for hand $s\in\{L,R\}$. Starting from an initial state $\mathcal S_0$ (initial body pose, root and object positions, and recurrent velocity/contact states) and without any object mesh or shape prior, the system outputs the SMPL body pose $\hat\theta_t$~\cite{Loper_Mahmood_Romero_Pons-Moll_Black_2015}, root translation $\hat{\mathbf r}_t$, object position $\hat{\mathbf p}_O(t)$ (forming the 6-DoF object pose with $R_O(t)$), object-motion probability $p_{m,t}$, and per-hand contact probabilities $p_{L,t}$ and $p_{R,t}$.
+
+\noindent\textbf{Palm anchors and relative rotation.}
+Hand--object coupling is anchored at the palm point $\hat{\mathbf h}_s(t)$, placed at the base of the middle finger on the kinematic tree. Because wrist articulation is unmodeled, $\hat{\mathbf h}_s(t)$ moves rigidly with the forearm segment. Both interaction modules exploit the forearm-to-object relative rotation,
+\begin{equation}
+B_s(t)=R_O(t)^{\top}R_{F,s}(t),
+\label{eq:relrot}
+\end{equation}
+which is directly observable from the IMUs, invariant to global scene rotation, and nearly constant under a rigid grasp.
+
+\noindent\textbf{Bounded-latency online protocol.}
+Each frame $t\ge W$ is estimated from a sliding buffer $[t-W+1,\,t+D]$ comprising $W=60$ causal frames and $D=10$ lookahead frames (0.33\,s latency at 30\,fps; $W+D=70$ frames in total). Outputs emitted prior to $t$ form the \emph{published stream}. Every sliding window re-initializes all recurrent states from the published stream, so temporal context beyond $W$ frames propagates exclusively through published states (Section~\ref{sec:online}).
+
+\noindent\textbf{Pipeline architecture.}
+Fig.~\ref{fig:pipeline} illustrates the three-module cascade. Whereas IMU-HOI~\cite{imuhoi2026} estimated velocity and contact prior to human pose without body kinematics, IMU-HOI++ orders the modules as human pose (HP) $\to$ velocity--contact (VC) $\to$ object translation (OT). HP reconstructs the unrefined body motion from $\mathbf X^{\mathrm{hum}}_t$. Conditioned on the HP output and all IMUs, VC predicts the object velocity $\hat{\mathbf v}_O(t)$, wrist velocities $\hat{\mathbf v}_{H,s}(t)$, object-motion probability $p_{m,t}$, and hand-contact probabilities $p_{s,t}$. OT fuses palm kinematics, object-IMU dynamics, and VC predictions into an internal closed-loop object state $\hat{\mathbf p}^{\mathrm{cl}}_O(t)$ that feeds back across frames, and finally refines the human pose, root, and output object trajectory $\hat{\mathbf p}_O(t)$.
+
+\begin{figure*}[t]
+\centering
+\fbox{\parbox[c][4.2cm][c]{0.95\textwidth}{\centering Pipeline figure of IMU-HOI++ (placeholder).}}
+\caption{Overview of IMU-HOI++. HP reconstructs the body pose, root translation, and palm anchors from six body IMUs. Conditioned on the HP output, VC predicts object and wrist velocities, the object-motion probability $p_{m,t}$, and motion-conditioned hand-contact probabilities $p_{L,t}$ and $p_{R,t}$, with training-only endpoint and anticipation heads shaping the interaction pose features $\mathbf b_t$. OT combines adaptive expert fusion (per-hand FK experts and a learned four-way gate guided by a contact-derived physical prior) with closed-loop object-state modelling (state feedback, forearm--object rotation, IMU stationarity override, bimanual closure, and $\alpha$--$\beta$ grasp tracking), followed by a refinement head for the final human and object outputs. All modules operate online over a sliding window with a $D=10$-frame lookahead.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Human Pose Estimation Backbone}
+\label{sec:hp}
+
+HP retains the regional recurrent backbone of IMU-HOI~\cite{imuhoi2026} built upon DynaIP~\cite{zhang2024dynamic}. A global recurrent network summarizes $\mathbf X^{\mathrm{hum}}_t$, after which three dedicated SubPosers (lower limbs, trunk, and upper limbs) predict regional sensor-joint velocities and 10 reduced global joint rotations. Combining these 10 rotations with the six measured sensor orientations and identity local rotations at unmodeled leaf joints yields the unrefined pose $\hat\theta^{\mathrm{HP}}_t$, from which SMPL forward kinematics produces joint positions and palm anchors $\hat{\mathbf h}_s(t)$. Root translation follows TransPose~\cite{yi2021transpose}: a foot-contact branch derives support-foot kinematic velocity, while a trunk branch regresses velocity from trunk-joint motion and pelvis/head IMUs; foot-contact confidence blends both branches before integration under a floor constraint to obtain $\hat{\mathbf r}^{\mathrm{HP}}_t$.
+
+While preserving this architecture, IMU-HOI++ modifies its training protocol, output anchor, and filtering. First, HP is trained once on human motion and kept frozen, whereas IMU-HOI co-fine-tunes HP with the object branch; freezing prevents object-gradient interference while allowing VC and OT to adapt to HP's output distribution (Section~\ref{sec:schedule}). Second, HP exposes palm anchors $\hat{\mathbf h}_s(t)$ rather than wrists downstream to better approximate grasp locations. Third, within each window, HP applies a centered 15-frame, second-order Savitzky--Golay filter to predicted reduced rotations and FK sensor orientations (in 6D space followed by Gram--Schmidt orthogonalization) and to the fused root velocity; for frame $t$, the support $[t-7,\,t+7]$ lies inside the $D=10$ lookahead and incurs zero additional latency. Because VC and OT depend on HP solely through SMPL joint rotations and root translation, any sparse-IMU pose estimator outputting these two quantities can serve as a drop-in replacement (Table~\ref{tab:plug_backbone}).
+
+\section{Method}
+\label{sec:method}
+
+Because sparse IMUs provide no direct position measurements, object translation exhibits regime-dependent observability: during manipulation, hand contact kinematically couples the object to the articulated body, whereas during free motion or rest, translation can only be propagated from noisy object-IMU signals and rapidly accumulates drift. Sustaining accuracy over minute-long interactions therefore requires (i)~identifying precisely when and through which hand contact drives the object, and (ii)~maintaining a persistent, drift-bounded object state across alternating grasp and rest phases. IMU-HOI++ addresses the first requirement via pose-prior-guided contact estimation (Section~\ref{sec:vc}), which exploits pre-grasp reaching and post-grasp releasing cues in full-body kinematics alongside object-motion factorization, and the second via closed-loop object translation (Section~\ref{sec:ot}), which couples per-hand expert fusion with persistent object-state modelling. Section~\ref{sec:training} details staged training and bounded-latency online inference.
+
+\subsection{Pose-Prior-Guided Contact Estimation}
+\label{sec:vc}
+
+VC retains the two inertial velocity regressors of IMU-HOI~\cite{imuhoi2026}---each a two-layer unidirectional LSTM (128 hidden units) initialized from window-start velocities---to predict wrist velocities $\hat{\mathbf v}_{H,s}(t)$ from $\mathbf X^{\mathrm{hum}}_t$ and object velocity $\hat{\mathbf v}_O(t)$ from the object IMU. Whereas IMU-HOI predicted hand contact from inertial signals and regressed velocities alone, IMU-HOI++ redesigns the contact branch around two physical principles:
+(i)~for object translation, hand contact is consequential only while moving the object; and
+(ii)~pre-grasp reaching and post-grasp releasing appear in full-body kinematics before object motion starts and after it ceases, when the object IMU registers no change.
+Principle~(i) governs the output factorization (Section~\ref{sec:vc_fact}), while principle~(ii) motivates the pose-conditioned interaction prior (Section~\ref{sec:vc_pose}).
+
+\subsubsection{Motion-Conditioned Contact Factorization}
+\label{sec:vc_fact}
+
+Let $m_t\in\{0,1\}$ denote whether the object moves at frame $t$, and let $c_{s,t}\in\{0,1\}$ denote active contact of hand $s$. Consistent with principle~(i), $c_{s,t}=1$ is assigned only on moving frames where palm $s$ lies near the object and co-moves with it (Section~\ref{sec:exp_data}). VC accordingly factorizes marginal hand contact through object motion:
+\begin{equation}
+p_{s,t}=P(c_{s,t}=1)=p_{m,t}\,p_{s\mid m,t},
+\label{eq:vc_factor}
+\end{equation}
+with $p_{m,t}=P(m_t=1)$ and $p_{s\mid m,t}=P(c_{s,t}=1\mid m_t=1)$. An object-motion network (a 64-unit bidirectional LSTM over the active window) ingests the two forearm IMUs, the object IMU, short-window object-IMU statistics, and the interaction pose features $\mathbf b_t$ (Section~\ref{sec:vc_pose}) to predict $p_{m,t}$. A hand-contact network (a 64-unit unidirectional LSTM) conditions on the same IMUs and $\mathbf b_t$, regressed velocities $(\hat{\mathbf v}_{H,s},\hat{\mathbf v}_O)$, palm velocities and accelerations, and rotation-invariant relative coupling statistics---including the angular speed of $B_s(t)$ in~\eqref{eq:relrot} (near zero under a rigid grasp) and the inter-palm distance (nearly constant during bimanual holds)---to predict $p_{L\mid m,t}$ and $p_{R\mid m,t}$. All short-window statistics terminate within the $D$-frame lookahead, and both LSTMs initialize hidden states from the window-start contact state (ground truth during training; published $(p_L,p_R,p_m)$ online).
+
+This factorization aligns each sub-problem with its primary source of observability. Because the object IMU directly senses rigid-body motion and~\eqref{eq:vc_factor} enforces $p_{s,t}\le p_{m,t}$, stationarity immediately suppresses false-positive contact on both hands, leaving the hand-contact network to disambiguate active manipulation only when motion occurs. Moreover, $(p_{L,t},p_{R,t},p_{m,t})$ directly parameterizes the downstream fusion prior (Section~\ref{sec:ot_fusion}).
+
+Ground-truth motion labels $m_t$ are derived from the 6\,Hz zero-phase low-pass filtered object pose: $m_t=1$ if the object translates by more than 1\,cm or rotates by more than $3^\circ$ across $[t-5,\,t+5]$, with active runs shorter than 15 frames discarded. Supervision jointly targets both factors and their product:
+\begin{multline}
+\mathcal L_{\mathrm{con}}=\mathrm{BCE}(p_m,m)+\frac{\lambda_{\mathrm{mar}}}{2}\sum_{s}\mathrm{BCE}(p_s,c_s)\\
++\frac{\sum_{t,s}m_t\,w_{s,t}\,\mathrm{BCE}\big(p_{s\mid m,t},\,c_{s,t}\big)}{\sum_{t,s}m_t\,w_{s,t}},
+\label{eq:vc_con}
+\end{multline}
+where $\mathrm{BCE}$ is frame-averaged binary cross-entropy and $\lambda_{\mathrm{mar}}=0.5$ calibrates the marginal product~\eqref{eq:vc_factor}. The conditional term is evaluated on moving frames ($m_t=1$) with sample weights $w_{s,t}=1$ for positives, $2$ for single-hand negatives, and $4$ for hard negatives---moving frames where neither hand contacts the object, on which $p_{m,t}$ cannot suppress false positives and rejection relies solely on $p_{s\mid m,t}$.
+
+\subsubsection{Pose-Conditioned Interaction Prior}
+\label{sec:vc_pose}
+
+To capture kinematic cues preceding motion onset and following release, VC encodes the reconstructed body from HP by partitioning the skeleton into five anatomical groups: each arm (collar, shoulder, elbow, wrist, and palm), the torso (pelvis, three spine joints, neck, and head), and each leg (hip, knee, ankle, and foot). Each group stacks 6D global joint rotations, root-relative backward-difference joint velocities and accelerations (smoothed by a causal 5-frame moving average), and root velocity. Expressing all quantities in the pelvis yaw-aligned heading frame ensures invariance to global walking direction and prevents trajectory memorization, while per-group, per-modality layer normalization prevents high-magnitude accelerations from dominating feature statistics. Five 64-unit GRUs encode the anatomical groups, followed by a 128-unit bidirectional GRU over the window that produces interaction pose features $\mathbf b_t\in\mathbb R^{128}$ for both contact networks.
+
+\noindent\textbf{Training-only transition regularizers.}
+When simply concatenated with strong inertial signals, pose features risk being ignored. Two auxiliary heads therefore operate on $\mathbf b_t$ alone during training:
+\begin{enumerate}
+\item \emph{Endpoint head:} A GRU predicts six boundary heatmaps $\hat{\mathbf e}_t\in[0,1]^6$ marking segment starts and ends for left-hand contact, right-hand contact, and object motion. It is supervised by: (a)~a focal loss~\cite{lin2017focal} $\mathcal L_{\mathrm{end}}$ ($\alpha_{\mathrm{fl}}=0.25$, $\gamma=2$) against Gaussian targets ($\sigma=2$ frames) centered at true transitions; (b)~a soft ordering penalty $\mathcal L_{\mathrm{ord}}=\mathrm{ReLU}(\bar t_{\mathrm{start}}-\bar t_{\mathrm{end}})$ on expected transition times $\bar t=\sum_t t\,\hat e_t/\sum_t\hat e_t$ over channels where both start and end heatmaps carry mass ($>10^{-3}$); and (c)~an endpoint-to-frame consistency loss $\mathcal L_{\mathrm{ec}}$ that decodes contact states via
+\begin{equation}
+\kappa_t=\kappa_{t-1}\big(1-\hat e^{\mathrm{end}}_{t-1}\big)+(1-\kappa_{t-1})\,\hat e^{\mathrm{start}}_t
+\label{eq:ec_rec}
+\end{equation}
+from the window-start contact state and computes cross-entropy against detached frame predictions $(p_{L,t},p_{R,t},p_{m,t})$, updating the endpoint head and pose encoders without perturbing the contact networks.
+\item \emph{Anticipation head:} A two-layer MLP predicts for each of the six channels whether a transition occurs within the next $k=15$ frames, supervised by a focal loss $\mathcal L_{\mathrm{ant}}$ on frames whose $k$-frame horizon lies inside the window.
+\end{enumerate}
+Both heads serve strictly as training-time regularizers to structure $\mathbf b_t$ around interaction transitions and are omitted at inference, incurring zero runtime overhead.
+
+\subsection{Closed-Loop Object Translation}
+\label{sec:ot}
+
+Under a quasi-rigid grasp, the object-frame offset $\mathbf d_s$ from hand $s$ to the object center remains constant~\cite{imuhoi2026}:
+\begin{equation}
+\mathbf p_O(t)=\mathbf h_s(t)+R_O(t)\,\mathbf d_s .
+\label{eq:quasirigid}
+\end{equation}
+In the absence of an object mesh, $\mathbf d_s\approx\hat{\mathbf u}_s(t)\hat\ell_s(t)$ is regressed as a unit direction $\hat{\mathbf u}_s(t)$ and reach length $\hat\ell_s(t)$ in the object frame. Over minute-long sequences, however, an object alternates among resting, unimanual carrying, and bimanual manipulation. In IMU-HOI, offset predictors operate open-loop without observing the fused trajectory, stationary objects are propagated solely by velocity integration, bimanual holds split into two uncoordinated kinematic candidates, and a three-way gate weights candidates from the contact prior and object IMU alone.
+
+IMU-HOI++ retains the quasi-rigid candidate formulation (Section~\ref{sec:ot_base}) and introduces two complementary mechanisms evaluated in Table~\ref{tab:ablation_heads}: \emph{adaptive expert fusion} (Section~\ref{sec:ot_fusion}), which pairs dedicated per-hand FK experts with a learned four-way gate guided by a VC-derived physical prior, and \emph{object-state modelling} (Section~\ref{sec:ot_state}), which establishes a persistent closed-loop object state with regime-specific anchors for rest and bimanual holds. Section~\ref{sec:ot_publish} details the closed-loop update, human-pose refinement, and training objective.
+
+\subsubsection{Candidate-Based Formulation}
+\label{sec:ot_base}
+
+At frame $t$, OT receives palm anchors $\hat{\mathbf h}_s(t)$, object orientation $R_O(t)$ and acceleration $\mathbf a_O(t)$, VC object velocity $\hat{\mathbf v}_O(t)$ and contact triplet $(p_{L,t},p_{R,t},p_{m,t})$, and the previous internal closed-loop object position $\hat{\mathbf p}^{\mathrm{cl}}_O(t-1)$. Forward kinematics from each palm and inertial velocity integration yield three base candidates:
+\begin{equation}
+\begin{aligned}
+\hat{\mathbf p}^{\mathrm{FK},s}(t)&=\hat{\mathbf h}_s(t)+R_O(t)\,\hat{\mathbf u}_s(t)\,\hat\ell_s(t),\qquad s\in\{L,R\},\\
+\hat{\mathbf p}^{\mathrm I}(t)&=\hat{\mathbf p}^{\mathrm{cl}}_O(t-1)+\hat{\mathbf v}_O(t)\,\Delta t ,
+\end{aligned}
+\label{eq:cand_base}
+\end{equation}
+where $\hat{\mathbf u}_s(t)$ is $\ell_2$-normalized and $\hat\ell_s(t)=\mathrm{softplus}(\cdot)+10^{-4}$. Object-state modelling (Section~\ref{sec:ot_state}) augments these with a resting static anchor $\hat{\mathbf p}^{\mathrm S}(t)=\hat{\mathbf p}^{\mathrm{cl}}_O(t-1)$ and a bimanual-closure candidate $\hat{\mathbf p}^{\mathrm B}(t)$.
+
+At every frame, OT's recurrent heads ingest the object acceleration, orientation, and frame-to-frame rotation increment, $\hat{\mathbf v}_O(t)$, $(p_{L,t},p_{R,t},p_{m,t})$, both palm positions, the two pelvis-relative forearm IMUs, and cross-window reach quantiles $\Lambda\in\mathbb R^6$ (following IMU-HOI~\cite{imuhoi2026}, spatial coordinates are expressed in world-frame meters). Because palm-to-center distance reflects object scale and grasp geometry beyond the current window, $\Lambda$ summarizes the 10\%, 50\%, and 90\% quantiles of $\lVert\hat{\mathbf p}^{\mathrm{cl}}_O(\tau)-\hat{\mathbf h}_s(\tau)\rVert$ over all published frames $\tau$ with $p_{s,\tau}>0.25$ (falling back to the window-start distance when fewer than 10 frames qualify). At the window start $t_0$, each recurrent head initializes its LSTM state via a dedicated MLP from the initial palm-to-object direction and distance, the initial contact state, and $\Lambda$.
+
+\subsubsection{Adaptive Expert Fusion}
+\label{sec:ot_fusion}
+
+Because contact probabilities are themselves uncertain and branch reliability varies across hands, objects, and motion regimes, adaptive expert fusion decouples left- and right-hand grasp memories, refines a VC-derived physical prior through a learned gate, and supervises all branches end-to-end on the fused hand--object relation.
+
+\noindent\textbf{Per-hand FK experts.}
+Three recurrent heads drive fusion without sharing parameters or hidden states: two independent two-layer unidirectional LSTMs (192 hidden units) act as left and right FK experts predicting $(\hat{\mathbf u}_L,\hat\ell_L)$ and $(\hat{\mathbf u}_R,\hat\ell_R)$, while a one-layer LSTM gate head (64 hidden units) predicts four fusion logits $\mathbf g_t\in\mathbb R^4$. Separating the two experts prevents grasp adaptations on one hand from corrupting the recurrent memory of the other.
+
+\noindent\textbf{Physical prior.}
+The motion-conditioned factorization~\eqref{eq:vc_factor} induces a four-way regime prior over $(\hat{\mathbf p}^{\mathrm{FK},L},\hat{\mathbf p}^{\mathrm{FK},R},\hat{\mathbf p}^{\mathrm I},\hat{\mathbf p}^{\mathrm S})$. Recovering conditional hand-contact probabilities from the interface triplet as $\bar p_{s,t}=\mathrm{clip}\big(p_{s,t}/\max(p_{m,t},\epsilon),\,0,\,1\big)$ ($\epsilon=10^{-6}$), we define
+\begin{equation}
+\boldsymbol\pi_t\propto\big[p_{L,t},\ p_{R,t},\ p_{m,t}(1-\bar p_{L,t})(1-\bar p_{R,t}),\ 1-p_{m,t}\big],
+\label{eq:prior}
+\end{equation}
+normalized to unit sum: a held object follows the grasping hand, an unheld moving object follows inertial integration, and a stationary object remains anchored.
+
+\noindent\textbf{Prior-guided gate.}
+The gate head multiplicatively modulates $\boldsymbol\pi_t$ via
+\begin{equation}
+\mathbf w_t=\mathrm{softmax}\Big(\frac{\mathbf g_t+\beta\log\boldsymbol\pi_t}{\tau}\Big),
+\label{eq:gate}
+\end{equation}
+with $\beta=\tau=5$ and $\boldsymbol\pi_t$ clamped below at $10^{-6}$, yielding $w_{t,k}\propto\pi_{t,k}\,e^{g_{t,k}/\tau}$. Replacing IMU-HOI's three-way prior with~\eqref{eq:prior}, this formulation keeps regimes excluded by the physical prior suppressed while allowing $\mathbf g_t$ to redistribute weight among active candidates. Near initialization ($\mathbf g_t\approx\mathbf 0$), fusion tracks $\boldsymbol\pi_t$; during training, the gate learns purely from downstream trajectory losses without direct weight supervision.
+
+\noindent\textbf{Fused hand--object loss.}
+To align expert and gate optimization directly with the evaluation metric, let $\mathcal C_s$ denote the ground-truth contact frames of hand $s$ and $\mathbf h_s(t)$ the ground-truth palms. We minimize
+\begin{equation}
+\mathcal L_{\mathrm{fus},s}=\frac{1}{|\mathcal C_s|}\sum_{t\in\mathcal C_s}\big\lVert\big(\hat{\mathbf p}^{\mathrm{cl}}_O(t)-\hat{\mathbf h}_s(t)\big)-\big(\mathbf p_O(t)-\mathbf h_s(t)\big)\big\rVert,
+\label{eq:hoifused}
+\end{equation}
+propagating gradients through the fused closed-loop state $\hat{\mathbf p}^{\mathrm{cl}}_O(t)$ to both FK experts, the gate, and all state-modelling components below.
+
+\subsubsection{Object-State Modelling}
+\label{sec:ot_state}
+
+Object-state modelling establishes a persistent closed-loop state across frames and supplies regime-specific anchors via five mechanisms: closed-loop state feedback, forearm--object relative rotation cues, an IMU-certified stationarity override, a bimanual-closure branch, and constant-gain grasp tracking.
+
+\noindent\textbf{Closed-loop state feedback.}
+To inform the heads of Section~\ref{sec:ot_fusion} about the evolving fused estimate, let $\mathbf o_s(t)=R_O(t)^{\top}\big(\hat{\mathbf p}^{\mathrm{cl}}_O(t-1)-\hat{\mathbf h}_s(t)\big)$ denote the previous closed-loop object offset from palm $s$ in the current object frame. All three heads receive the feedback vector
+\begin{multline}
+\mathbf z_t=\big[\mathbf o_L(t),\ \mathbf o_R(t),\\
+R_O(t)^{\top}\big(\hat{\mathbf p}^{\mathrm{cl}}_O(t-1)-\hat{\mathbf p}^{\mathrm{cl}}_O(t-2)\big),\ \tilde{\mathbf w}_{t-1}\big],
+\label{eq:feedback}
+\end{multline}
+combining both palm offsets, the last object displacement, and the previous effective fusion weights $\tilde{\mathbf w}_{t-1}$ from~\eqref{eq:fold}. A LayerNorm-equipped two-layer MLP with a zero-initialized output layer maps $\mathbf z_t$ to an additive residual on each head's input, ensuring training begins from the open-loop predictor while enabling each FK expert to remain consistent with---or correct---the fused state.
+
+\noindent\textbf{Forearm--object rotation.}
+Under a firm grasp, both the object-frame offset and $B_s(t)$ in~\eqref{eq:relrot} stay constant, so changes in $B_s$ signal regrasps. For each hand, the heads additionally ingest $\boldsymbol\beta_s(t)\in\mathbb R^{19}$,
+\begin{multline}
+\boldsymbol\beta_s(t)=\big[\phi_{\mathrm{6D}}\big(B_s(t)\big),\ \phi_{\mathrm{6D}}\big(B_s(t-1)^{\top}B_s(t)\big),\\
+\phi_{\mathrm{6D}}\big(B_s(t_0)^{\top}B_s(t)\big),\ \angle\big(B_s(t_0)^{\top}B_s(t)\big)\big],
+\label{eq:beta}
+\end{multline}
+encoding the current relative rotation, frame-to-frame increment, cumulative change from window start $t_0$, and its geodesic angle; $\phi_{\mathrm{6D}}(B_L(t_0))$ and $\phi_{\mathrm{6D}}(B_R(t_0))$ also enter LSTM initialization.
+
+\noindent\textbf{Static candidate and IMU stationarity gate.}
+Resting objects are anchored by $\hat{\mathbf p}^{\mathrm S}(t)=\hat{\mathbf p}^{\mathrm{cl}}_O(t-1)$. Frame $t$ is certified static directly from the object IMU when its orientation changes by less than $0.6^\circ$ over $[t-5,\,t]$ and $\lVert\mathbf a_O\rVert<0.35\,\mathrm{m/s^2}$ throughout $[t-5,\,t]$. On static frames, the four-way weights are overridden to $\mathbf w_t=[0,0,0,1]$, preventing spurious contacts or velocity biases from displacing a resting object.
+
+\noindent\textbf{Bimanual closure.}
+During two-handed holds, both palms jointly constrain the object relative to the palm midpoint $\hat{\mathbf m}(t)=\tfrac12\big(\hat{\mathbf h}_L(t)+\hat{\mathbf h}_R(t)\big)$:
+\begin{equation}
+\hat{\mathbf p}^{\mathrm B}(t)=\hat{\mathbf m}(t)+R_O(t)\,\hat{\mathbf c}(t),
+\label{eq:cand_b}
+\end{equation}
+where a 96-unit GRU and linear projection predict the object-frame offset $\hat{\mathbf c}(t)$ from pair features expressed in the object frame (palm difference, its norm and temporal increment, root-relative palms, object orientation, $B_L$ and $B_R$, object and forearm accelerations, and the contact triplet). Because this branch observes neither $\hat{\mathbf p}^{\mathrm{cl}}_O$ nor the FK experts, it provides an error-independent bimanual anchor. On non-static frames with $\min(p_{L,t},p_{R,t})\ge 0.2$, a two-layer MLP pair gate $h_\psi$ assigns closure weight
+\begin{equation}
+\eta_t=\sigma\big(h_\psi[\bar{\mathbf s}^{\mathrm{FK}}_t,\ \mathbf s^{\mathrm B}_t,\ \boldsymbol\xi_t]\big),
+\label{eq:pair}
+\end{equation}
+and $\eta_t=0$ otherwise, where $\bar{\mathbf s}^{\mathrm{FK}}_t$ is the mean top-layer hidden state of the two FK experts, $\mathbf s^{\mathrm B}_t$ is the closure GRU state, and $\boldsymbol\xi_t$ packs consistency cues: the object-frame difference between the two FK candidates and its norm, the object-frame deviation of $\hat{\mathbf p}^{\mathrm{cl}}_O(t-1)$ from $\hat{\mathbf p}^{\mathrm B}(t)$ and its norm, and $\min(p_{L,t},p_{R,t})$. Combining $\eta_t$ with the four-way weights $\mathbf w_t$ yields five-way weights $\boldsymbol\omega_t=[(1-\eta_t)\mathbf w_t,\ \eta_t]$, which fold into four effective weights $\tilde{\mathbf w}_t$ and two effective FK candidates by splitting $\omega_{\mathrm B,t}$ evenly across hands:
+\begin{equation}
+\begin{aligned}
+\tilde w_{s,t}&=\omega_{s,t}+\tfrac12\omega_{\mathrm B,t},\quad \tilde w_{\mathrm I,t}=\omega_{\mathrm I,t},\quad \tilde w_{\mathrm S,t}=\omega_{\mathrm S,t},\\
+\tilde{\mathbf p}^{\mathrm{FK},s}(t)&=\frac{\omega_{s,t}\,\hat{\mathbf p}^{\mathrm{FK},s}(t)+\tfrac12\omega_{\mathrm B,t}\,\hat{\mathbf p}^{\mathrm B}(t)}{\omega_{s,t}+\tfrac12\omega_{\mathrm B,t}},
+\end{aligned}
+\label{eq:fold}
+\end{equation}
+with $\tilde{\mathbf p}^{\mathrm{FK},s}(t)=\hat{\mathbf p}^{\mathrm{FK},s}(t)$ whenever $\tilde w_{s,t}=0$. Prior to tracking, this folded form is algebraically identical to five-way fusion while allowing the per-hand filter below to smooth $\hat{\mathbf p}^{\mathrm B}$ as well.
+
+\noindent\textbf{Grasp tracking.}
+To prevent arm-chain orientation noise and offset fluctuations from jittering the object under high FK weights, each effective candidate is tracked during contact by a constant-gain $\alpha$--$\beta$ filter with state $(\mathbf x_s,\dot{\mathbf x}_s)$:
+\begin{equation}
+\begin{aligned}
+\bar{\mathbf x}_s(t)&=\mathbf x_s(t-1)+\Delta t\,\dot{\mathbf x}_s(t-1),\quad \mathbf e_s(t)=\tilde{\mathbf p}^{\mathrm{FK},s}(t)-\bar{\mathbf x}_s(t),\\
+\mathbf x_s(t)&=\bar{\mathbf x}_s(t)+\alpha_{\mathrm f}\,\mathbf e_s(t),\qquad \dot{\mathbf x}_s(t)=\dot{\mathbf x}_s(t-1)+\tfrac{\beta_{\mathrm f}}{\Delta t}\,\mathbf e_s(t),
+\end{aligned}
+\label{eq:abfilter}
+\end{equation}
+with $(\alpha_{\mathrm f},\beta_{\mathrm f})=(0.35,0.05)$. Contact segments use hysteresis on $p_{s,t}$ (starting at $p_{s,t}\ge 0.7$, continuing while $p_{s,t}\ge 0.3$); at segment onset and outside contact, the filter resets to $(\tilde{\mathbf p}^{\mathrm{FK},s}(t),\mathbf 0)$. Persisting $(\mathbf x_s,\dot{\mathbf x}_s)$ in the published stream maintains continuous filtering across windows.
+
+\subsubsection{Closed-Loop Update, Pose Refinement, and Objective}
+\label{sec:ot_publish}
+
+At each frame, OT forms the feedback vector~\eqref{eq:feedback}, steps the three recurrent heads, constructs all candidates, evaluates the prior-guided gate~\eqref{eq:gate}, applies the stationarity override and bimanual closure~\eqref{eq:pair}--\eqref{eq:fold}, and updates the grasp filters~\eqref{eq:abfilter}. The internal closed-loop object position is then updated as
+\begin{equation}
+\hat{\mathbf p}^{\mathrm{cl}}_O(t)=\sum_{s\in\{L,R\}}\tilde w_{s,t}\,\mathbf x_s(t)+\tilde w_{\mathrm I,t}\,\hat{\mathbf p}^{\mathrm I}(t)+\tilde w_{\mathrm S,t}\,\hat{\mathbf p}^{\mathrm S}(t),
+\label{eq:published}
+\end{equation}
+which feeds back into~\eqref{eq:feedback}, propagates $\hat{\mathbf p}^{\mathrm I}$ and $\hat{\mathbf p}^{\mathrm S}$ at frame $t+1$, and updates the reach quantiles $\Lambda$.
+
+\noindent\textbf{Human pose refinement and final output.}
+Once the object is localized, its trajectory provides interaction constraints unobserved by HP. A refinement head---a two-layer LSTM (128 hidden units) with a zero-initialized output projection---takes $(\hat\theta^{\mathrm{HP}}_t,\hat{\mathbf r}^{\mathrm{HP}}_t)$ alongside detached VC/OT states $(\hat{\mathbf p}^{\mathrm{cl}}_O(t),\hat{\mathbf v}_O(t),\tilde{\mathbf w}_t,p_{L,t},p_{R,t},p_{m,t},\hat{\mathbf h}_s(t))$ to predict additive residuals $(\Delta\theta_t,\Delta\mathbf r_t)$ (with $\Delta\theta_t$ applied in 6D space prior to orthogonalization). The resulting refined body $(\hat\theta_t,\hat{\mathbf r}_t)$ and palms $\hat{\mathbf h}^{\mathrm{ref}}_s(t)$ form the final published human output; they are never fed back into HP, VC, or OT's internal recursion, leaving closed-loop dynamics unaffected. Shifting each tracked hand candidate to match the refined palm, $\mathbf x'_s(t)=\mathbf x_s(t)+\hat{\mathbf h}^{\mathrm{ref}}_s(t)-\hat{\mathbf h}_s(t)$, yields the final published object trajectory:
+\begin{multline}
+\hat{\mathbf p}_O(t)=\sum_{s\in\{L,R\}}\tilde w_{s,t}\,\mathbf x'_s(t)+\tilde w_{\mathrm S,t}\,\hat{\mathbf p}_O(t-1)\\
++\tilde w_{\mathrm I,t}\big(\hat{\mathbf p}_O(t-1)+\hat{\mathbf v}_O(t)\,\Delta t\big).
+\label{eq:output}
+\end{multline}
+
+\noindent\textbf{Training objective.}
+Let $\mathbf u_s$ and $\ell_s$ denote the ground-truth object-frame unit direction and palm-to-object distance, and $\mathcal C_{LR}=\mathcal C_L\cap\mathcal C_R$ the bimanual contact frames. OT minimizes a composite objective grouping trajectory, per-hand expert, bimanual-closure, and refinement terms:
+\begin{equation}
+\mathcal L_{\mathrm{OT}}=\mathcal L_{\mathrm{traj}}+\sum_{s\in\{L,R\}}\mathcal L_{\mathrm{exp},s}+\mathcal L_{\mathrm{biman}}+\mathcal L_{\mathrm{ref}},
+\label{eq:ot_loss}
+\end{equation}
+where $\mathcal L_{\mathrm{traj}}=\lambda_{\mathrm{pos}}\mathcal L_{\mathrm{pos}}+\lambda_{\mathrm{vel}}\mathcal L_{\mathrm{vel}}$ supervises the MSE of $\hat{\mathbf p}^{\mathrm{cl}}_O$ and its finite-difference velocity ($\lambda_{\mathrm{pos}}=5$, $\lambda_{\mathrm{vel}}=0.01$); $\mathcal L_{\mathrm{exp},s}=\lambda_{\mathrm{dir}}\mathcal L_{\mathrm{dir},s}+\lambda_{\mathrm{len}}\mathcal L_{\mathrm{len},s}+\lambda_{\Delta}\mathcal L_{\Delta,s}+\lambda_{\mathrm{off}}\mathcal L_{\mathrm{off},s}+\lambda_{\mathrm{fus}}\mathcal L_{\mathrm{fus},s}$ combines squared errors on $\hat{\mathbf u}_s$, $\hat\ell_s$, and $\Delta\hat\ell_s$, the mean Euclidean error of $\hat{\mathbf u}_s\hat\ell_s$, and the fused HOI loss~\eqref{eq:hoifused} over $\mathcal C_s$ ($\lambda_{\mathrm{dir}}=\lambda_{\Delta}=1$, $\lambda_{\mathrm{len}}=\lambda_{\mathrm{off}}=\lambda_{\mathrm{fus}}=10$); $\mathcal L_{\mathrm{biman}}=\lambda_{\mathrm{bi}}\mathcal L_{\mathrm{bi}}+\lambda_{\mathrm{mid}}\mathcal L_{\mathrm{mid}}$ supervises the closure candidate via~\eqref{eq:hoifused} averaged over both hands on $\mathcal C_{LR}$ and the midpoint-relative offset $\hat{\mathbf c}$ ($\lambda_{\mathrm{bi}}=5$, $\lambda_{\mathrm{mid}}=1$); and $\mathcal L_{\mathrm{ref}}=\lambda_\theta\mathcal L_\theta+\lambda_{\mathbf r}\mathcal L_{\mathbf r}$ penalizes the MSE of refined reduced pose and root ($\lambda_\theta=100$, $\lambda_{\mathbf r}=10$). No direct loss is applied to the fusion weights.
+
+\subsection{Training and Online Inference}
+\label{sec:training}
+
+\subsubsection{Staged Training Curriculum}
+\label{sec:schedule}
+
+Modules are trained sequentially in dependency order on 60-frame windows initialized from ground-truth window-start states. HP is trained first using the IMU-HOI losses and frozen thereafter.
+
+VC is trained atop frozen HP in two phases under
+\begin{equation}
+\mathcal L_{\mathrm{VC}}=\mathcal L_{\mathrm{vel}}+\mathcal L_{\mathrm{con}}+\mathcal L_{\mathrm{end}}+\tfrac12\big(\mathcal L_{\mathrm{ord}}+\mathcal L_{\mathrm{ec}}+\mathcal L_{\mathrm{ant}}\big),
+\label{eq:vc_loss}
+\end{equation}
+where $\mathcal L_{\mathrm{vel}}$ denotes the MSE of object and wrist velocities. First, the velocity regressors are trained with $\mathcal L_{\mathrm{vel}}$ and frozen; to prepare them for imperfect online initializers (Section~\ref{sec:online}), velocity initializers on a random 50\% of windows are perturbed with Gaussian noise ($\sigma=0.2$\,m/s). Second, the contact branch (pose encoders, contact networks, and auxiliary heads) is trained with the remaining terms of~\eqref{eq:vc_loss}, while each window switches from ground-truth body poses to HP predictions with a probability ramping linearly from 0 to 1 over the first 30 epochs.
+
+OT is then trained with HP and VC frozen. Each window starts from ground-truth object position and contact state, after which the closed loop runs freely across all 60 frames with full backpropagation through time. Reach quantiles $\Lambda$ are simulated from ground-truth palm--object distances over contact frames in a random-length prefix of the window, perturbed with 2\,cm Gaussian noise, and dropped per hand with probability 0.3. Upstream inputs (palms, pose, root, contact triplet, and object velocity) follow the same 30-epoch linear ground-truth-to-prediction curriculum using a single Bernoulli draw per window across the HP--VC--OT chain, ensuring predicted contacts are never paired with ground-truth palms.
+
+Finally, VC and OT undergo joint fine-tuning under $\mathcal L_{\mathrm{VC}}+\mathcal L_{\mathrm{OT}}$ at one-tenth of the base learning rate while HP remains frozen, keeping velocity-initializer perturbation active and re-running the 30-epoch curriculum. Jointly adapting VC rather than HP aligns contact and velocity outputs with closed-loop fusion without degrading human pose. Savitzky--Golay smoothing on HP (Section~\ref{sec:hp}) is enabled during OT training, joint fine-tuning, and inference. All modules use AdamW ($\mathrm{lr}=2\times10^{-3}$, weight decay $10^{-4}$, step decay factor 0.2); VC and OT train with batch size 800 (sampling $4\times$ as many windows per epoch as training sequences) and gradient-norm clipping at 1.0, whereas HP uses batch size 200.
+
+\subsubsection{Bounded-Latency Online Inference}
+\label{sec:online}
+
+Online inference begins with a warm-up pass of HP, VC, and OT over $[0,\,W+D)$ from $\mathcal S_0$, publishing frames $0,\dots,W-1$. Every subsequent frame $t\ge W$ is estimated from the $(W+D)$-frame buffer $[t_0,\,t+D]$ with $t_0=t-W+1$ (Algorithm~\ref{alg:online}), with all window initializers drawn from the published stream: HP starts from smoothed published pose and sensor velocities at $t_0-1$ and published root at $t_0$; VC starts from published wrist velocities at $t_0-1$ and contact triplet at $t_0$; and OT starts from the internal closed-loop object position $\hat{\mathbf p}^{\mathrm{cl}}_O(t_0)$. VC's object-velocity initializer is computed by finite differencing the published closed-loop trajectory,
+\begin{equation}
+\mathbf v_O^{\mathrm{init}}=\frac{\hat{\mathbf p}^{\mathrm{cl}}_O(t_0-1)-\hat{\mathbf p}^{\mathrm{cl}}_O(t_0-4)}{3\,\Delta t},
+\label{eq:vinit}
+\end{equation}
+anchoring velocity initialization to FK/static-stabilized positions rather than chaining VC's own velocity predictions across windows.
+
+OT executes in two phases per window: it teacher-forces the prefix $[t_0,\,t-1]$ with published internal positions $\hat{\mathbf p}^{\mathrm{cl}}_O$, effective weights $\tilde{\mathbf w}$, and filter states $(\mathbf x_s,\dot{\mathbf x}_s)$, then takes a single causal step at frame $t$ (so lookahead enters strictly through HP and VC). Reach quantiles $\Lambda$ are accumulated over the entire published history, and the root at $t$ advances from the previous published root via the window-estimated root velocity under the floor constraint. Frame $t$ is finally published with refined human state $(\hat\theta_t,\hat{\mathbf r}_t)$, VC outputs, internal state~\eqref{eq:published}, and final object position~\eqref{eq:output}.
+
+\begin{algorithm}[t]
+\caption{Bounded-latency online inference of IMU-HOI++}
+\label{alg:online}
+\KwIn{IMU stream; initial state $\mathcal S_0$; history $W=60$; lookahead $D=10$}
+\KwOut{published body $(\hat\theta_t,\hat{\mathbf r}_t)$, contacts, and object position $\hat{\mathbf p}_O(t)$}
+Run HP, VC, and OT on $[0,\,W+D)$ from $\mathcal S_0$ and publish frames $0,\dots,W-1$\;
+\For{$t=W,\,W+1,\,\dots$}{
+  Wait for IMU frame $t+D$ and set $t_0\leftarrow t-W+1$\;
+  HP: run on $[t_0,\,t+D]$ from published pose, sensor velocities, and root; apply Savitzky--Golay smoothing\;
+  VC: run on $[t_0,\,t+D]$ from published wrist velocity, $\mathbf v_O^{\mathrm{init}}$~\eqref{eq:vinit}, and published contact at $t_0$\;
+  OT: teacher-force $[t_0,\,t-1]$ with published $\hat{\mathbf p}^{\mathrm{cl}}_O$, $\tilde{\mathbf w}$, and filter states, then step frame $t$ to obtain $\hat{\mathbf p}^{\mathrm{cl}}_O(t)$~\eqref{eq:published}\;
+  Refine $(\hat\theta_t,\hat{\mathbf r}_t)$ at frame $t$ and compute $\hat{\mathbf p}_O(t)$ via~\eqref{eq:output}\;
+  Publish frame $t$ and append states to the published stream\;
+}
+\end{algorithm}
+
+
+
+% =====================================================================================================
+% Section 5 text written 2026-11-29 (backup of the previous state: docs/backup/latex.before_sec5_text_20261129T1944.tex).
+% Sources of the numbers: the tables/figures of this section and experiments/{03,05,06,07,08,09,10,13,15,17,18}.
+% Bibliography keys cited in this section that may be missing from ref.bib (please verify before adding):
+%   zhang2023neuraldome   Zhang et al., "NeuralDome: A Neural Modeling Pipeline on Multi-View Human-Object
+%                         Interactions," CVPR 2023 (HODome dataset).
+%   pavlakos2019expressive  Pavlakos et al., "Expressive Body Capture: 3D Hands, Face, and Body from a Single
+%                         Image," CVPR 2019 (SMPL-X).
+%   romero2017embodied    Romero, Tzionas, and Black, "Embodied Hands: Modeling and Capturing Hands and Bodies
+%                         Together," ACM TOG 36(6), 2017 (SMPL-H).
+%   lea2017temporal       Lea et al., "Temporal Convolutional Networks for Action Segmentation and Detection,"
+%                         CVPR 2017 (segmental F1).
+%   dao2024transformers   Dao and Gu, "Transformers are SSMs: Generalized Models and Efficient Algorithms Through
+%                         Structured State Space Duality," ICML 2024 (Mamba-2).
+%   li2023omghm, zhao2024imhoi, bhatnagar2022behave, wang2025pahoi, huang2018deep, jiang2022tip, globalpose_2025:
+%                         keys of the conference-version ref.bib.
+% =====================================================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate IMU-HOI++ on five human--object interaction datasets under one online protocol. Section~\ref{sec:exp_setup} describes the data, the metrics, the compared methods, and the implementation. Section~\ref{sec:exp_comparison} compares IMU-HOI++ with existing methods and attaches its interaction modules to other pose estimators. Sections~\ref{sec:exp_vc} and~\ref{sec:exp_ot} analyze the redesigned contact and object-translation modules, and Section~\ref{sec:exp_general} examines cross-dataset transfer, the recurrent architecture, and the computational cost.
+
+% uniform column widths: tweak \cw if needed
+\newcommand{\cw}{0.88cm}                 % each metric column width
+\newcommand{\mw}{1.5cm}                  % Methods column width
+\newcolumntype{C}{>{\centering\arraybackslash}m{\cw}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}m{\mw}}
+
+\subsection{Experimental Setup}
+\label{sec:exp_setup}
+
+\subsubsection{Datasets and Preprocessing}
+\label{sec:exp_data}
+
+\noindent\textbf{Datasets.}
+We use the three datasets of the preliminary version, OMOMO~\cite{li2023omghm}, IMHD$^{2}$~\cite{zhao2024imhoi}, and BEHAVE~\cite{bhatnagar2022behave}, and add HODome~\cite{zhang2023neuraldome} and PA-HOI~\cite{wang2025pahoi}, denoted HODOME and PAHOI below. OMOMO and PAHOI consist of short clips in which a person manipulates one object, with median lengths of 5.7\,s and 6.6\,s in the test split. The sequences of IMHD$^{2}$, BEHAVE, and HODOME last about one minute (median 60.7\,s, 47.5\,s, and 59.7\,s). The interactions include lifting and carrying, pushing and dragging an object on its support, swinging, and sitting on the object, with one hand or with both hands. Each dataset is split at random into training and test sequences at a ratio of about 4:1, which gives 4705/1173 sequences on OMOMO, 54/15 on IMHD$^{2}$, 236/59 on BEHAVE, 144/36 on HODOME, and 447/113 on PAHOI. Subjects and objects therefore occur in both splits, and Section~\ref{sec:exp_cross} examines the transfer to the subjects and objects of other datasets.
+
+\noindent\textbf{Body and object representation.}
+All sequences are processed at 30\,fps. The body is represented on the neutral, zero-shape template of the body model that each dataset provides, SMPL-X~\cite{pavlakos2019expressive} for OMOMO and PAHOI and SMPL-H~\cite{romero2017embodied} for IMHD$^{2}$, BEHAVE, and HODOME. The joint rotations of a sequence are kept and the joint positions are recomputed on the template, so the body shape is not a variable of the task. The skeleton consists of the 22 body joints and the two palm points of Section~\ref{sec:formulation}. The world frame has a vertical $y$-axis, and each sequence is shifted vertically so that its lowest foot joint lies on the floor. The object is represented by the position of its center and its orientation.
+
+\noindent\textbf{Inertial measurements.}
+As in sparse-IMU pose estimation~\cite{huang2018deep, yi2021transpose}, the inertial measurements are synthesized from the ground-truth motion. The body sensors report the orientations of the pelvis, the lower legs, the head, and the forearms, and the accelerations of the pelvis, the ankles, the head, and the wrists. An acceleration is the smoothed second-order difference of the joint position over $\pm4$ frames~\cite{yi2021transpose}. The object sensor reports the orientation of the object and the acceleration of its center, computed in the same way. These ideal signals are corrupted by a sensor error model. Each acceleration receives a constant bias (standard deviation 0.04\,m/s$^2$), a bias random walk (0.005\,m/s$^2$ per $\sqrt{\mathrm{s}}$), a scale error (0.5\%), an axis misalignment ($0.3^\circ$), and white noise (0.06\,m/s$^2$). Each orientation receives a constant offset ($1^\circ$), a random walk ($0.01^\circ$ per $\sqrt{\mathrm{s}}$), and white noise ($0.1^\circ$). One realization of the errors is drawn per sequence and kept fixed, so all methods are trained and tested on identical measurements.
+
+\noindent\textbf{Training and test units.}
+On IMHD$^{2}$, BEHAVE, and HODOME, the training sequences are cut into consecutive segments of 5 to 10\,s, from which the training windows are drawn. All test sequences are evaluated in full, online from their first to their last frame, whereas the preliminary version evaluated crops of 5 to 10\,s on the long datasets~\cite{imuhoi2026}.
+
+\noindent\textbf{Contact labels.}
+The labels $m_t$ and $c_{s,t}$ of Section~\ref{sec:vc_fact} are computed from the ground-truth motion. The object-motion label $m_t$ follows the criterion given there. A hand can only be labeled as in contact on frames on which the object moves. On such a frame, let $d_s$ be the distance from the palm to the object surface, and let $\Delta\mathbf h_s$ and $\Delta\mathbf p_O$ be the frame-to-frame displacements of the palm and of the object. Their agreement is
+\begin{equation}
+\rho_s=\cos\angle\big(\Delta\mathbf h_s,\Delta\mathbf p_O\big)\Big(1-\frac{\big|\lVert\Delta\mathbf h_s\rVert-\lVert\Delta\mathbf p_O\rVert\big|}{\lVert\Delta\mathbf h_s\rVert+\lVert\Delta\mathbf p_O\rVert}\Big),
+\label{eq:contact_agreement}
+\end{equation}
+which equals one when the palm and the object move in the same direction at the same speed. Hand $s$ is in contact when $0.4\,(1-d_s/0.25\,\mathrm{m})+0.6\,\rho_s\,[\rho_s>0.3]$ exceeds 0.4 with $d_s<0.25$\,m. The proximity term alone stays below this threshold, so a contact requires the palm to move with the object. Gaps of up to 30 frames inside a contact are filled, and contacts shorter than 30 frames are discarded. The object surface is used only in this offline labeling and in the analysis of Section~\ref{sec:exp_modes}, and no method receives it.
+
+% [float placement] Tables of Sec. 5.2.1, read one page early so that they land on the page where 5.2.1 starts
+% ---------------- Table 1: Object-centric metrics ----------------
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:sota_object_metrics; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{3.1cm}  % wider Methods column in this table only (the cross rows' names)
+\caption{Comparison of object-centric performance on five HOI datasets. Numbers are lower-is-better. Best in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:sota_object_metrics}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{15}{C}}
+\toprule
+& \multicolumn{3}{c}{OMOMO} & \multicolumn{3}{c}{$IMHD^{2}$} & \multicolumn{3}{c}{BEHAVE} & \multicolumn{3}{c}{HODOME} & \multicolumn{3}{c}{PAHOI} \\
+\cmidrule(lr){2-4}
+\cmidrule(lr){5-7}
+\cmidrule(lr){8-10}
+\cmidrule(lr){11-13}
+\cmidrule(lr){14-16}
+\textbf{Methods}
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter
+& Obj Err & HOI Err & Jitter \\
+\midrule
+
+DIP*
+& 66.63 & 68.61 & 1.90
+& 274.25 & 269.31 & 10.04
+& 88.10 & 95.99 & 2.05
+& 162.36 & 171.92 & 2.08
+& 25.99 & 30.39 & 0.92 \\
+
+TIP*
+& 34.64 & 35.81 & 1.44
+& 276.28 & 263.04 & \textbf{6.32}
+& 126.25 & 134.08 & \textbf{1.47}
+& 198.22 & 206.24 & 1.58
+& 15.01 & 17.74 & 0.88 \\
+
+TransPose*
+& 26.24 & 33.15 & \textbf{1.36}
+& 356.46 & 355.15 & 7.74
+& 84.91 & 100.96 & 1.54
+& 169.37 & 178.94 & \textbf{1.44}
+& 11.84 & 21.92 & \textbf{0.79} \\
+
+GlobalPose*
+& 18.91 & 20.51 & 1.80
+& 266.77 & 258.18 & 9.26
+& 83.90 & 97.58 & 2.40
+& 116.14 & 128.71 & 2.33
+& \textbf{8.29} & 11.72 & 1.04 \\
+
+IMUHOI
+& 17.17 & 14.64 & 4.37
+& 103.31 & 97.50 & 8.96
+& 95.30 & 79.60 & 3.13
+& 81.43 & 59.12 & 3.64
+& 19.71 & 21.56 & 1.08 \\
+
+\midrule
+IMUHOI VC + Our OT
+& 11.53 & \textbf{8.28} & 3.53
+& 34.95 & 20.64 & 14.34
+& 23.83 & 18.24 & 5.48
+& 25.27 & \textbf{16.60} & 3.78
+& 8.40 & 6.91 & 2.34 \\
+
+Our VC + IMUHOI OT
+& 14.46 & 13.67 & 2.71
+& 85.05 & 51.92 & 10.01
+& 67.79 & 75.69 & 2.04
+& 29.92 & 24.17 & 5.24
+& 16.99 & 20.44 & 0.86 \\
+
+\textbf{IMUHOI++}
+& \textbf{11.46} & 8.58 & 3.40
+& \textbf{32.11} & \textbf{16.46} & 12.03
+& \textbf{21.41} & \textbf{16.60} & 3.79
+& \textbf{24.89} & 16.68 & 3.83
+& 8.41 & \textbf{6.89} & 2.39 \\
+
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+% [float placement] second table of Sec. 5.2.1
+% ---------------- Table 2: Human motion metrics ----------------
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:sota_human_metrics; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\caption{Comparison of human motion estimation performance on five HOI datasets. Numbers are lower-is-better. Best in \textbf{bold}. DIP uses ground-truth root translation, indicated by ``-''.}
+\vspace{-3mm}
+\label{tab:sota_human_metrics}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{20}{C}}
+\toprule
+& \multicolumn{4}{c}{OMOMO}
+& \multicolumn{4}{c}{$IMHD^{2}$}
+& \multicolumn{4}{c}{BEHAVE}
+& \multicolumn{4}{c}{HODOME}
+& \multicolumn{4}{c}{PAHOI} \\
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-9}
+\cmidrule(lr){10-13}
+\cmidrule(lr){14-17}
+\cmidrule(lr){18-21}
+\textbf{Methods}
+& Ang Err & Pos Err & Root & Jitter
+& Ang Err & Pos Err & Root & Jitter
+& Ang Err & Pos Err & Root & Jitter
+& Ang Err & Pos Err & Root & Jitter
+& Ang Err & Pos Err & Root & Jitter \\
+\midrule
+
+DIP*
+& 4.56 & 3.94 & - & 4.68
+& 6.51 & 6.56 & - & 3.75
+& 6.12 & 3.96 & - & 9.82
+& 7.27 & 7.82 & - & 3.43
+& 3.29 & 3.09 & - & 4.40 \\
+
+TIP*
+& 3.86 & 3.55 & 11.38 & 8.45
+& 6.01 & 5.42 & 48.87 & 6.82
+& \textbf{5.74} & 4.01 & 27.28 & 15.65
+& 5.43 & 4.22 & 28.00 & 6.14
+& 2.90 & 2.80 & 7.27 & 6.65 \\
+
+TransPose*
+& 4.62 & 3.67 & 15.28 & 7.55
+& 5.90 & 4.47 & 29.94 & 6.98
+& 6.09 & 3.67 & 23.92 & 16.85
+& 5.41 & 3.71 & 33.05 & 6.42
+& 3.11 & 2.61 & 15.16 & 7.19 \\
+
+GlobalPose*
+& \textbf{3.81} & \textbf{2.46} & 7.17 & 3.61
+& \textbf{5.74} & 4.85 & 43.12 & 3.59
+& 5.84 & \textbf{3.24} & 20.84 & 6.05
+& \textbf{5.07} & \textbf{3.17} & 23.69 & 2.91
+& \textbf{2.51} & \textbf{1.81} & 6.65 & 2.75 \\
+
+IMUHOI
+& 4.22 & 2.71 & 7.17 & \textbf{2.32}
+& 6.99 & 4.68 & 21.56 & \textbf{2.20}
+& 6.37 & 3.61 & 26.67 & \textbf{3.37}
+& 5.83 & 3.52 & 39.31 & \textbf{2.07}
+& 2.72 & 1.96 & 6.23 & \textbf{1.62} \\
+
+\textbf{IMUHOI++}
+& 4.07 & 2.70 & \textbf{5.94} & 2.48
+& 6.46 & \textbf{4.23} & \textbf{21.37} & 2.23
+& 6.19 & 3.56 & \textbf{16.19} & 3.60
+& 5.76 & 3.55 & \textbf{20.19} & 2.24
+& 2.72 & 1.96 & \textbf{5.20} & 1.68 \\
+
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+\subsubsection{Evaluation Metrics}
+\label{sec:exp_metrics}
+
+\noindent\textbf{Object and interaction.}
+\emph{Obj Err} (cm) is the mean distance between the estimated and the ground-truth object position. \emph{HOI Err} (cm) measures the hand--object relation on the frames in which a hand holds the object,
+\begin{equation}
+\mathrm{HOI\ Err}=\frac{1}{|\mathcal C|}\sum_{(t,s)\in\mathcal C}\big\lVert\big(\hat{\mathbf p}_O(t)-\hat{\mathbf h}_s(t)\big)-\big(\mathbf p_O(t)-\mathbf h_s(t)\big)\big\rVert,
+\label{eq:hoi_err}
+\end{equation}
+where $\mathcal C$ contains every pair of a frame and a hand in ground-truth contact, so a two-handed frame contributes both hands. HOI Err does not change under a common translation of the body and the object. It therefore isolates the grasp, whereas Obj Err also contains the drift of the global body trajectory. \emph{Bi-HOI} restricts~\eqref{eq:hoi_err} to the frames with both hands in contact. The object \emph{Jitter} (mm/frame$^2$) is the mean norm of the second-order difference of the object position.
+
+\noindent\textbf{Human motion.}
+\emph{Ang Err} (deg), also denoted MPJRE, is the mean absolute difference between the estimated and the ground-truth local joint rotations in the axis-angle representation over the 21 body joints. \emph{Pos Err} (cm), also denoted MPJPE, is the mean joint position error over the 22 body joints after aligning the root. \emph{Root} (cm) is the mean error of the root translation, and the human \emph{Jitter} (mm/frame$^2$) is the mean norm of the second-order difference of the global joint positions.
+
+\noindent\textbf{Contact.}
+The contact probabilities are thresholded at 0.15 for the hands and at 0.5 for the object motion. We report the frame-level F1 score of each of the three channels and the \emph{Joint Acc}, the fraction of frames on which all three states are correct. Two metrics evaluate the temporal structure of the hand contacts. \emph{Seg-F1@50} is the segmental F1 score of temporal action segmentation~\cite{lea2017temporal}, in which a predicted contact segment is correct if its intersection over union with an unmatched ground-truth segment is at least 0.5. \emph{Event F1} averages the F1 scores of the contact onsets and of the releases, where a predicted event matches a ground-truth event of the same type within $\pm10$ frames. Both metrics pool their counts over the two hands and the test sequences.
+
+\noindent\textbf{Aggregation.}
+The online protocol of IMU-HOI and IMU-HOI++ publishes all frames of a sequence except its last $D$, and their metrics cover the published frames, whereas the four pose estimators are scored on all frames. Unless stated otherwise, a metric is averaged over the frames of a sequence and then over the test sequences. For paired comparisons, we resample the test sequences with replacement and call a difference significant when its 95\% bootstrap interval excludes zero.
+
+\subsubsection{Compared Methods}
+\label{sec:exp_methods}
+
+We compare IMU-HOI++ with four sparse-IMU motion capture methods, DIP~\cite{huang2018deep}, TIP~\cite{jiang2022tip}, TransPose~\cite{yi2021transpose}, and GlobalPose~\cite{globalpose_2025}, and with the preliminary IMU-HOI~\cite{imuhoi2026}. The four pose estimators do not track objects. As in the preliminary version, each of them is extended with an object branch that reads the object IMU and regresses the object velocity, which is integrated from the initial object position. The extended methods are marked by an asterisk (DIP*). Their human branches follow the respective papers and released implementations in the input layout, the architecture, the losses, the training schedule, the model selection, and the online inference procedure. GlobalPose* includes its physics-based optimization, and all four are trained and run at the 30\,fps of our data. DIP does not estimate the root translation, so DIP* is evaluated with the ground-truth root translation. IMU-HOI denotes the three-stage pipeline of the preliminary version. Two cross pipelines exchange one module between IMU-HOI and IMU-HOI++: \emph{IMU-HOI VC + Our OT} and \emph{Our VC + IMU-HOI OT}. All methods are trained separately on each dataset with the same split and the same noisy measurements, and all of them start from the ground-truth state of the first frame.
+
+\subsubsection{Implementation Details}
+\label{sec:exp_impl}
+
+IMU-HOI++ is implemented in PyTorch and trained on a single GPU with the settings of Section~\ref{sec:schedule}. On OMOMO, HP is trained for 300 epochs, the velocity regressors and the contact branch of VC for 120 and 180 epochs, OT for at most 300 epochs, and the joint stage for at most 100 epochs. The learning rate decays at epochs 100 and 200 for HP and OT and every 10 epochs in the joint stage. On the other datasets, the numbers of epochs and the decay epochs are scaled by the inverse of the number of optimization steps per epoch, so every dataset receives the same number of steps as OMOMO. Training uses mixed precision. There is no separate validation split. Each stage monitors its loss on one fixed 60-frame window per test sequence, or per 5 to 10\,s segment of the test sequences on the three long datasets: HP, VC, and OT pass on their checkpoint with the lowest loss, OT and the joint stage stop when the loss has not improved for 40 and 30 epochs (scaled likewise), and all tables report the checkpoint at the end of the joint stage. Every model is trained once with a fixed random seed. Evaluation follows the online procedure of Section~\ref{sec:online} with $W=60$ and $D=10$ on all datasets, and the compared pose estimators run in the online mode of their released implementations.
+
+\vspace{0pt plus 3\baselineskip}% [float placement] lets a column end early before this heading
+% [float placement] table of Sec. 5.2.2
+% ---------------- Table 3: plug-in ----------------
+% X* rows reuse Tables 1-2; "+ Our VC & OT" rows: our VC and OT retrained on X's frozen online pose
+% (outputs/IMUHOI++/RNN_cano/hp_plugin_20261105). Bold = better of each pair.
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:plug_backbone; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{3.1cm}
+\caption{Plugging our VC and OT modules into off-the-shelf sparse-IMU human pose estimators on five HOI datasets. X*: the method with its own object branch; X* + Plug-in: our VC and OT trained on the frozen online pose output of X. Numbers are lower-is-better. The better result of each pair is in \textbf{bold}. DIP uses ground-truth root translation, indicated by ``-''.}
+\vspace{-3mm}
+\label{tab:plug_backbone}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{20}{C}}
+\toprule
+& \multicolumn{4}{c}{OMOMO}
+& \multicolumn{4}{c}{$IMHD^{2}$}
+& \multicolumn{4}{c}{BEHAVE}
+& \multicolumn{4}{c}{HODOME}
+& \multicolumn{4}{c}{PAHOI} \\
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-9}
+\cmidrule(lr){10-13}
+\cmidrule(lr){14-17}
+\cmidrule(lr){18-21}
+\textbf{Methods}
+& Obj Err & HOI Err & Pos Err & Root
+& Obj Err & HOI Err & Pos Err & Root
+& Obj Err & HOI Err & Pos Err & Root
+& Obj Err & HOI Err & Pos Err & Root
+& Obj Err & HOI Err & Pos Err & Root \\
+\midrule
+
+DIP*
+& 66.63 & 68.61 & 3.94 & -
+& 274.25 & 269.31 & 6.56 & -
+& 88.10 & 95.99 & 3.96 & -
+& 162.36 & 171.92 & 7.82 & -
+& 25.99 & 30.39 & 3.09 & - \\
+
+DIP* +  Plug-in
+& \textbf{11.35} & \textbf{9.97} & \textbf{3.45} & -
+& \textbf{24.42} & \textbf{16.05} & \textbf{5.99} & -
+& \textbf{16.20} & \textbf{15.64} & \textbf{3.76} & -
+& \textbf{25.02} & \textbf{20.42} & \textbf{6.51} & -
+& \textbf{9.09} & \textbf{8.15} & \textbf{2.91} & - \\
+
+\midrule
+TIP*
+& 34.64 & 35.81 & 3.55 & 11.38
+& 276.28 & 263.04 & 5.42 & 48.87
+& 126.25 & 134.08 & 4.01 & 27.28
+& 198.22 & 206.24 & 4.22 & 28.00
+& 15.01 & 17.74 & 2.80 & 7.27 \\
+
+TIP* +  Plug-in
+& \textbf{14.74} & \textbf{10.07} & \textbf{3.42} & \textbf{10.61}
+& \textbf{57.15} & \textbf{15.80} & \textbf{5.39} & \textbf{48.62}
+& \textbf{28.49} & \textbf{17.00} & \textbf{3.94} & \textbf{26.94}
+& \textbf{28.73} & \textbf{16.58} & \textbf{4.15} & \textbf{27.68}
+& \textbf{9.61} & \textbf{7.19} & \textbf{2.55} & \textbf{6.75} \\
+
+\midrule
+TransPose*
+& 26.24 & 33.15 & 3.67 & 15.28
+& 356.46 & 355.15 & \textbf{4.47} & 29.94
+& 84.91 & 100.96 & 3.67 & 23.92
+& 169.37 & 178.94 & 3.71 & 33.05
+& 11.84 & 21.92 & 2.61 & 15.16 \\
+
+TransPose* +  Plug-in
+& \textbf{16.13} & \textbf{9.65} & \textbf{3.23} & \textbf{11.99}
+& \textbf{37.78} & \textbf{15.78} & 4.49 & \textbf{29.82}
+& \textbf{25.82} & \textbf{16.76} & \textbf{3.57} & \textbf{23.02}
+& \textbf{32.49} & \textbf{16.98} & \textbf{3.58} & \textbf{31.73}
+& \textbf{11.69} & \textbf{7.51} & \textbf{2.41} & \textbf{9.59} \\
+
+\midrule
+GlobalPose*
+& 18.91 & 20.51 & 2.46 & 7.17
+& 266.77 & 258.18 & \textbf{4.85} & 43.12
+& 83.90 & 97.58 & 3.24 & 20.84
+& 116.14 & 128.71 & 3.17 & 23.69
+& \textbf{8.29} & 11.72 & 1.81 & 6.65 \\
+
+GlobalPose* +  Plug-in
+& \textbf{11.38} & \textbf{8.42} & \textbf{2.42} & \textbf{6.71}
+& \textbf{48.22} & \textbf{15.47} & \textbf{4.85} & \textbf{42.32}
+& \textbf{23.76} & \textbf{16.73} & \textbf{3.19} & \textbf{20.52}
+& \textbf{25.37} & \textbf{16.69} & \textbf{3.14} & \textbf{23.44}
+& 9.03 & \textbf{6.99} & \textbf{1.80} & \textbf{5.94} \\
+
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+\subsection{Comparison with Existing Methods}
+\label{sec:exp_comparison}
+
+\subsubsection{Quantitative Comparison}
+\label{sec:exp_quant}
+% [author note] done
+% [author note] 这里可以加一些IMUHOI和++的变体，相当于总体消融也合并一起
+% [author note] IMU-HOI 和 IMU-HOI++中间，补充IMU-HOI++ wo.VC, IMU-HOI++ wo.OT, IMU-HOI++ wo. refine 类似这样，我还想这张表要不然就不加人体的指标
+% [author note] 或者单独加一个总体消融实验，相当于IMU-HOI的增长
+% [author note] 下面那个plug-in加人体指标和HOI指标
+
+Table~\ref{tab:sota_object_metrics} reports the object-centric metrics of all methods and Table~\ref{tab:sota_human_metrics} their human motion metrics.
+
+\noindent\textbf{Object trajectory and hand--object relation.}
+IMU-HOI++ lowers the Obj Err of IMU-HOI from 17.17 to 11.46\,cm on OMOMO and from 81.43--103.31\,cm to 21.41--32.11\,cm on the three datasets with minute-long sequences. Its HOI Err is 6.89--16.68\,cm on the five datasets, against 14.64--97.50\,cm for IMU-HOI. Averaged over the datasets, the Obj Err falls from 63.38 to 19.66\,cm and the HOI Err from 54.48 to 13.04\,cm, a reduction of 69.0\% and 76.1\%. The reduction of the Obj Err is 33\% on OMOMO and 57\% on PAHOI, the two datasets of short clips, and 69--78\% on IMHD$^{2}$, BEHAVE, and HODOME. IMU-HOI fuses its candidates without a persistent object state, and its error accumulates over a minute-long sequence (Section~\ref{sec:exp_drift}).
+
+The four pose estimators with an object branch integrate a regressed object velocity. Their Obj Err is 18.91--66.63\,cm on OMOMO and reaches 83.90--356.46\,cm on the minute-long sequences, where the integration drifts without bound, and their HOI Err follows it (95.99--355.15\,cm). PAHOI separates the two metrics. GlobalPose* attains the lowest Obj Err there, 8.29\,cm against 8.41\,cm for IMU-HOI++, while its HOI Err is 11.72\,cm against 6.89\,cm. Over a few seconds, an integrated trajectory can stay close to the true object position, but it does not place the object in the hands. Among the six methods, IMU-HOI++ has the lowest HOI Err on all five datasets and the lowest Obj Err on four.
+
+The two cross pipelines locate the source of the improvement. With the VC of IMU-HOI, our OT already reaches an Obj Err of 8.40--34.95\,cm and an HOI Err of 6.91--20.64\,cm. It stays within 0.38\,cm of the complete system on OMOMO, HODOME, and PAHOI, and its HOI Err on OMOMO is 0.30\,cm lower. Our VC lowers the errors further on IMHD$^{2}$ (Obj Err by 2.84\,cm, HOI Err by 4.18\,cm) and on BEHAVE (2.42 and 1.64\,cm). The opposite exchange, our VC with the OT of IMU-HOI, improves IMU-HOI on every dataset but leaves an Obj Err of 85.05 and 67.79\,cm on IMHD$^{2}$ and BEHAVE. The closed-loop OT therefore carries most of the gain, and the redesigned VC adds to it on the long sequences. Sections~\ref{sec:exp_vc} and~\ref{sec:exp_ot} analyze the two modules.
+
+The object trajectory of IMU-HOI++ follows the hands, which carry the frame-to-frame noise of the reconstructed arms. Its object Jitter is 2.39--3.83\,mm/frame$^2$ on four datasets and 12.03\,mm/frame$^2$ on IMHD$^{2}$, where more than half of the test frames are fast swings. The integrating baselines produce the smoothest trajectories (0.79--2.40\,mm/frame$^2$ outside IMHD$^{2}$), since integration low-passes the estimate, at the object errors given above.
+
+\noindent\textbf{Human motion.}
+IMU-HOI++ has the lowest Root error on all five datasets. It is 15--22\% below the best competing method on OMOMO, BEHAVE, HODOME, and PAHOI, and on par with IMU-HOI on IMHD$^{2}$ (21.37 and 21.56\,cm). IMU-HOI++ shares the pose architecture of IMU-HOI but keeps HP frozen and corrects its output with the refinement head of OT, whereas IMU-HOI fine-tunes HP together with its object branch. The Root error of IMU-HOI is 26.67 and 39.31\,cm on BEHAVE and HODOME, against 16.19 and 20.19\,cm for IMU-HOI++. GlobalPose* estimates the most accurate body pose, with the lowest Ang Err and the lowest Pos Err on four datasets each. IMU-HOI++ stays within $0.72^\circ$ and 0.38\,cm of the best method on every dataset and has the lowest Pos Err on IMHD$^{2}$. Its human Jitter of 1.68--3.60\,mm/frame$^2$ is within 0.23\,mm/frame$^2$ of IMU-HOI, the smoothest method, and below that of the four pose estimators on every dataset (2.75--16.85\,mm/frame$^2$).
+
+\subsubsection{Plug-in Performance Comparison}
+\label{sec:exp_plugin}
+% [author note] done
+
+VC and OT read the body only through the joint rotations and the root translation (Section~\ref{sec:hp}), so they can be attached to any sparse-IMU pose estimator. For each of the four pose estimators, we run its human branch once over all sequences in its own online mode, keep the result fixed, and train VC and OT on it with the schedule of Section~\ref{sec:schedule}. The smoothing of Section~\ref{sec:hp} is not applied. Table~\ref{tab:plug_backbone} compares each estimator with its own object branch (X*) and with our modules (X* + Plug-in).
+
+Our modules lower the HOI Err of every pose estimator on every dataset, from 11.72--355.15\,cm to 6.99--20.42\,cm, and the Obj Err in 19 of the 20 cases. The exception is GlobalPose* on PAHOI, whose Obj Err rises from 8.29 to 9.03\,cm while its HOI Err falls from 11.72 to 6.99\,cm.
+
+The HOI Err with our modules hardly depends on the pose estimator. It is 8.42--10.07\,cm on OMOMO, 15.47--16.05\,cm on IMHD$^{2}$, 15.64--17.00\,cm on BEHAVE, and 6.99--8.15\,cm on PAHOI. On HODOME it is 16.58--16.98\,cm for three estimators and 20.42\,cm for DIP*, which has the largest Pos Err there. These values are close to the 6.89--16.68\,cm of IMU-HOI++ with its own HP. The hand--object relation is thus determined by VC and OT rather than by the pose estimator that feeds them. With the most accurate pose estimator, GlobalPose*, the plug-in reaches an Obj Err of 11.38\,cm and an HOI Err of 8.42\,cm on OMOMO, on par with the complete IMU-HOI++ (11.46 and 8.58\,cm).
+
+The Obj Err, in contrast, follows the Root error of the pose estimator. On IMHD$^{2}$, it is 57.15, 48.22, and 37.78\,cm for TIP*, GlobalPose*, and TransPose*, whose Root errors are 48.62, 42.32, and 29.82\,cm, and 24.42\,cm for DIP*, which uses the ground-truth root translation. Once the object is bound to the hands, the remaining object error is the error of the global body trajectory. The refinement head returns part of the object information to the body. With it, the Pos Err of DIP* falls by 0.18--1.31\,cm on the five datasets, and the Root error of TransPose* falls from 15.28 to 11.99\,cm on OMOMO and from 15.16 to 9.59\,cm on PAHOI.
+
+% [float placement] figure of Sec. 5.2.3
+% ---------------- Figure: qualitative comparison (mesh overlay) ----------------
+% 2026-11-29: experiments/11_qualitative_selection (REBUILD_20261129.md; rebuilt with the fixed online HP and the fixed
+% PAHOI corpus, all 150 exports verified against the paper per-sequence errors). Overleaf: upload
+% experiments/11_qualitative_selection/qualitative_overlay.pdf to Figures/.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/qualitative_overlay.pdf}
+  \caption{Qualitative comparison on one selected two-handed interaction of each dataset. Each panel shows the body
+  and the object estimated by one method at four key frames of a window of 2 to 3\,s, ordered in time from left to
+  right; GT is the ground truth. At every key frame, a method is drawn relative to its own horizontal root position,
+  so the panels show the body pose and the placement of the object relative to the body without the drift of the
+  global trajectory. The objects are a small box (OMOMO), a suitcase (IMHD$^{2}$), a small box (BEHAVE), a round table
+  (HODOME), and a water dispenser (PAHOI). When an object lies far from the body, the view is widened to keep it in
+  the panel, and the bodies appear smaller. DIP* uses the ground-truth root translation.}
+  \label{fig:qualitative}
+\end{figure*}
+
+% [float placement] table of Sec. 5.3.1, read here so that it shares the page top with the figure above
+% ---------------- Table ? ----------------
+% vc abalation
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:vc_ablation; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\caption{Effect of the VC module. IMUHOI: our pipeline with the VC of IMUHOI. Best in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:vc_ablation}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\small
+\begin{tabular}{l*{10}{c}}
+\toprule
+& \multicolumn{2}{c}{OMOMO}
+& \multicolumn{2}{c}{$IMHD^{2}$}
+& \multicolumn{2}{c}{BEHAVE}
+& \multicolumn{2}{c}{HODOME}
+& \multicolumn{2}{c}{PAHOI} \\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+\cmidrule(lr){8-9}
+\cmidrule(lr){10-11}
+\textbf{Metrics}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours}
+& IMUHOI & \textbf{Ours} \\
+\midrule
+
+Left-hand F1 $\uparrow$
+& 91.4 & \textbf{95.8}
+& 81.4 & \textbf{91.3}
+& 80.4 & \textbf{84.6}
+& 87.3 & \textbf{91.7}
+& 91.7 & \textbf{92.1} \\
+
+Right-hand F1 $\uparrow$
+& 92.1 & \textbf{96.0}
+& 94.6 & \textbf{96.1}
+& 80.2 & \textbf{84.9}
+& 89.7 & \textbf{92.5}
+& \textbf{93.5} & 92.6 \\
+
+Obj-motion F1 $\uparrow$
+& 96.0 & \textbf{98.1}
+& 69.8 & \textbf{70.7}
+& 89.6 & \textbf{92.1}
+& 89.2 & \textbf{93.9}
+& 96.5 & \textbf{97.3} \\
+
+Joint Acc $\uparrow$
+& 83.4 & \textbf{91.2}
+& 73.0 & \textbf{85.4}
+& 72.5 & \textbf{80.5}
+& 83.0 & \textbf{88.8}
+& 89.2 & \textbf{90.5} \\
+
+Seg-F1@50 $\uparrow$
+& 63.7 & \textbf{87.6}
+& 10.0 & \textbf{47.8}
+& 16.6 & \textbf{37.3}
+& 33.6 & \textbf{45.4}
+& 82.6 & \textbf{84.5} \\
+
+Event F1 $\uparrow$
+& 58.7 & \textbf{84.7}
+& 4.1 & \textbf{28.1}
+& 13.3 & \textbf{30.8}
+& 24.0 & \textbf{35.1}
+& 76.6 & \textbf{80.9} \\
+
+Obj Err (cm) $\downarrow$
+& 11.53 & \textbf{11.46}
+& 34.95 & \textbf{32.11}
+& 23.83 & \textbf{21.41}
+& 25.27 & \textbf{24.89}
+& \textbf{8.40} & 8.41 \\
+
+HOI Err (cm) $\downarrow$
+& \textbf{8.28} & 8.58
+& 20.64 & \textbf{16.46}
+& 18.24 & \textbf{16.60}
+& \textbf{16.60} & 16.68
+& 6.91 & \textbf{6.89} \\
+
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table*}
+
+\subsubsection{Qualitative Comparison}
+\label{sec:exp_qual}
+% [author note] doing（多数据集多方法整合可视化对比）
+
+Fig.~\ref{fig:qualitative} shows the reconstructions of all methods on one two-handed interaction of each dataset. The windows are selected among those in which IMU-HOI++ is accurate and IMU-HOI is not, so they illustrate how the methods fail rather than how often, which Tables~\ref{tab:sota_object_metrics} and~\ref{tab:sota_human_metrics} report. Every method is drawn relative to its own root position. This removes the drift of the global trajectory and leaves the body pose and the placement of the object relative to the body.
+
+IMU-HOI++ places the object in the hands in all five interactions. The box stays between the palms on OMOMO, the suitcase hangs from both hands on IMHD$^{2}$, the box follows the hands from the chest to above the head on BEHAVE, the hands rest on the rim of the table while it is tilted and set down on HODOME, and the dispenser stays in front of the torso on PAHOI. Its HOI Err over the five windows is 5.02--10.74\,cm. IMU-HOI reconstructs a similar body but loses the object, with an HOI Err of 31.49--159.93\,cm. The box sinks below the hands on OMOMO, the suitcase and the table are displaced by about 75\,cm on IMHD$^{2}$ and HODOME, the box on BEHAVE is 1.5\,m away from the hands that lift it, and the dispenser on PAHOI rises above the head in the last two key frames. The four pose estimators with an object branch estimate plausible bodies, but their integrated object positions are unrelated to the hands. On the minute-long sequences of IMHD$^{2}$, BEHAVE, and HODOME, the object lies 0.8 to 3.6\,m from its true position, below the floor or above the head. On the short clips of OMOMO and PAHOI, it stays within 9.19--45.10\,cm of its true position without meeting the hands.
+
+\vspace{0pt plus 3\baselineskip}% [float placement] lets a column end early before this heading
+% [float placement] the four figures of Sec. 5.3.2-5.3.4 are read here together; LaTeX then puts one on each of the following pages
+% ---------------- Figure pose_encoding_map ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/pose_encoding_map.pdf}
+  \caption{Interaction pose encoding on five HOI datasets. Each dot is a test frame published by the sliding
+  window, embedded by t-SNE from the input of the pose encoder (top) or from the pose features $\mathbf b_t$
+  (middle) and colored by its ground-truth contact configuration; up to 1500 frames are drawn per configuration.
+  The numbers and the bars give the balanced accuracy of a vote among the 15 nearest frames of other subjects, for
+  the joint positions alone (posture only), the encoder input, an untrained copy of the encoder (mean and range
+  over five initializations), and $\mathbf b_t$. IMHD has too few frames without contact for a fourth class.
+  Bottom: ground-truth body and object of the OMOMO frames closest to the center of each configuration in the
+  space of $\mathbf b_t$, two frames with different objects per configuration.}
+  \label{fig:pose_encoding}
+\end{figure*}
+
+% [float placement] second figure of Sec. 5.3.2
+% ---------------- Figure pose_encoding_phase ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/pose_encoding_phase.pdf}
+  \caption{Contact phases in the pose encoding on OMOMO. Left: the two maps of Fig.~\ref{fig:pose_encoding},
+  recomputed on frames balanced over six ground-truth contact phases and colored by phase; the number is the
+  balanced accuracy of the nearest-neighbor vote over the six phases. Right: share of the frames of each phase that
+  the vote assigns to this phase. Approach and post-release are the 15 frames before the onset of a hand contact
+  and after its release; onset and release are the first and the last 15 frames of the contact.}
+  \label{fig:pose_encoding_phase}
+\end{figure*}
+
+% [float placement] figure of Sec. 5.3.3
+% ---------------- Figure 5.3.3 ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/vc_response_curves.pdf}
+  \caption{Contact response around ground-truth interaction events on OMOMO, BEHAVE and HODOME.
+  Each curve averages the predicted probability (hand contact in the first two columns, object motion in the
+  last two) over all test events, aligned at the ground-truth onset or offset (frame 0, 30\,fps); bands show
+  95\% confidence intervals from a sequence-level bootstrap. The gray band marks the 10-frame look-ahead, in
+  which the sliding window already contains the event. IMUHOI++ w/ IMUHOI VC replaces only our VC module with
+  that of IMUHOI. Numbers give the peak slope of each curve (probability per frame; steepest 5-frame
+  least-squares slope within $[-10, +15]$ frames, drawn as a tangent); the factor in parentheses is IMUHOI++
+  relative to IMUHOI.}
+  \label{fig:vc_response}
+\end{figure*}
+
+% [float placement] figure of Sec. 5.3.4
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/contact_sensitivity_obj.pdf}
+  \caption{Sensitivity of IMUHOI++ to contact errors. We replace the contact output of the VC with corrupted
+    contact and plot the resulting increase in Obj Err (cm). Top: ground-truth (GT) contact with every onset or
+    every release shifted by up to 30 frames (1\,s); negative shifts are early. Bottom: flicker, i.e., random
+    3--10-frame runs inverted on a growing fraction of the frames, applied to GT contact (increase over exact GT
+    contact) or to the VC's own prediction (increase over the real VC). Dotted line: gap between the real VC and
+    exact GT contact. Bands: 95\% bootstrap intervals over test sequences.}
+  \label{fig:contact_sensitivity}
+\end{figure*}
+
+\subsection{Analysis of Pose-Prior-Guided Contact Estimation}
+\label{sec:exp_vc}
+
+\subsubsection{Ablation of Pose Priors and Contact Factorization}
+\label{sec:exp_vc_ablation}
+% [author note] done:分离创新点和身体部位消融不明显，改为对比IMUHOI的不同接触指标
+% [author note] 分析人体姿态先验、条件接触概率等核心设计的贡献，并研究不同身体部位信息对接触预测的影响。
+
+The VC of IMU-HOI predicts the contact probabilities directly from the inertial signals and the regressed velocities. To measure what the redesign of Section~\ref{sec:vc} adds, we replace our VC by that of IMU-HOI inside IMU-HOI++ and train OT and the joint stage on top of it. The replacement removes the redesign as a whole, that is, the pose-conditioned interaction prior and the motion-conditioned factorization with their supporting features, and the two pipelines differ only in the VC. Table~\ref{tab:vc_ablation} compares them.
+
+Our VC raises the frame-level F1 score in 14 of the 15 cases, by up to 9.9 points for the left hand on IMHD$^{2}$. The exception is the right hand on PAHOI (92.6 against 93.5). Frame-level scores are dominated by the long stretches inside and between contacts, which both models classify correctly, so they understate the difference. The metrics that depend on the transitions separate the two models. The Joint Acc rises by 5.8 to 12.4 points on OMOMO, IMHD$^{2}$, BEHAVE, and HODOME. The Seg-F1@50 rises from 63.7 to 87.6 on OMOMO and from 10.0--33.6 to 37.3--47.8 on the three datasets with minute-long sequences, and the Event F1 from 58.7 to 84.7 and from 4.1--24.0 to 28.1--35.1. The low segmental scores of the VC of IMU-HOI reflect spurious switches of the contact state. Our VC reduces their number from 15.8--44.7 to 4.2--17.5 per hand and minute on OMOMO, IMHD$^{2}$, and BEHAVE, a reduction of 61--81\%. On PAHOI, both models are accurate (Joint Acc 89.2 and 90.5), and the differences are small.
+
+Downstream, the more accurate contact lowers the Obj Err and the HOI Err on IMHD$^{2}$ by 2.84 and 4.18\,cm and on BEHAVE by 2.42 and 1.64\,cm. On OMOMO, HODOME, and PAHOI, the two pipelines stay within 0.38\,cm of each other, and the HOI Err on OMOMO is 0.30\,cm lower with the VC of IMU-HOI. Section~\ref{sec:exp_vc_sens} quantifies how contact errors of each kind reach the object.
+
+\subsubsection{Analysis of Interaction Pose Encoding}
+\label{sec:exp_pose_encoding}
+% [author note] done
+% [author note] 通过特征空间聚类或降维可视化，分析不同交互状态下的 pose encoding，验证其对接触状态的区分能力
+
+The pose features $\mathbf b_t$ are computed from the HP output alone (Section~\ref{sec:vc_pose}), and no object signal enters their encoder. We examine what they encode by comparing them with what the encoder receives. On every test set, we take the frames published by the sliding window, label each frame with its ground-truth contact configuration (no contact, left hand, right hand, or both hands), and draw up to 1500 frames per configuration. Fig.~\ref{fig:pose_encoding} embeds these frames from the encoder input and from $\mathbf b_t$. In the input, the configurations overlap. In $\mathbf b_t$, they occupy separate regions, most clearly on OMOMO, IMHD$^{2}$, and PAHOI.
+
+We measure the separation with a nearest-neighbor vote that cannot rely on the identity of a person. A frame is assigned the configuration of its 15 nearest frames from other subjects, and we report the balanced accuracy. The accuracy of $\mathbf b_t$ is 0.58--0.86 on the five datasets against 0.45--0.65 for the encoder input, and the difference of 0.13--0.21 is significant on every dataset. Two references locate the source of this gain. The joint positions without their dynamics reach 0.52--0.70, so the posture alone already indicates the active hand in part. An untrained copy of the encoder reaches 0.42--0.60 on average over five initializations and stays below its own input for each of them, so the recurrent architecture and its temporal context do not create the separation. Training does: under the losses of Section~\ref{sec:vc_pose}, the encoder extracts from the body motion which hand moves the object. The frames closest to the center of each region show the corresponding interactions (Fig.~\ref{fig:pose_encoding}, bottom).
+
+The encoding also resolves the course of an interaction. On OMOMO, the same vote over six contact phases reaches 0.64 with $\mathbf b_t$ and 0.48 with the input (Fig.~\ref{fig:pose_encoding_phase}). The gain is largest at the onset: the first 15 frames of a contact are recognized in 64\% of the cases instead of 33\%. The 15 frames after a release, the last 15 frames of a contact, and the hold phase gain 16 to 22 points (71\% instead of 49\%, 48\% instead of 29\%, and 62\% instead of 46\%), whereas the idle and approach phases change by 3 points. On BEHAVE, HODOME, and PAHOI, the gain is smaller (0.03--0.04) and significant on BEHAVE and PAHOI. The motion mode of a contact, such as lifting, pushing, or dragging, is separated equally well in the input and in $\mathbf b_t$ (differences of at most 0.04, none significant). The encoder therefore sharpens the interaction state that it is trained to expose and leaves the type of manipulation as the pose stream provides it.
+
+\subsubsection{Contact Transition Characteristics}
+\label{sec:exp_vc_response}
+% [author note] done，加斜率数值
+% [author note] 分析接触建立和释放过程中的预测响应曲线、转换速度及边界清晰度，验证 contact prediction 的时序特性。
+
+We next examine how the published contact probabilities behave around the ground-truth transitions. Fig.~\ref{fig:vc_response} aligns the probabilities of all test events at the ground-truth onset or offset and averages them, for IMU-HOI++, for the pipeline of Section~\ref{sec:exp_vc_ablation} with the VC of IMU-HOI, and for IMU-HOI. Each curve is summarized by its peak slope, the steepest 5-frame least-squares slope within $[-10,+15]$ frames of the event. The figure covers OMOMO, BEHAVE, and HODOME, which provide at least 112 events of every type from at least 27 test sequences.
+
+IMU-HOI++ ends a contact more decisively. When a hand releases the object, its contact probability falls 1.21, 1.58, and 1.84 times as steeply as with the VC of IMU-HOI on OMOMO, BEHAVE, and HODOME, and 1.24, 1.95, and 2.24 times as steeply as in IMU-HOI. All 95\% intervals of these ratios exclude one. Between 10 and 20 frames after the release, the probability has settled at 0.04, 0.22, and 0.28 on the three datasets, against 0.13--0.47 for the other two models. The object-motion probability behaves in the same way when the object comes to rest on OMOMO and HODOME, with slope ratios of 1.22--2.83, and the three models tie on BEHAVE (1.05--1.13). The two models with the VC of IMU-HOI have nearly the same release slopes although their OT modules differ, so the sharper release originates in the contact module. The factorization~\eqref{eq:vc_factor} contributes to it by construction: since $p_s\le p_m$, the contact probability of a hand falls together with the object-motion probability once the object rests, and the pose features mark the release phase (Section~\ref{sec:exp_pose_encoding}).
+
+The onsets are equally sharp for the three models on OMOMO and BEHAVE, with slope ratios of 0.91--1.02, except for the object-motion onset on OMOMO, where IMU-HOI++ is 1.31 times as steep as IMU-HOI. On HODOME, IMU-HOI++ is steeper at both onsets (1.24--1.38). All models start to rise inside the 10-frame lookahead, in which the window already contains the event. Before an onset, IMU-HOI++ holds the lowest contact probability on all three datasets, most clearly on OMOMO (0.12 against 0.18 and 0.25). A contact estimate of IMU-HOI++ thus starts from a lower level, rises as fast as the baselines, and returns to a lower level faster.
+
+\subsubsection{Downstream Sensitivity to Contact Errors}
+\label{sec:exp_vc_sens}
+% [author note] done
+
+OT consumes the contact triplet as the prior of its fusion, so contact errors propagate to the object. We measure this dependence on the trained IMU-HOI++ by replacing the output of VC at inference with corrupted contact (Fig.~\ref{fig:contact_sensitivity}). Timing errors shift every onset or every release of the ground-truth contact by up to 30 frames. Flicker inverts random runs of 3 to 10 frames on a given fraction of the frames, either in the ground-truth contact or in the prediction of VC itself.
+
+The contact estimate of IMU-HOI++ is close to its ceiling. Exact ground-truth contact lowers the Obj Err by 0.02, 0.40, and 0.67\,cm on PAHOI, OMOMO, and HODOME, by 1.53\,cm on BEHAVE, and by 2.56\,cm on IMHD$^{2}$ (dotted lines), and the HOI Err by 0.22--2.25\,cm. Contact estimation is therefore no longer the main source of the object error.
+
+Timing errors matter little until they remove a substantial part of a contact. A shift of 5 frames raises the Obj Err by at most 0.36\,cm on every dataset, and a shift of 15 frames by at most 2.57\,cm. On the clips of OMOMO and PAHOI, an onset that is 30 frames late or a release that is 30 frames early removes one second of contact and raises the Obj Err by 8.01 and 9.40\,cm on OMOMO and by 3.83 and 7.52\,cm on PAHOI, whereas one second of surplus contact costs at most 1.45\,cm. During a missing contact, the object moves with the hand while OT can only integrate its velocity. On the minute-long sequences, a shift of 30 frames costs at most 3.96\,cm.
+
+Flicker is the costly error. Inverting 5\% of the frames raises the Obj Err by 0.89--2.70\,cm, which is 1.6 to 3.6 times the largest cost of a timing error within $\pm10$ frames, and inverting 20\% raises it by 4.51--6.56\,cm. The cost is the same when the flicker is applied to the prediction of VC: up to 10\% of flipped frames, the two curves differ by at most 0.97\,cm. The frame-level accuracy does not predict this cost. Ground-truth contact with enough flicker to match the frame-level F1 score of our VC raises the Obj Err by 2.46\,cm on OMOMO and by 4.51\,cm on BEHAVE, 6.2 and 2.9 times the cost of the errors that our VC actually makes. The errors of our VC are thus mostly of the kind that OT tolerates, deviations in the timing of a contact rather than switches inside it. A contact estimator for object tracking should therefore be judged by its transitions and spurious switches, as in Table~\ref{tab:vc_ablation}, and the redesigned VC reduces precisely these errors.
+
+\vspace{0pt plus 3\baselineskip}% [float placement] lets a column end early before this heading
+% [float placement] table of Sec. 5.4.1
+% ---------------- Table ? ----------------
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:ablation_heads; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\caption{Ablation of the OT module on five HOI datasets. Lower is better; best in \textbf{bold}. w/o adaptive expert fusion: a shared predictor with fixed closed-form fusion weights replaces the per-hand FK experts, the learned four-way gate guided by the closed-form physical prior, and the fused-HOI loss. w/o object-state modelling: no closed-loop object-state feedback (forearm--object rotation, FK $\alpha$--$\beta$ filter), no static candidate with its IMU stationarity gate, and no bimanual closure. Bi-HOI: HOI Err on the frames in which both hands are in GT contact. IMUHOI as in Table~\ref{tab:sota_object_metrics}.}
+\vspace{-3mm}
+\label{tab:ablation_heads}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l*{20}{c}}
+\toprule
+& \multicolumn{4}{c}{OMOMO} & \multicolumn{4}{c}{$IMHD^{2}$} & \multicolumn{4}{c}{BEHAVE} & \multicolumn{4}{c}{HODOME} & \multicolumn{4}{c}{PAHOI} \\
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-9}
+\cmidrule(lr){10-13}
+\cmidrule(lr){14-17}
+\cmidrule(lr){18-21}
+\textbf{Methods}
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter
+& Obj Err & HOI Err & Bi-HOI & Jitter \\
+\midrule
+IMUHOI
+& 17.17 & 14.64 & 14.66 & 4.37
+& 103.31 & 97.50 & 46.76 & \textbf{8.96}
+& 95.30 & 79.60 & 75.18 & \textbf{3.13}
+& 81.43 & 59.12 & 60.21 & \textbf{3.64}
+& 19.71 & 21.56 & 25.97 & \textbf{1.08} \\
+\midrule
+w/o adaptive expert fusion
+& 12.26 & 9.77 & 10.17 & 3.81
+& 31.73 & 16.48 & 16.64 & 12.76
+& 22.77 & 17.04 & \textbf{14.84} & 5.20
+& 25.53 & 17.44 & 16.26 & 4.62
+& 8.56 & 7.54 & 8.20 & 2.71 \\
+w/o object-state modelling
+& 12.64 & 10.14 & 10.49 & 5.60
+& \textbf{31.07} & \textbf{15.84} & 17.27 & 25.92
+& 26.75 & 20.97 & 19.87 & 6.09
+& 27.96 & 20.89 & 20.10 & 13.82
+& 8.87 & 7.70 & 8.72 & 4.55 \\
+\textbf{IMUHOI++}
+& \textbf{11.46} & \textbf{8.58} & \textbf{8.88} & \textbf{3.40}
+& 32.11 & 16.46 & \textbf{16.43} & 12.03
+& \textbf{21.41} & \textbf{16.60} & 15.34 & 3.79
+& \textbf{24.89} & \textbf{16.68} & \textbf{15.54} & 3.83
+& \textbf{8.41} & \textbf{6.89} & \textbf{7.66} & 2.39 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+\subsection{Analysis of Closed-Loop Object Translation}
+\label{sec:exp_ot}
+
+\subsubsection{Ablation of Core Components}
+\label{sec:exp_ot_ablation}
+% [author note] done:w/o 反馈、w/o biclose，新旧模型w/o GT接触；指标增加双手交互帧误差
+
+Table~\ref{tab:ablation_heads} removes the two mechanisms of Section~\ref{sec:ot} in turn and retrains OT and the joint stage each time. Without adaptive expert fusion, one shared predictor outputs the offsets of both hands, and fixed weights computed in closed form from the contact triplet replace the learned gate and the fused hand--object loss. Without object-state modelling, the heads read neither the published object state nor the forearm--object rotation, the static and the bimanual-closure candidates are absent, and the FK candidates are not filtered.
+
+Both ablated variants remain far ahead of IMU-HOI, and each mechanism contributes. Removing adaptive expert fusion raises the HOI Err by 0.44--1.19\,cm and the Obj Err by 0.15--1.36\,cm on OMOMO, BEHAVE, HODOME, and PAHOI. Removing object-state modelling costs most on the long sequences: the Obj Err rises by 5.34\,cm on BEHAVE and by 3.07\,cm on HODOME, and the HOI Err by 4.37 and 4.21\,cm. Both interaction regimes contribute to this loss. The object rests in 30\% and 26\% of the test frames of these two datasets, and without a static candidate only integration covers these frames. In contact, the variant loses the state feedback, the rotation cue, and the closure candidate together, and its Bi-HOI rises from 15.34 to 19.87\,cm and from 15.54 to 20.10\,cm. Object-state modelling also smooths the trajectory. Without it, the object Jitter grows by a factor of 1.6 to 3.6 on the five datasets, for example from 3.83 to 13.82\,mm/frame$^2$ on HODOME, because the unfiltered FK candidates pass the frame-to-frame noise of the arm chain into the estimate. On two-handed frames, the complete model has the lowest Bi-HOI on OMOMO, IMHD$^{2}$, HODOME, and PAHOI, and the variant without adaptive expert fusion is 0.50\,cm lower on BEHAVE.
+
+IMHD$^{2}$ is the exception. Both variants reach a lower Obj Err than the complete model there (31.73 and 31.07\,cm against 32.11\,cm), and the variant without object-state modelling lowers the HOI Err by 0.62\,cm at twice the Jitter (25.92 against 12.03\,mm/frame$^2$). The 15 test sequences of IMHD$^{2}$ consist of fast swings and carries with a hand on the object in 96\% of the frames. A resting state hardly occurs, so the static candidate has little to hold, and the tracking filter trades accuracy during fast swings for smoothness.
+
+% [float placement] floats of Sec. 5.4.2
+% ---------------- Figure: long-horizon drift ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/drift_long_horizon.pdf}
+  \caption{Errors over time on the three datasets with minute-long test sequences (IMHD 15, BEHAVE 59 and HODOME
+    36 sequences). For each sequence, the per-frame Obj Err, HOI Err (ground-truth contact frames only) and Root
+    Err are averaged in 1-s bins; lines show the median over sequences and bands the interquartile range (IMUHOI++
+    and IMUHOI). Curves end once fewer than 10 sequences (or 20\% of them, whichever is more) remain. Models and
+    protocol as in Table~\ref{tab:sota_object_metrics}; the two cross pipelines exchange the VC or the OT stage
+    between IMUHOI and IMUHOI++. IMUHOI trains its OT stage jointly with the pose network, so the pipelines with
+    IMUHOI's OT also differ in Root Err.}
+  \label{fig:drift}
+\end{figure*}
+
+% [float placement] table of Sec. 5.4.2
+% ---------------- Table: long-horizon drift (generated: paper_table.tex) ----------------
+% B1 long-horizon drift (experiments/08_error_drift_curves, scripts/drift_b1/make_paper_drift.py);
+% medians over test sequences; same checkpoints as tab:sota_object_metrics (new full, seed 42, final).
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{3.1cm}  % wide Methods column (the swap rows' names), as in tab:sota_object_metrics
+\caption{Long-horizon drift on the three datasets with minute-long test sequences (median length 47.5--60.7\,s). 10\,s and 45\,s: error of each sequence averaged over the 1-s window ending at that time, in cm. Slope: least-squares slope of a sequence's per-frame error after its first 2\,s, in cm per 100 frames (HOI Err on ground-truth contact frames only). All values are medians over test sequences; models and protocol as in Table~\ref{tab:sota_object_metrics}. Lowest error in \textbf{bold}. On IMHD, the Obj Err of IMUHOI exceeds 40\,cm within the first 5\,s and then saturates, which keeps its slope low.}
+\vspace{-3mm}
+\label{tab:drift}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{L*{15}{C}}
+\toprule
+& \multicolumn{5}{c}{$IMHD^{2}$} & \multicolumn{5}{c}{BEHAVE} & \multicolumn{5}{c}{HODOME} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(lr){12-16}
+& \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} & \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} & \multicolumn{3}{c}{Obj Err} & \multicolumn{2}{c}{HOI Err} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}\cmidrule(lr){12-14}\cmidrule(lr){15-16}
+\textbf{Methods}
+& 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope & 10\,s & 45\,s & Slope & 45\,s & Slope \\
+\midrule
+IMUHOI
+& 54.67 & 82.81 & 0.31 & 59.83 & $-$0.04
+& 50.58 & 93.70 & 5.07 & 40.51 & 1.31
+& 41.21 & 69.40 & 3.07 & 26.98 & $-$0.05 \\
+\midrule
+IMUHOI VC + Our OT
+& 21.77 & 33.31 & 0.74 & 13.81 & 0.00
+& 18.04 & 32.19 & 1.26 & 21.85 & 0.20
+& \textbf{17.24} & \textbf{28.61} & 1.07 & \textbf{11.68} & 0.05 \\
+Our VC + IMUHOI OT
+& 31.09 & 86.74 & 4.99 & 21.16 & 0.11
+& 36.87 & 71.97 & 3.78 & 55.03 & 3.81
+& 22.14 & 32.28 & 1.28 & 17.62 & $-$0.06 \\
+\textbf{IMUHOI++}
+& \textbf{20.12} & \textbf{29.47} & 0.80 & \textbf{12.27} & 0.05
+& \textbf{16.14} & \textbf{29.23} & 1.25 & \textbf{17.76} & 0.24
+& 17.95 & 29.47 & 1.34 & 13.46 & 0.02 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.6em}
+\end{table*}
+
+% [float placement] second figure of Sec. 5.4.2
+%---------------- Figure: topdown_object_trajectories ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/topdown_object_trajectories.pdf}
+  \caption{Qualitative comparison of the object trajectories, seen from above, on one test sequence of each
+  dataset. Each panel overlays the ground-truth path of the object (gray) and the path published by one method
+  (colored) in the horizontal plane. The duration of the sequence is given on the left, and the number is the
+  Obj Err of the method over the plotted frames. The panels of a row share one scale, which follows the extent of
+  the ground-truth path, and a path that drifts beyond the panel is cut at its border. DIP* uses the ground-truth
+  root translation.}
+  \label{fig:topdown_traj}
+\end{figure*}
+
+\subsubsection{Long-Horizon Drift and Tracking Stability}
+\label{sec:exp_drift}
+% [author note] done: 这里可以画误差和序列长度的关系，具体序列曲线放在下面mamba对比里
+
+Online inference carries the object state from window to window over the whole recording, so object errors can accumulate with time. We examine this accumulation on IMHD$^{2}$, BEHAVE, and HODOME, whose test sequences have median lengths of 47.5 to 60.7\,s, with the models of Table~\ref{tab:sota_object_metrics}. Fig.~\ref{fig:drift} traces the Obj Err, the HOI Err, and the Root error over time, and Table~\ref{tab:drift} summarizes each method by its errors at 10\,s and 45\,s and by its drift slope, the least-squares slope of the error of a sequence after its first 2\,s.
+
+IMU-HOI++ keeps the hand--object relation stable throughout minute-long interactions. Its median HOI Err stays between 9.3 and 18.4\,cm from 10\,s to 45\,s, with drift slopes of 0.02--0.24\,cm per 100 frames. Its Obj Err grows by only 0.80--1.34\,cm per 100 frames and reaches 29.2--29.5\,cm at 45\,s, whereas IMU-HOI reaches 69.4--93.7\,cm. On BEHAVE and HODOME, the Obj Err of IMU-HOI grows 4.1 and 2.3 times as fast as that of IMU-HOI++. On IMHD$^{2}$, it exceeds 40\,cm within the first 5\,s and stays there, which yields a lower slope but a 2.8 times larger error at 45\,s. The HOI Err of IMU-HOI already reaches 28.9--46.9\,cm at 10\,s and remains at 27.0--59.8\,cm at 45\,s.
+
+The two cross pipelines trace this stability to our OT. With the VC of IMU-HOI, the Obj Err of our OT at 45\,s stays within 3.8\,cm of IMU-HOI++, and its drift slopes differ from those of IMU-HOI++ by at most 0.27\,cm per 100 frames for the Obj Err and 0.05\,cm per 100 frames for the HOI Err. With our VC, the OT of IMU-HOI still drifts to 86.7\,cm on IMHD$^{2}$ and to 72.0\,cm on BEHAVE at 45\,s, at 4.99 and 3.78\,cm per 100 frames. Only on HODOME does our VC alone hold it at 32.3\,cm.
+
+The residual object drift of IMU-HOI++ is inherited from the estimated root (bottom row of Fig.~\ref{fig:drift}). Its Obj Err and its Root error grow together, and its median Obj Err exceeds its median Root error by only 4.5--11.6\,cm at 10, 30, and 45\,s, against 22.3--70.3\,cm for IMU-HOI, whose objects drift away from the hands. With the object bound to the hands, the long-horizon object error of IMU-HOI++ is dominated by the root drift of the pose stage rather than by object tracking.
+
+Fig.~\ref{fig:topdown_traj} shows what these errors mean for the trajectory. It draws the object path that each method publishes on one test sequence of each dataset, seen from above. On the minute-long sequences of IMHD$^{2}$, BEHAVE, and HODOME, the paths of the four pose estimators with an object branch leave the ground-truth path, and the path of IMU-HOI keeps its shape with visible offsets on BEHAVE and HODOME. IMU-HOI++ stays on the ground-truth path until the end of the sequence, with an Obj Err of 16.5--21.8\,cm. On the OMOMO sequence, only IMU-HOI++ reproduces both turns of the path. On the PAHOI sequence, TIP* and GlobalPose* also stay close to the ground truth (10.3 and 9.4\,cm), and IMU-HOI++ has the smallest error (7.0\,cm).
+
+% [float placement] figure of Sec. 5.4.3
+% ---------------- Figure 5.4.3 (performance across interaction modes) ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/interaction_modes.pdf}
+  \caption{Performance of IMUHOI++ across interaction modes. Top: one test segment for each hand configuration and
+    motion mode, shown by three key frames from left to right. The estimated body (colored by motion mode) and
+    object (dark) are drawn over the ground truth (gray), so the gray that remains visible is the error in the world
+    frame; the numbers are the Obj Err and the HOI Err over the shown frames. Every example is taken from the middle
+    of the error distribution of its mode: both of its errors lie within the interquartile range of the hand-contact
+    segments of this mode on the dataset. Bottom: Obj Err and HOI Err over the frames of each hand configuration and
+    of each motion mode on the five datasets, with 95\% confidence intervals from a bootstrap over sequences. The
+    dotted line is the mean over all hand-contact frames of the dataset. A mode that does not occur in a dataset
+    leaves its slot empty, and a mode with fewer than five sequences or 500 frames is drawn pale.}
+  \label{fig:interaction_modes}
+\end{figure*}
+
+\subsubsection{Performance across Interaction Modes}
+\label{sec:exp_modes}
+% [author note] done
+% [author note] 评估单手持物、双手协同、模式切换？的性能表现？
+
+The aggregate errors mix interactions of different kinds. We partition the test frames with a hand in contact in two ways, using the ground-truth motion. The hand configuration is \emph{one hand} or \emph{two hands}. The motion mode is assigned to each contact segment from the trajectory of the object relative to its support. In \emph{lift/carry}, the object leaves its support. In \emph{push/drag}, it slides at least 15\,cm on its support while it stays upright (tilt of at most $15^\circ$). In \emph{tilted drag}, it slides while it is tilted by more than $15^\circ$, as a trolley case on its wheels or a table lifted at one end. In \emph{swing}, it is off its support and rotates faster than $360^\circ$/s on at least a quarter of the frames. Fig.~\ref{fig:interaction_modes} shows one segment of each stratum and the errors of IMU-HOI++ on each stratum, averaged over its frames.
+
+IMU-HOI++ is accurate across the manipulation types and not only for the dominant lift-and-carry interactions. Lifting and upright pushing are equally accurate: on OMOMO and BEHAVE, the two modes differ by 1.1\,cm in Obj Err, in opposite directions and without significance, and by at most 0.30\,cm in HOI Err. Swinging and carrying do not differ significantly on IMHD$^{2}$ either. Tilted dragging is harder. On OMOMO, where 217 test sequences contain it, its Obj Err is 2.6\,cm above that of lift/carry (14.56 against 11.98\,cm). On HODOME, its HOI Err is 25.59\,cm against 14.22\,cm, a difference that stems mainly from two of the nine sequences with this mode, a trolley case and a desk.
+
+The hand configuration matters on BEHAVE and HODOME, where the HOI Err on one-handed frames is 4.0 and 4.5\,cm above that on two-handed frames (18.52 against 14.49\,cm and 18.78 against 14.26\,cm). The two configurations do not differ significantly on OMOMO (8.64 and 8.91\,cm) and on IMHD$^{2}$. Two palms constrain the object from both sides, which the closure candidate exploits, whereas a one-handed estimate rests on a single predicted offset. PAHOI reverses the order (5.12 against 7.98\,cm). Its two strata contain different objects: the one-handed frames are mostly grabs of small objects, and the two-handed frames are carries and pushes of large ones.
+
+Relative to its dataset, the hardest stratum is push/drag on PAHOI. Its Obj Err of 17.86\,cm and its HOI Err of 14.18\,cm are twice the averages of PAHOI and 8.5 and 8.0\,cm above lift/carry. The error concentrates on three sequences in which one subject pushes a water dispenser (Obj Err 27--32\,cm). The training split contains this subject only carrying the dispenser, never pushing it.
+
+The advantage over IMU-HOI does not depend on the interaction type. On every stratum with at least five sequences, the errors of IMU-HOI++ are below those of IMU-HOI, by 18--88\% in Obj Err and by 37--93\% in HOI Err, and exchanging only the OT of IMU-HOI for ours reproduces these reductions to within 6.5 percentage points.
+
+% [float placement] figure of Sec. 5.4.4
+%---------------- Figure: object-state perturbation ----------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/perturbation_recovery.pdf}
+  \caption{Recovery from a displaced object state. At a random frame, the published object position is displaced by
+    20\,cm in a random direction, and $r$ is the fraction of the displacement retained in the closed-loop object
+    state (median over events; bands: interquartile range). All methods share the same events; panel titles give
+    their number. (a) Events with a hand in ground-truth contact at the injection, against the time since the
+    injection (logarithmic axis). Dotted lines mark multiples of 59 frames, where the sliding window starts at the
+    displaced frame or at a frame displaced by an earlier echo. (b) Events without contact at the injection, aligned
+    to the next ground-truth contact onset; datasets with fewer than 30 events that reach contact within 10\,s are
+    not plotted. Curves end where fewer than half of the events remain observable. w/o object-state modelling as in
+    Table~\ref{tab:ablation_heads}.}
+  \label{fig:perturbation}
+\end{figure*}
+
+\subsubsection{Sensitivity to Object Position Perturbations}
+\label{sec:exp_perturb}
+% [author note] done
+
+IMU-HOI++ reads its own published object state back at every frame: the heads of OT receive it as feedback~\eqref{eq:feedback}, the inertial and the static candidate propagate it, the tracking filter carries it, and each sliding window initializes the heads of OT and the object velocity of VC from it. We therefore test whether an error in this state persists. At a random frame $t_p$, we displace the published object position by $\mathbf d$ ($\lVert\mathbf d\rVert=20$\,cm, random direction) and continue online inference. The retained fraction $r(k)=\lVert\tilde{\mathbf p}_O(t_p+k)-\hat{\mathbf p}^{\mathrm{cl}}_O(t_p+k)\rVert/\lVert\mathbf d\rVert$ compares the closed-loop object positions with ($\tilde{\mathbf p}_O$) and without ($\hat{\mathbf p}^{\mathrm{cl}}_O$) the displacement: $r=1$ keeps the whole displacement, and $r=0$ removes it. We draw 1671 events from the five test sets, split them by whether a hand is in ground-truth contact at $t_p$, and apply the same events to IMU-HOI, to IMU-HOI++ without object-state modelling (Table~\ref{tab:ablation_heads}), and to IMU-HOI++ (Fig.~\ref{fig:perturbation}).
+
+In contact, the per-hand FK candidates place the object from the current palm and the predicted offset, so the displacement barely reaches them, and IMU-HOI++ reduces it below 10\% within 0.13--0.17\,s on all five datasets. The tracking filter shapes this recovery. It moves its state toward the corrected candidates with the gain $\alpha_{\mathrm f}=0.35$, which leaves $r=0.65$--$0.68$ after one frame and causes an overshoot of 9--13\% at about 0.3\,s. A displacement of the fused position alone, with the filter state kept, is corrected within one frame, and the recovery is linear in the displacement: the curves for 10, 20, and 40\,cm coincide. The lag buys smoothness. Disabling the filter at inference changes the Obj Err and the HOI Err by at most 0.18\,cm on HODOME and BEHAVE but raises the mean acceleration of the closed-loop object state by 70--86\%. Without object-state modelling, the fused candidates are published unfiltered, and the displacement vanishes within one frame (six frames on BEHAVE). IMU-HOI instead carries the displacement forward. On BEHAVE and HODOME, its gate weights the inertial candidate by 0.99 and 0.95 even in contact, and after 1\,s IMU-HOI still retains 69\%, 34\%, and 19\% of the displacement on BEHAVE, IMHD$^{2}$, and HODOME. On the short OMOMO sequences, IMU-HOI recovers within five frames, and on PAHOI it keeps the whole displacement, as its gate follows the inertial candidate during contact.
+
+% [float placement] Tables of Sec. 5.5.1 and 5.5.2, read inside Sec. 5.4.4 so that they land on the page where 5.5 starts
+% ---------------- Table ? ----------------
+% 泛化性分析
+% refreshed 2026-11-14 (new full v2c_lg_static_biclose, seed 42, final checkpoints): tab:cross_dataset; sources outputs/IMUHOI++/RNN_cano/paper_newfull_20261113/results/paper/sources.json
+\begin{table*}[t]
+\centering
+\caption{Cross-dataset generalization of our method: trained on OMOMO only and tested on the OMOMO test set and on each other dataset without fine-tuning. Lower is better.}
+\vspace{-3mm}
+\label{tab:cross_dataset}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\small
+\begin{tabular}{l*{7}{c}}
+\toprule
+\textbf{Dataset} & Obj Err & HOI Err & MPJPE & MPJRE & Root Err & Jitter & Obj Jitter \\
+& (cm) & (cm) & (cm) & (deg) & (cm) & (mm/f$^2$) & (mm/f$^2$) \\
+\midrule
+OMOMO & 11.46 & 8.58 & 2.70 & 4.07 & 5.94 & 2.48 & 3.40 \\
+IMHD & 51.07 & 32.50 & 9.79 & 12.65 & 28.48 & 3.29 & 21.74 \\
+BEHAVE & 32.83 & 25.21 & 6.99 & 9.03 & 27.90 & 4.52 & 7.23 \\
+HODome & 36.60 & 27.29 & 8.09 & 11.05 & 27.37 & 2.89 & 5.41 \\
+PAHOI & 16.82 & 13.87 & 5.08 & 6.43 & 10.39 & 2.37 & 2.89 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% [float placement] table of Sec. 5.5.2
+%---------------- Table: backbone_context ---------------
+\begin{table*}[t]
+\centering
+\renewcommand{\mw}{1.3cm}
+\caption{LSTM and Mamba-2 recurrent cores under different window lengths $W$ on five HOI datasets. Every recurrent core of HP, VC, and OT is either an LSTM (GRU) or a Mamba-2 block of matched parameter count, and each pipeline is trained and evaluated online with its own $W$. Errors in cm on steady-state frames, $t\geq480$ ($t\geq120$ on OMOMO and PAHOI), averaged per test sequence and then over sequences. $^{\dagger}$: the difference of a Mamba-2 entry from the LSTM at the same $W$ is significant (its 95\% paired-bootstrap interval over test sequences excludes zero). Numbers are lower-is-better. The better result of each pair is in \textbf{bold}.}
+\vspace{-3mm}
+\label{tab:backbone_context}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cL*{15}{C}}
+\toprule
+&
+& \multicolumn{3}{c}{OMOMO}
+& \multicolumn{3}{c}{$IMHD^{2}$}
+& \multicolumn{3}{c}{BEHAVE}
+& \multicolumn{3}{c}{HODOME}
+& \multicolumn{3}{c}{PAHOI} \\
+\cmidrule(lr){3-5}
+\cmidrule(lr){6-8}
+\cmidrule(lr){9-11}
+\cmidrule(lr){12-14}
+\cmidrule(lr){15-17}
+$W$ & \textbf{Backbone}
+& Obj Err & HOI Err & Root
+& Obj Err & HOI Err & Root
+& Obj Err & HOI Err & Root
+& Obj Err & HOI Err & Root
+& Obj Err & HOI Err & Root \\
+\midrule
+\multirow{2}{*}{60} & LSTM
+& \textbf{15.76} & \textbf{9.47} & \textbf{9.09}
+& \textbf{33.40} & 16.74 & \textbf{23.55}
+& \textbf{24.30} & \textbf{16.68} & \textbf{18.82}
+& \textbf{27.09} & \textbf{16.56} & \textbf{22.55}
+& \textbf{12.55} & \textbf{7.00} & \textbf{7.44} \\
+ & Mamba-2
+& 18.07$^{\dagger}$ & 10.14$^{\dagger}$ & 10.35$^{\dagger}$
+& 38.80$^{\dagger}$ & \textbf{16.36} & 29.06$^{\dagger}$
+& 25.74 & 16.99 & 21.48$^{\dagger}$
+& 28.26 & 17.54 & 23.96
+& 13.88$^{\dagger}$ & 7.04 & 9.53$^{\dagger}$ \\
+\midrule
+\multirow{2}{*}{120} & LSTM
+& \textbf{14.99} & \textbf{9.34} & \textbf{8.62}
+& \textbf{31.75} & 15.95 & \textbf{21.66}
+& \textbf{24.41} & 17.16 & \textbf{18.85}
+& \textbf{26.46} & \textbf{16.27} & \textbf{21.48}
+& \textbf{11.38} & 7.33 & \textbf{6.34} \\
+ & Mamba-2
+& 16.83$^{\dagger}$ & 9.55 & 10.05$^{\dagger}$
+& 34.67 & \textbf{14.80} & 25.69
+& 25.74 & \textbf{16.09} & 21.70$^{\dagger}$
+& 29.32 & 16.87 & 26.20$^{\dagger}$
+& 11.83 & \textbf{7.15} & 7.14$^{\dagger}$ \\
+\midrule
+\multirow{2}{*}{240} & LSTM
+& - & - & -
+& 35.19 & 15.31 & 25.16
+& \textbf{24.43} & 16.91 & \textbf{18.31}
+& \textbf{26.91} & \textbf{15.67} & \textbf{22.72}
+& - & - & - \\
+ & Mamba-2
+& - & - & -
+& \textbf{32.75} & \textbf{14.92} & \textbf{23.94}
+& 24.95 & \textbf{15.64} & 20.70
+& 27.18 & 16.66 & 23.09
+& - & - & - \\
+\bottomrule
+\end{tabular}}
+\vspace{-0.6em}
+\end{table*}
+
+A second response appears about 2\,s after the injection (dotted lines in Fig.~\ref{fig:perturbation}(a)). The published history is never rewritten, so 59 frames after $t_p$ the sliding window starts at the displaced frame and reads the displacement back through two paths: the heads of OT are initialized from the displaced object position, and for three windows the velocity initializer of VC~\eqref{eq:vinit} contains a jump of $\mathbf d$. IMU-HOI follows the second path. Its inertial candidate integrates the spurious velocity, and the retained fraction rises again to 0.41--0.71 on IMHD$^{2}$, BEHAVE, and HODOME. Without object-state modelling, the FK experts follow the first path and reproduce 0.71 and 0.63 of the displacement on HODOME and BEHAVE, which gives an echo of 0.41 on HODOME. Each echo is published and read back one window later, so the echoes recur and decay slowly (0.41, 0.25, and 0.11 on HODOME). IMU-HOI++ keeps the echo at or below 0.07 on all five datasets and shows no later echo above 0.03. Its gate weights the inertial candidate by at most 0.04 during the echo, which blocks the spurious velocity, and its FK candidates reproduce only 0.06--0.07 of the displacement. With the filter and the state feedback both disabled at inference, the FK experts still reproduce only 0.17--0.29 of it. The experts have thus learned to rely on the cues of the current frame rather than on their initialization, and disabling the state feedback raises the Obj Err by 3.6--4.3\,cm.
+
+Without contact, only the object IMU observes the object, and its accelerations do not determine the absolute position, so all three methods retain the displacement until a hand reaches the object. Aligned to the next ground-truth contact onset (Fig.~\ref{fig:perturbation}(b)), IMU-HOI++ reduces the displacement to 0.14--0.32 within 1\,s on OMOMO, BEHAVE, and HODOME. IMU-HOI recovers on OMOMO but still retains 0.93 on BEHAVE and 0.48 on HODOME. Errors in the published object state are therefore removed by the contact anchors instead of accumulating in the closed loop. Object-state modelling keeps this recovery within 0.17\,s while it smooths the state, and it suppresses the read-back echo of the sliding window.
+
+\vspace{0pt plus 3\baselineskip}% [float placement] lets a column end early before this heading
+\subsection{Generalization and Practical Evaluation}
+\label{sec:exp_general}
+
+\subsubsection{Cross-Dataset Generalization}
+\label{sec:exp_cross}
+% [author note] done
+
+The five datasets differ in their subjects, objects, interactions, and capture systems. We train IMU-HOI++ on OMOMO alone and evaluate it on the test sets of the four other datasets without any adaptation (Table~\ref{tab:cross_dataset}). The checkpoints are those of the OMOMO row of Table~\ref{tab:sota_object_metrics}, and the forward kinematics use the body template of the target dataset.
+
+The transfer gap appears first in the body. The Pos Err rises to 5.08--9.79\,cm, 2.0 to 2.6 times the error of the models trained on the target datasets (Table~\ref{tab:sota_human_metrics}), and the Root error to 10.39--28.48\,cm. The object follows: the Obj Err on the four target datasets is 34.33\,cm on average, against 21.71\,cm with in-domain training, and the HOI Err is 13.87--32.50\,cm against 6.89--16.68\,cm. The errors are largest on IMHD$^{2}$, whose fast swings make up 53\% of its test frames and are almost absent from OMOMO.
+
+The closed-loop design nevertheless transfers. On the three datasets with minute-long sequences, IMU-HOI++ without any training on the target data still has a lower Obj Err (32.83--51.07\,cm) and a lower HOI Err (25.21--32.50\,cm) than every compared method trained on the target dataset, whose errors are at least 81.43 and 59.12\,cm (Table~\ref{tab:sota_object_metrics}). On the short clips of PAHOI, where integration has little time to drift, three of the five compared methods trained in-domain remain more accurate (Obj Err of 8.29--15.01\,cm against 16.82\,cm). Anchoring the object to the hands and to its resting position holds for any subject and object, whereas the predicted hand--object offsets and the pose estimate depend on the training data.
+
+\subsubsection{Comparison of Temporal Modeling Architectures}
+\label{sec:backbone_context}
+% [author note] doing: 所有指标对比以及长序列误差对比分析统计
+
+Online inference estimates every frame from a window of $W$ frames whose recurrences start from the published stream (Section~\ref{sec:online}). The recurrent cores of HP, VC, and OT therefore process exactly $W$ frames, whatever the length of the recording, and the temporal context available to them is set by the window length rather than by the sequence length. We test whether a state-space model makes better use of a longer context than the LSTM by replacing every LSTM and GRU core of the three modules with Mamba-2 blocks~\cite{dao2024transformers}. Each Mamba-2 core keeps the number of layers of the core it replaces. Its blocks are pre-normalized residual blocks with a state size of 16, a head dimension of 16, and an expansion factor of 2.4. This single width factor matches the parameter counts of the LSTM modules to within 0.4\% for HP, 1.9\% for OT, and 5.0\% for VC. A learned initial state becomes a rank-2 initial state of the state-space recursion, each bidirectional core runs one stack of blocks in each direction, and the closed-loop heads of OT step the recursion frame by frame.
+
+Both architectures are trained as complete pipelines with $W\in\{60,120,240\}$. On OMOMO and PAHOI, where only 10\% and 20\% of the test sequences are longer than 240 frames plus the lookahead, we use $W\in\{60,120\}$. Every optimization step processes the same number of frames as at $W=60$, so the batch size scales with $60/W$, and all other settings follow Section~\ref{sec:schedule}. The pipelines are trained on complete training sequences, from which windows of every $W$ can be drawn, with one seed per configuration. The LSTM at $W=60$ is therefore retrained, and its errors differ from those in Table~\ref{tab:sota_object_metrics}. Each pipeline is evaluated online with its own $W$ and a lookahead of $D=10$. The warm-up block publishes the first $W$ frames of a sequence from a single pass that starts at $\mathcal S_0$, so these frames are estimated differently for every $W$. Table~\ref{tab:backbone_context} therefore reports steady-state frames, $t\geq480$ ($t\geq120$ on OMOMO and PAHOI), which every $W$ publishes from sliding windows. Sequences without such frames drop out, which leaves 946 of the 1173 OMOMO and 105 of the 113 PAHOI test sequences. The differences between the architectures are paired by test sequence. The change of this difference from $W=60$ to the largest $W$ is the interaction of architecture and window length, and a negative interaction means that the longer window benefits Mamba-2 more than the LSTM.
+
+Mamba-2 does not improve object tracking at any window length. Its Obj Err exceeds that of the LSTM in 12 of the 13 configurations, significantly in four, and its Root error is higher in the same 12, significantly in eight. The two differences share their sign in every configuration, and the root gap originates in HP. Over all published frames, the Mamba-2 HP raises the root error by 0.6 to 4.3\,cm in these 12 configurations and lowers it only in the remaining one, IMHD$^{2}$ at $W=240$. The body pose itself is unaffected, with Pos Err differences below 0.2\,cm. Because OT binds the object to the hands, the object follows the root trajectory of the pose stage, the same dependence that dominates the long-horizon object error in Fig.~\ref{fig:drift}.
+
+The HOI Err shows no consistent effect of the architecture. Its differences range from $-1.26$ to $+0.98$\,cm, and only the one on OMOMO at $W=60$ is significant, in favor of the LSTM. On BEHAVE, the HOI Err of Mamba-2 falls from 16.99 to 15.64\,cm as $W$ grows from 60 to 240, while that of the LSTM stays between 16.68 and 17.16\,cm, which gives a significant interaction of $-1.57$\,cm. OMOMO shows a smaller interaction of $-0.45$\,cm. HODOME, whose test sequences all exceed 1700 frames, does not reproduce this trend: its HOI Err difference stays at $+0.98$, $+0.60$, and $+0.98$\,cm across the three windows. The interactions on PAHOI and IMHD$^{2}$ are $-0.23$ and $-0.01$\,cm.
+
+Longer windows narrow the object gap without reversing it. The Obj Err interaction is negative on all five datasets. On OMOMO, BEHAVE, HODOME, and PAHOI, it amounts to $-0.46$ to $-0.92$\,cm, none of these values is significant, and Mamba-2 keeps the higher Obj Err at the largest $W$ on all four. PAHOI shows the clearest narrowing, in the root: its Root error gap shrinks significantly from 2.09 to 0.81\,cm, and its Obj Err gap from 1.32 to 0.45\,cm. IMHD$^{2}$ is the only dataset on which Mamba-2 reaches a lower Obj Err, at $W=240$, with an interaction of $-7.85$\,cm whose interval ends at $-0.01$\,cm. Three of its 15 test sequences contribute $-7.05$\,cm of this interaction. On each of them, the HP root error varies by 17 to 30\,cm across the six trained pipelines, and the largest error falls on Mamba-2 at $W=60$ for two of them and on the LSTM at $W=240$ for the third. The reversal on IMHD$^{2}$ therefore reflects the variability of single HP training runs on minute-long sequences rather than an effect of the window length.
+
+On the same GPU, a Mamba-2 pipeline takes 1.2 to 2.4 times as long to train as its LSTM counterpart, and an OT epoch 1.6 to 2.5 times as long. At matched parameter count, the state-space cores neither turn a longer window into a lower object error nor change the hand--object relation, and their object error differences follow the root error of HP. IMU-HOI++ therefore keeps the LSTM.
+
+\subsubsection{Computational Efficiency and Latency}
+\label{sec:exp_efficiency}
+% [author note] doing
+
+% Measured 2026-11-29 (single stream, three BEHAVE test sequences of 1418--1422 frames, RTX 4080 SUPER under WSL2,
+% PyTorch 1.13.1; time per published frame after the warm-up block, CUDA-synchronized): IMU-HOI++ 49.7 / 33.2 / 27.8 /
+% 26.0 / 19.7 ms for K = 1 / 2 / 3 / 4 / 8 windows per batch, IMU-HOI 33.4 ms at K = 1. Parameters from the checkpoints:
+% IMU-HOI++ 6,794,355 (HP) + 1,575,582 (VC) + 2,395,015 (OT); IMU-HOI 8,627,530 in total.
+IMU-HOI++ publishes frame $t$ once the measurements of frame $t+D$ have arrived. Its algorithmic latency is therefore the lookahead of $D=10$ frames, 0.33\,s at 30\,fps, and the smoothing of HP and the bidirectional networks of VC operate inside this lookahead. The pipeline has 10.8 million parameters, of which HP holds 6.8 million, VC 1.6 million, and OT 2.4 million, against 8.6 million parameters of IMU-HOI.
+
+For every published frame, HP and VC process one window of $W+D=70$ frames, and OT advances its teacher-forced prefix in one batched recurrent pass and takes a single closed-loop step (Section~\ref{sec:online}). All recurrent states restart in every window, so the cost of a frame does not depend on the length of the recording. We measure the time per published frame of a single stream with our PyTorch implementation on one NVIDIA RTX 4080 SUPER GPU, on three BEHAVE test sequences of 47\,s. With one window per frame, IMU-HOI++ takes 49.7\,ms per frame, and IMU-HOI takes 33.4\,ms under the same protocol. The windows of $K$ consecutive frames take all their initializers from frames that are published before the first of them. HP and VC can therefore process them as one batch, which leaves the estimates unchanged up to numerical precision and adds $K-1$ frames of latency. The time per frame then falls to 33.2\,ms for $K=2$, 27.8\,ms for $K=3$, and 19.7\,ms for $K=8$. With $K=3$, IMU-HOI++ processes 36 frames per second, above the sensor rate of 30\,fps, at a latency of 12 frames (0.40\,s).
+
+
+\bibliography{ref}
+	
+	
+	% if have a single appendix:
+	%\appendix[Proof of the Zonklar Equations]
+	% or
+	%\appendix  % for no appendix heading
+	% do not use \section anymore after \appendix, only \section*
+	% is possibly needed
+	
+	% use appendices with more than one appendix
+	% then use \section to start each appendix
+	% you must declare a \section before using any
+	% \subsection or using \label (\appendices by itself
+	% starts a section numbered zero.)
+	%
+	
+	
+	%\appendices
+	%\section{Proof of the First Zonklar Equation}
+	%Appendix one text goes here.
+	
+	% you can choose not to have a title for an appendix
+	% if you want by leaving the argument blank
+	%\section{}
+	%Appendix two text goes here.
+	
+	
+	% use section* for acknowledgment
+	\ifCLASSOPTIONcompsoc
+	% The Computer Society usually uses the plural form
+	%\section*{Acknowledgments}
+	%\else
+	% regular IEEE prefers the singular form
+	%\section*{Acknowledgment}
+	%\fi
+	
+	
+	
+	% Can use something like this to put references on a page
+	% by themselves when using endfloat and the captionsoff option.
+	\ifCLASSOPTIONcaptionsoff
+	\newpage
+	\fi
+	
+	
+	
+	% trigger a \newpage just before the given reference
+	% number - used to balance the columns on the last page
+	% adjust value as needed - may need to be readjusted if
+	% the document is modified later
+	%\IEEEtriggeratref{8}
+	% The "triggered" command can be changed if desired:
+	%\IEEEtriggercmd{\enlargethispage{-5in}}
+	
+	% references section
+	
+	% can use a bibliography generated by BibTeX as a .bbl file
+	% BibTeX documentation can be easily obtained at:
+	% http://mirror.ctan.org/biblio/bibtex/contrib/doc/
+	% The IEEEtran BibTeX style support page is at:
+	% http://www.michaelshell.org/tex/ieeetran/bibtex/
+	%\bibliographystyle{IEEEtran}
+	% argument is your BibTeX string definitions and bibliography database(s)
+	%\bibliography{IEEEabrv,../bib/paper}
+	%
+	% <OR> manually copy in the resultant .bbl file
+	% set second argument of \begin to the number of references
+	% (used to reserve space for the reference number labels box)
+	% \begin{thebibliography}{1}
+		
+		% \bibitem{IEEEhowto:kopka}
+		% H.~Kopka and P.~W. Daly, \emph{A Guide to \LaTeX}, 3rd~ed.\hskip 1em plus
+		%   0.5em minus 0.4em\relax Harlow, England: Addison-Wesley, 1999.
+		
+		% \end{thebibliography}
+	
+	% biography section
+	% 
+	% If you have an EPS/PDF photo (graphicx package needed) extra braces are
+	% needed around the contents of the optional argument to biography to prevent
+	% the LaTeX parser from getting confused when it sees the complicated
+	% \includegraphics command within an optional argument. (You could create
+	% your own custom macro containing the \includegraphics command to make things
+	% simpler here.)
+	%\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{mshell}}]{Michael Shell}
+	% or if you just want to reserve a space for a photo:
+	
+	% \begin{IEEEbiography}{Michael Shell}
+		% Biography text here.
+		% \end{IEEEbiography}
+	
+	% if you will not have a photo at all:
+	% \begin{IEEEbiographynophoto}{John Doe}
+		% Biography text here.
+		% \end{IEEEbiographynophoto}
+	
+	% insert where needed to balance the two columns on the last page with
+	% biographies
+	%\newpage
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{xspc1}}]{Songpengcheng Xia}
+	% 	(Student Member. IEEE) received the B.S. degree in navigation engineering from Wuhan University, Wuhan, China, in 2019. He is currently pursuing the Ph.D. degree with Shanghai Jiao Tong University, Shanghai, China. His current research interests include machine learning, inertial navigation, multi-sensor fusion and sensor-based human activity recognition.
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Lei_Chu}}]{Lei Chu}
+	% 	(Senior Member, IEEE) received the
+	% 	Ph.D. degree from Shanghai Jiao Tong University
+	% 	(SJTU) in December 2019. He has been a full-time
+	% 	Research Scholar with the University of Southern
+	% 	California, Los Angeles, CA, USA, hosted by
+	% 	Prof. Andreas F. Molisch, since 2021. Before that,
+	% 	he was a senior research associate with the School of Electronics, Information, and Electrical Engineering,
+	% 	SJTU. He has contributed
+	% 	to three book chapters, authored over fifty papers in refereed
+	% 	journals/conferences, and issued several patents. His current research focuses on merging learning theory with neural network optimization for wireless communications and intelligent sensing. He serves as a regular reviewer for dozens of IEEE journals and
+	% 	conferences. He is an associate/academic editor for \textit{IET Electrical Systems in Transportation, Wiley Journal of Sensors, Journal of Artificial Intelligence and Big Data}.
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Ling_Pei}}]{Ling Pei}
+	% 	(Senior Member, IEEE) received the Ph.D. degree from Southeast University, Nanjing, China, in 2007. From 2007 to 2013, he was a Specialist Research Scientist with the Finnish Geospatial Research Institute. He is currently a Professor at the School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University. He has authored or co-authored over 100 scientific papers. He is also an inventor of 25 patents and pending patents. His main research is in the areas of indoor/outdoor seamless positioning, ubiquitous computing, wireless positioning, Bio-inspired navigation, context-aware applications, location-based services, and navigation of unmanned systems. Dr. Pei was a recipient of the Shanghai Pujiang Talent in 2014 and ranked as the World's Top 2\% scientists by Stanford University in 2022.
+	% \end{IEEEbiography}
+
+ %        \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{YJR.jpg}}]{Jiarui Yang}
+	% 	(Student Member, IEEE) received the B.S. degree in telecommunication engineering from Politecnico di Torino, Turin, Italy in 2018. He received the M.S. degree in communication systems from KTH Royal Institute of Technology, Stockholm, Sweden in 2021. He is currently working toward the Ph.D. degree in information and communication engineering with Shanghai Jiao Tong University, Shanghai, China. His research interests include machine learning, deep learning, and human pose estimation.
+
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Wenxian_Yu}}]{Wenxian Yu}
+	% 	(Senior Member, IEEE) received the B.S., M.S., and Ph.D. degrees from the National University of Defense Technology, Changsha, China, in 1985, 1988, and 1993, respectively.
+	% 	From 1996 to 2008, he was a Professor with the College of Electronic Science and Engineering, National University of Defense Technology, where he was also the Deputy Head of the College and an Assistant Director of the National Key Laboratory of Automatic Target Recognition. From 2009 to 2011, he was the Executive Dean of the School of Electronic, Information, and Electrical Engineering, Shanghai Jiao Tong University, Shanghai, China. He is currently a Yangtze River Scholar Distinguished Professor. His research interests include remote sensing information processing, automatic target recognition, multisensor data fusion, etc.
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Caiming_Qiu}}]{Robert C. Qiu}
+	% 	(IEEE S'93-M'96-SM'01-F'14) received the Ph.D.
+	% 	degree in electrical engineering from New York University. He joined the School of Electronic Information and Communications, Huazhong University of Science and Technology, China, as a full Professor since 2020. He holds dozens of patents and authored over 100 journal papers and 100 conference papers. He has 15 contributions to 3GPP and IEEE standards bodies. In 1998 he developed the first three courses on 3G for
+	% Bell Labs researchers. He started as an Associate Professor in 2003 in the Department of Electrical and Computer Engineering, Center for Manufacturing Research, Tennessee Technological University, Cookeville, Tennessee, where he became a Professor in 2008. He served as an adjunct professor in Polytechnic University, Brooklyn, New York. He was elected a Fellow of IEEE in 2015 for his contributions to ultra-wideband wireless communications. His current interests are random matrix theory based theoretical analysis for deep learning and its applications.
+		
+	% \end{IEEEbiography}
+	
+	% \begin{IEEEbiographynophoto}{Author1_Songpengcheng_Xia}
+		% Biography text here.
+		% \end{IEEEbiographynophoto}
+	
+	% You can push biographies down or up by placing
+	% a \vfill before or after them. The appropriate
+	% use of \vfill depends on what kind of text is
+	% on the last page and whether or not the columns
+	% are being equalized.
+	
+	%\vfill
+	
+	% Can be used to pull up biographies so that the bottom of the last one
+	% is flush with the other column.
+	%\enlargethispage{-5in}
+	
+	
+	
+	% that's all folks
+\end{document}
+
+

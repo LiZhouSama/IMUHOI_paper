@@ -1,0 +1,19 @@
+cells: Obj on all frames / HOI on GT-contact frames, cm; bins = time since sequence start: [0-5 s]  [5-10 s]  [10-20 s]  [20-40 s]  [40-inf s]
+== behave, main split
+  IMU-HOI 3-branch, best (paper row)     19.7/ 24.1    45.2/ 38.5    73.7/ 54.5   103.6/ 60.6   150.8/ 80.6 | seq mean  86.75 median  72.08 max  243.6 >100cm 21/59 | median length 47 s, contact frames 63%, sequences without contact 5
+  IMU-HOI 3-branch, final                20.4/ 25.5    51.4/ 46.3    88.4/ 70.0   126.0/ 79.8   188.8/111.2 | seq mean 104.30 median  93.06 max  300.8 >100cm 28/59 | median length 47 s, contact frames 63%, sequences without contact 5
+  IMU-HOI 4-branch, best                 19.5/ 15.7    28.0/ 21.1    31.2/ 25.7    35.7/ 25.5    40.3/ 25.9 | seq mean  32.87 median  32.04 max   53.9 >100cm 0/59 | median length 47 s, contact frames 63%, sequences without contact 5
+  IMU-HOI++ full                          8.8/ 11.3    15.6/ 14.3    18.0/ 15.9    24.0/ 16.0    31.4/ 18.4 | seq mean  21.37 median  21.15 max   41.9 >100cm 0/59 | median length 47 s, contact frames 63%, sequences without contact 5
+== hodome, main split
+  IMU-HOI 3-branch, best (paper row)     16.3/ 26.2    45.8/ 36.2    64.3/ 43.6    72.7/ 39.1    79.2/ 39.0 | seq mean  66.64 median  42.20 max  286.3 >100cm 7/36 | median length 59 s, contact frames 73%, sequences without contact 1
+  IMU-HOI 3-branch, final                17.0/ 31.4    59.0/ 52.6    96.0/ 70.7   113.0/ 63.1   125.8/ 64.5 | seq mean 102.06 median  59.47 max  474.8 >100cm 11/36 | median length 59 s, contact frames 73%, sequences without contact 1
+  IMU-HOI 4-branch, best                 32.9/ 23.3    32.3/ 22.1    29.9/ 20.8    34.0/ 21.1    41.5/ 20.8 | seq mean  35.61 median  33.51 max   68.7 >100cm 0/36 | median length 59 s, contact frames 73%, sequences without contact 1
+  IMU-HOI++ full                          2.1/ 15.7    15.0/ 14.5    19.6/ 15.4    27.1/ 15.0    31.8/ 15.5 | seq mean  24.31 median  23.83 max   40.3 >100cm 0/36 | median length 59 s, contact frames 73%, sequences without contact 1
+== imhd, main split
+  IMU-HOI 3-branch, best (paper row)     37.0/ 32.0    55.7/ 47.7    45.7/ 36.8    44.0/ 34.9    49.6/ 32.1 | seq mean  46.44 median  41.63 max  103.5 >100cm 1/15 | median length 60 s, contact frames 96%, sequences without contact 0
+  IMU-HOI 3-branch, final                43.4/ 39.8    65.6/ 57.1    63.2/ 52.9    51.0/ 42.3    56.3/ 40.1 | seq mean  54.97 median  50.29 max  111.5 >100cm 1/15 | median length 60 s, contact frames 96%, sequences without contact 0
+  IMU-HOI 4-branch, best               (no dump)
+  IMU-HOI++ full                         21.0/ 14.2    22.8/ 15.8    24.4/ 14.7    30.4/ 15.9    37.7/ 12.7 | seq mean  31.71 median  24.06 max   98.4 >100cm 0/15 | median length 60 s, contact frames 96%, sequences without contact 0
+== behave, unseen-subject split (Sub07 + Sub08)
+  IMU-HOI 3-branch, final                15.2/ 19.4    25.9/ 22.0    35.0/ 28.4    46.2/ 32.2    47.2/ 30.8 | seq mean  38.21 median  37.07 max  149.6 >100cm 1/56 | median length 47 s, contact frames 67%, sequences without contact 1
+  IMU-HOI++ full                         11.5/ 14.1    19.3/ 15.0    23.6/ 19.6    27.7/ 20.5    34.1/ 20.6 | seq mean  25.19 median  24.16 max   52.6 >100cm 0/56 | median length 47 s, contact frames 67%, sequences without contact 1

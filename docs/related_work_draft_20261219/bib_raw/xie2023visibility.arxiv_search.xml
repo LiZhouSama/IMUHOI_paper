@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/KkUY5IXqgFr9TfPr+Z8bWo966u0</id>
+  <title>arXiv Query: search_query=ti:visibility AND ti:aware AND ti:human AND ti:object AND ti:interaction AND ti:tracking AND ti:single&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:07:18Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:visibility+AND+(ti:aware+AND+(ti:human+AND+(ti:object+AND+(ti:interaction+AND+(ti:tracking+AND+ti:single)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2303.16479v2</id>
+    <title>Visibility Aware Human-Object Interaction Tracking from Single RGB Camera</title>
+    <updated>2023-10-31T16:27:27Z</updated>
+    <link href="https://arxiv.org/abs/2303.16479v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2303.16479v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Capturing the interactions between humans and their environment in 3D is important for many applications in robotics, graphics, and vision. Recent works to reconstruct the 3D human and object from a single RGB image do not have consistent relative translation across frames because they assume a fixed depth. Moreover, their performance drops significantly when the object is occluded. In this work, we propose a novel method to track the 3D human, object, contacts between them, and their relative translation across frames from a single RGB camera, while being robust to heavy occlusions. Our method is built on two key insights. First, we condition our neural field reconstructions for human and object on per-frame SMPL model estimates obtained by pre-fitting SMPL to a video sequence. This improves neural reconstruction accuracy and produces coherent relative translation across frames. Second, human and object motion from visible frames provides valuable information to infer the occluded object. We propose a novel transformer-based neural network that explicitly uses object visibility and human motion to leverage neighbouring frames to make predictions for the occluded frames. Building on these insights, our method is able to track both human and object robustly even under occlusions. Experiments on two datasets show that our method significantly improves over the state-of-the-art methods. Our code and pretrained models are available at: https://virtualhumans.mpi-inf.mpg.de/VisTracker</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-03-29T06:23:44Z</published>
+    <arxiv:comment>accepted to CVPR 2023, edited acknowledgement</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xianghui Xie</name>
+    </author>
+    <author>
+      <name>Bharat Lal Bhatnagar</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

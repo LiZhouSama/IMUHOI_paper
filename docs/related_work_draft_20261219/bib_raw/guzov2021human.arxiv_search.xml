@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/EbaEuxR/HLk29BWS8UerZWvXr5A</id>
+  <title>arXiv Query: search_query=ti:human AND ti:poseitioning AND ti:system AND ti:hps AND ti:human AND ti:pose AND ti:estimation&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:58:05Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:human+AND+(ti:poseitioning+AND+(ti:system+AND+(ti:hps+AND+(ti:human+AND+(ti:pose+AND+ti:estimation)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2103.17265v1</id>
+    <title>Human POSEitioning System (HPS): 3D Human Pose Estimation and Self-localization in Large Scenes from Body-Mounted Sensors</title>
+    <updated>2021-03-31T17:58:31Z</updated>
+    <link href="https://arxiv.org/abs/2103.17265v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2103.17265v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce (HPS) Human POSEitioning System, a method to recover the full 3D pose of a human registered with a 3D scan of the surrounding environment using wearable sensors. Using IMUs attached at the body limbs and a head mounted camera looking outwards, HPS fuses camera based self-localization with IMU-based human body tracking. The former provides drift-free but noisy position and orientation estimates while the latter is accurate in the short-term but subject to drift over longer periods of time. We show that our optimization-based integration exploits the benefits of the two, resulting in pose accuracy free of drift. Furthermore, we integrate 3D scene constraints into our optimization, such as foot contact with the ground, resulting in physically plausible motion. HPS complements more common third-person-based 3D pose estimation methods. It allows capturing larger recording volumes and longer periods of motion, and could be used for VR/AR applications where humans interact with the scene without requiring direct line of sight with an external camera, or to train agents that navigate and interact with the environment based on first-person visual input, like real humans. With HPS, we recorded a dataset of humans interacting with large 3D scenes (300-1000 sq.m) consisting of 7 subjects and more than 3 hours of diverse motion. The dataset, code and video will be available on the project page: http://virtualhumans.mpi-inf.mpg.de/hps/ .</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-03-31T17:58:31Z</published>
+    <arxiv:comment>2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Vladimir Guzov</name>
+    </author>
+    <author>
+      <name>Aymen Mir</name>
+    </author>
+    <author>
+      <name>Torsten Sattler</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/tAZL1R+XoQ4lPBIi5pu4xgGOAtQ</id>
+  <title>arXiv Query: search_query=ti:adaptive AND ti:mixtures AND ti:local AND ti:experts&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:13:14Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:adaptive+AND+(ti:mixtures+AND+(ti:local+AND+ti:experts))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2610.04708v2</id>
+    <title>Localized Operator Learning with Adaptive Partition-of-Unity Mixture-of-Expert Networks</title>
+    <updated>2026-10-13T17:54:08Z</updated>
+    <link href="https://arxiv.org/abs/2610.04708v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.04708v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Operator learning methods such as DeepONets and FNOs often struggle with PDE families featuring sharp interfaces, heterogeneous coefficients, and localized multiscale structures. We introduce a partition-of-unity (POU) mixture-of-experts framework for localized operator learning, in which geometry-aware gating networks produce smooth spatial partitions which blend the contributions of local expert networks. Our main contribution is HiRefPOU, a residual-style hierarchical POU architecture for DeepONets that organizes localized representations through nested parent-child partitions while preserving global continuity. We also show that the same POU principle can be incorporated into Fourier Neural Operators to introduce spatial adaptivity without modifying the underlying spectral layers. On heterogeneous Darcy and reaction-diffusion benchmarks, HiRefPOU achieves substantially lower error than global DeepONet and static POU-MoE baselines, while the broader operator-learning experiments show that the benefits of localization depend on the PDE structure and the chosen neural-operator backbone. The learned partitions are interpretable and align with interfaces and regions of rapid solution variation. These results show that explicit geometric localization can improve both accuracy and interpretability in neural operator learning.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-03T18:48:14Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Madison Cooley</name>
+    </author>
+    <author>
+      <name>Ramansh Sharma</name>
+    </author>
+    <author>
+      <name>Shandian Zhe</name>
+    </author>
+    <author>
+      <name>Robert M. Kirby</name>
+    </author>
+    <author>
+      <name>Varun Shankar</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2607.05114v2</id>
+    <title>Localized LoRA-MoE: Mixture of Low-Rank Experts With Adaptive Routing</title>
+    <updated>2026-11-17T18:47:55Z</updated>
+    <link href="https://arxiv.org/abs/2607.05114v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2607.05114v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Parameter-efficient fine-tuning (PEFT) methods such as LoRA adapt large models through a single low-rank update. Such updates are susceptible to gradient interference: when a training stream interleaves multiple operational contexts, conflicting updates to shared adapter weights collapse the adapter into an unspecialized average. While recent methods introduce block-wise isolation to remedy this issue, their topologies are static and cannot adapt to context switching or localized sensor degradation. In this work, we introduce Localized LoRA-MoE, a framework that combines localized spatial blocking with context-conditioned expert routing. We propose and evaluate two architectural variants: Block-Wise LoRA-MoE (centralized routing), which modulates the entire structural grid through a single context-conditioned gate, and Cell-Wise LoRA-MoE (decentralized routing), which assigns an independent gate to every coordinate cell of the matrix grid. Across three structured transformation benchmarks--a high-dimensional SVD matrix simulation, context-switched transformations over real tabular data, and spatial reconstruction under simulated sensor occlusion--both variants outperform static baselines under comparable adapter budgets. Both variants perform similarly when context shifts the grid uniformly, while cell-wise routing is strictly better when contexts are spatially heterogeneous. When fine-tuning a language model on six interleaved GLUE tasks, task-conditioned routing at a fixed adapter budget outperforms LoRA and static localized adapters, matching per-task adapters with 6x budgets. At decoder scale on Qwen2.5-1.5B, both routed variants outperform static baselines across eight commonsense benchmarks, with cell-wise routing achieving +3.9 points over LoRA at matched active capacity.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-06T14:06:18Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Babak Barazandeh</name>
+    </author>
+    <author>
+      <name>Subhabrata Majumdar</name>
+    </author>
+    <author>
+      <name>Vinay Prithyani</name>
+    </author>
+    <author>
+      <name>George Michailidis</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2510.21114v1</id>
+    <title>Controllable-LPMoE: Adapting to Challenging Object Segmentation via Dynamic Local Priors from Mixture-of-Experts</title>
+    <updated>2025-10-24T03:03:59Z</updated>
+    <link href="https://arxiv.org/abs/2510.21114v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2510.21114v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large-scale foundation models provide powerful feature representations for downstream object segmentation tasks. However, when adapted to specific tasks through the full-parameter fine-tuning, the enormous parameters being updated often results in significant computational overhead, creating a bottleneck in training efficiency. Although existing methods attempt to fine-tune frozen models by directly embedding trainable prompts, these prompts lack inherent semantic priors, limiting the adaptability of large-scale models. In this paper, we propose a novel dynamic priors-based fine-tuning paradigm with fewer trainable parameters, dubbed Controllable-LPMoE, which adaptively modulates frozen foundation models by dynamically controlling local priors to enhance fine-grained perception for specific segmentation tasks. More specifically, we construct a lightweight dynamic mixed local priors extractor that captures diverse local priors from input images through heterogeneous convolutions while employing a gating network to dynamically output expert priors required for the subsequent fine-tuning. Furthermore, we design a bi-directional interaction adapter that employs cosine-aligned deformable attention and channel-oriented adaptive scale enhancement to interact and restructure between frozen and trainable features, achieving efficient fine-tuning. Extensive experiments validate the superiority of our \href{https://github.com/CSYSI/Controllable-LPMoE} {Controllable-LPMoE} approach, demonstrating excellent segmentation performance compared to 31 state-of-the-art (SOTA) methods and adaptability to multiple binary object segmentation tasks.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-10-24T03:03:59Z</published>
+    <arxiv:comment>Accepted at ICCV 2025</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yanguang Sun</name>
+    </author>
+    <author>
+      <name>Jiawei Lian</name>
+    </author>
+    <author>
+      <name>Jian Yang</name>
+    </author>
+    <author>
+      <name>Lei Luo</name>
+    </author>
+  </entry>
+</feed>

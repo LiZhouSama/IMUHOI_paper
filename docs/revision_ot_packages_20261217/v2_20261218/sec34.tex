@@ -1,0 +1,78 @@
+\subsection{Persistent Object-State Estimation}
+\label{sec:ot}
+
+Over extended interactions, an object transitions repeatedly among static placement, unimanual carrying, bimanual manipulation, in-hand regrasping, and brief unheld motion. Each regime constrains the object position through a different physical relation: a grasping hand attaches the object to the reconstructed skeleton, a resting object does not move, and an unheld object follows its own velocity. Without assuming any object mesh, our persistent object-state estimation module (Fig.~\ref{fig:pipeline}(c)) maintains an internal object state $\hat{\mathbf{p}}^{\mathrm{int}}_O(t)$, initialized at $\mathbf{p}_O(0)$, and advances it at every frame by fusing candidate positions that each instantiate one of these relations.
+
+The hand-attachment and velocity relations are formulated as in IMU-HOI~\cite{imuhoi2026}. Under a quasi-rigid grasp by hand $s\in\{L,R\}$, the offset $\mathbf{d}_s$ from the hand anchor $\mathbf{h}_s(t)$ to the object IMU position $\mathbf{p}_O(t)$ remains constant in the object frame:
+\begin{equation}
+\mathbf{p}_O(t)=\mathbf{h}_s(t)+R_O(t)\,\mathbf{d}_s.
+\label{eq:quasirigid}
+\end{equation}
+Without object geometry, a recurrent expert predicts $\mathbf{d}_s\approx\hat{\mathbf{u}}_s(t)\,\hat{\ell}_s(t)$ as a unit direction $\hat{\mathbf{u}}_s(t)\in\mathbb{S}^2$ and a positive reach length $\hat{\ell}_s(t)>0$, which gives one forward-kinematic (FK) candidate per hand, and an unheld object is propagated from the previous state by the regressed velocity:
+\begin{equation}
+\begin{aligned}
+\hat{\mathbf{p}}^{\mathrm{FK},s}(t)&=\hat{\mathbf{h}}_s(t)+R_O(t)\,\hat{\mathbf{u}}_s(t)\,\hat{\ell}_s(t),\quad s\in\{L,R\},\\
+\hat{\mathbf{p}}^{\mathrm{I}}(t)&=\hat{\mathbf{p}}^{\mathrm{int}}_O(t-1)+\hat{\mathbf{v}}_O(t)\,\Delta t.
+\end{aligned}
+\label{eq:cand_base}
+\end{equation}
+IMU-HOI++ turns these candidates into a persistent state through two mechanisms: physical-prior-guided adaptive expert fusion (Section~\ref{sec:ot_fusion}) weights them at every frame, and autoregressive state feedback with regime constraints (Section~\ref{sec:ot_state}) makes the fused trajectory part of the estimator, supplying a drift-suppressed spatial state to human and object output refinement (Section~\ref{sec:refine}).
+
+\subsubsection{Physical-Prior-Guided Adaptive Expert Fusion}
+\label{sec:ot_fusion}
+
+The interaction probabilities $\hat{\mathbf{c}}_t$ indicate which regimes are physically plausible, whereas the reliability of each candidate also varies with upper-limb reconstruction error, grasp transitions, and inertial noise. Adaptive expert fusion retains the form of IMU-HOI~\cite{imuhoi2026}, with one recurrent FK expert per hand and a gate biased by a contact prior, and changes what the heads observe, what the prior encodes, and what the gate is trained for.
+
+The module employs three causal recurrent heads with independent parameters and hidden states: a left-hand FK expert predicting $(\hat{\mathbf{u}}_L,\hat{\ell}_L)$, a right-hand FK expert predicting $(\hat{\mathbf{u}}_R,\hat{\ell}_R)$, and a gating head predicting regime logits $\mathbf{g}_t\in\mathbb{R}^4$. Separate recurrent memories keep grasp adaptation, release, or free swing of one hand from disturbing the grasp memory of the other. All three heads read one shared context $\mathbf{f}_t$ covering both hands: object and forearm inertial signals, $\hat{\mathbf{v}}_O(t)$, $\hat{\mathbf{c}}_t$, the hand anchors $\hat{\mathbf{h}}_s(t)$, and quantiles of the hand--object reach over past confident contact frames, which preserve the object scale across sliding windows. Each expert thus also observes the other hand, and the gate observes the kinematics it arbitrates. At a window start $t_0$, each head initializes its recurrent state from the stored hand--object geometry, $\hat{\mathbf{c}}_{t_0}$, $B_s(t_0)$, and the reach quantiles.
+
+The prior turns the interaction probabilities of Eq.~\eqref{eq:vc_factor} into scores for four physical regimes, namely left-hand grasp, right-hand grasp, unheld motion, and rest (bottom left of Fig.~\ref{fig:pipeline}(c)):
+\begin{equation}
+\boldsymbol{\pi}_t\propto\big[\,p_{L,t},\ \ p_{R,t},\ \ p_{m,t}(1-p_{L\mid m,t})(1-p_{R\mid m,t}),\ \ 1-p_{m,t}\,\big],
+\label{eq:prior}
+\end{equation}
+normalized to unit sum, whose entries weight $\hat{\mathbf{p}}^{\mathrm{FK},L}$, $\hat{\mathbf{p}}^{\mathrm{FK},R}$, $\hat{\mathbf{p}}^{\mathrm{I}}$, and the rest-hold candidate $\hat{\mathbf{p}}^{\mathrm{S}}$ of Section~\ref{sec:ot_state}. The gating head modulates $\boldsymbol{\pi}_t$ multiplicatively in log space:
+\begin{equation}
+\mathbf{w}_t=\mathrm{softmax}\!\big(\log\boldsymbol{\pi}_t+\mathbf{g}_t/\tau\big),
+\label{eq:gate}
+\end{equation}
+where $\tau>0$ scales the logits, so that $w_{t,k}\propto\pi_{t,k}\exp(g_{t,k}/\tau)$. The prior acts as a support: a regime that the interaction probabilities exclude ($\pi_{t,k}\approx 0$) stays suppressed, which keeps velocity integration out of rest and confident grasps, while $\mathbf{g}_t$ redistributes weight among the admitted candidates ($\mathbf{w}_t=\boldsymbol{\pi}_t$ at $\mathbf{g}_t=\mathbf{0}$).
+
+The gate has no target of its own and is trained through the state that $\mathbf{w}_t$ produces. Beyond the per-expert offset supervision of IMU-HOI, we therefore measure the hand-relative error on the fused state itself. With $\mathcal{C}_s$ the ground-truth contact frames of hand $s$ and $\mathbf{h}_s(t)$ the ground-truth hand anchor,
+\begin{equation}
+\mathcal{L}_{\mathrm{fus},s}=\frac{1}{|\mathcal{C}_s|}\sum_{t\in\mathcal{C}_s}\big\lVert\big(\hat{\mathbf{p}}^{\mathrm{int}}_O(t)-\hat{\mathbf{h}}_s(t)\big)-\big(\mathbf{p}_O(t)-\mathbf{h}_s(t)\big)\big\rVert_2
+\label{eq:hoifused}
+\end{equation}
+propagates gradients through $\hat{\mathbf{p}}^{\mathrm{int}}_O(t)$ to both experts, the gate, and the state mechanisms of Section~\ref{sec:ot_state}.
+
+\subsubsection{Autoregressive State Feedback and Regime Constraints}
+\label{sec:ot_state}
+
+Fusion weights are decided frame by frame, whereas the quantity being estimated is a trajectory. This mechanism makes the fused state an input of the estimator and lets each regime constrain its evolution: during a grasp the experts and the gate observe it, at rest it is held, and under a two-handed grasp it must agree with both hands.
+
+Let $\mathbf{o}_s(t)=R_O(t)^{\top}\big(\hat{\mathbf{p}}^{\mathrm{int}}_O(t-1)-\hat{\mathbf{h}}_s(t)\big)$ denote the offset of the previous internal state from hand $s$ in the current object frame, the coordinates of the expert output $\hat{\mathbf{u}}_s\hat{\ell}_s$. At each step, all three heads (orange feedback paths in Fig.~\ref{fig:pipeline}(c)) receive the state-feedback vector
+\begin{multline}
+\mathbf{z}_t=\big[\,\mathbf{o}_L(t),\ \mathbf{o}_R(t),\\
+R_O(t)^{\top}\big(\hat{\mathbf{p}}^{\mathrm{int}}_O(t-1)-\hat{\mathbf{p}}^{\mathrm{int}}_O(t-2)\big),\ \tilde{\mathbf{w}}_{t-1}\,\big],
+\label{eq:feedback}
+\end{multline}
+which a learned projection adds to $\mathbf{f}_t$ as a residual, so that each expert continues the fused trajectory or corrects it and the gate observes the displacement that its previous weights produced. The context also indicates when an offset should change: a wrist-stabilized grasp keeps both $\mathbf{d}_s$ and the relative rotation $B_s(t)$ of Eq.~\eqref{eq:relrot} nearly constant, whereas rotational slip or regrasping alters $B_s(t)$, so $\mathbf{f}_t$ carries $B_s(t)$ together with its change over the last frame and since the window start.
+
+Rest and two-handed grasps constrain the state directly, each through one further candidate (completing the top row of Fig.~\ref{fig:pipeline}(c)):
+\begin{equation}
+\begin{aligned}
+\hat{\mathbf{p}}^{\mathrm{S}}(t)&=\hat{\mathbf{p}}^{\mathrm{int}}_O(t-1),\\
+\hat{\mathbf{p}}^{\mathrm{B}}(t)&=\hat{\mathbf{m}}(t)+R_O(t)\,\hat{\mathbf{d}}_{\mathrm{B}}(t).
+\end{aligned}
+\label{eq:cand_regime}
+\end{equation}
+A resting object does not move, so the rest-hold candidate $\hat{\mathbf{p}}^{\mathrm{S}}(t)$ carries the state over unchanged. It takes the prior mass $1-p_{m,t}$ in Eq.~\eqref{eq:prior}, and the entire weight whenever the object IMU itself certifies rest, that is, when between frames $t-5$ and $t$ its orientation changes by less than $0.6^{\circ}$ and its free acceleration stays below $0.35\,\mathrm{m/s^2}$. A certified resting interval thus adds no displacement to the state, and the next grasp re-anchors the object through the FK experts.
+
+Under a two-handed grasp, independent upper-limb errors pull $\hat{\mathbf{p}}^{\mathrm{FK},L}$ and $\hat{\mathbf{p}}^{\mathrm{FK},R}$ apart, although both hands and the object form one closed kinematic chain. The closure candidate $\hat{\mathbf{p}}^{\mathrm{B}}(t)$ places the object relative to the inter-hand midpoint $\hat{\mathbf{m}}(t)=\tfrac{1}{2}\big(\hat{\mathbf{h}}_L(t)+\hat{\mathbf{h}}_R(t)\big)$ through an object-frame offset $\hat{\mathbf{d}}_{\mathrm{B}}(t)\in\mathbb{R}^3$, which a causal bimanual encoder predicts from object-frame inter-hand geometry, forearm--object kinematics, and $\hat{\mathbf{c}}_t$, independently of $\hat{\mathbf{p}}^{\mathrm{int}}_O(t-1)$. A learned pair gate $\eta_t\in[0,1]$, driven by the hidden states of both experts and the bimanual encoder and by inter-hand consistency cues, sets the share of this candidate under two-handed contact ($\min(p_{L,t},p_{R,t})\ge p_{\mathrm{bi}}$; $\eta_t=0$ otherwise).
+
+The pair gate extends $\mathbf{w}_t$ to the five-way weights $[(1-\eta_t)\mathbf{w}_t,\,\eta_t]$ over the candidates of Eqs.~\eqref{eq:cand_base} and~\eqref{eq:cand_regime} (five-bar \emph{Weights} panel in Fig.~\ref{fig:pipeline}(c)). Sharing the closure weight equally between the two hands gives the hand-anchored weights $\tilde{w}_{s,t}=(1-\eta_t)w_{s,t}+\tfrac{1}{2}\eta_t$, with $\tilde{w}_{k,t}=(1-\eta_t)w_{k,t}$ for $k\in\{\mathrm{I},\mathrm{S}\}$, and the hand-anchored candidates $\mathbf{x}_s(t)$, which blend $\hat{\mathbf{p}}^{\mathrm{FK},s}(t)$ with $\hat{\mathbf{p}}^{\mathrm{B}}(t)$ in proportion to their shares of $\tilde{w}_{s,t}$ and are temporally filtered within each contact segment. Summarized by the $\Sigma$ fusion node in Fig.~\ref{fig:pipeline}(c), the internal object state is updated as
+\begin{equation}
+\hat{\mathbf{p}}^{\mathrm{int}}_O(t)=\sum_{s\in\{L,R\}}\tilde{w}_{s,t}\,\mathbf{x}_s(t)+\tilde{w}_{\mathrm{I},t}\,\hat{\mathbf{p}}^{\mathrm{I}}(t)+\tilde{w}_{\mathrm{S},t}\,\hat{\mathbf{p}}^{\mathrm{S}}(t),
+\label{eq:published}
+\end{equation}
+and re-enters frame $t+1$ through $\hat{\mathbf{p}}^{\mathrm{I}}$, $\hat{\mathbf{p}}^{\mathrm{S}}$, and $\mathbf{z}_{t+1}$.
+

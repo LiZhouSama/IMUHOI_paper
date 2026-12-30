@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/CvgOHG8ViQmXFtE06WFhRo1QiMY</id>
+  <title>arXiv Query: search_query=ti:interaction AND ti:replica AND ti:tracking AND ti:human AND ti:object AND ti:interaction AND ti:scene&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:08:39Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:interaction+AND+(ti:replica+AND+(ti:tracking+AND+(ti:human+AND+(ti:object+AND+(ti:interaction+AND+ti:scene)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2205.02830v4</id>
+    <title>Interaction Replica: Tracking Human-Object Interaction and Scene Changes From Human Motion</title>
+    <updated>2024-03-18T07:11:53Z</updated>
+    <link href="https://arxiv.org/abs/2205.02830v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2205.02830v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Our world is not static and humans naturally cause changes in their environments through interactions, e.g., opening doors or moving furniture. Modeling changes caused by humans is essential for building digital twins, e.g., in the context of shared physical-virtual spaces (metaverses) and robotics. In order for widespread adoption of such emerging applications, the sensor setup used to capture the interactions needs to be inexpensive and easy-to-use for non-expert users. I.e., interactions should be captured and modeled by simple ego-centric sensors such as a combination of cameras and IMU sensors, not relying on any external cameras or object trackers. Yet, to the best of our knowledge, no work tackling the challenging problem of modeling human-scene interactions via such an ego-centric sensor setup exists. This paper closes this gap in the literature by developing a novel approach that combines visual localization of humans in the scene with contact-based reasoning about human-scene interactions from IMU data. Interestingly, we can show that even without visual observations of the interactions, human-scene contacts and interactions can be realistically predicted from human pose sequences. Our method, iReplica (Interaction Replica), is an essential first step towards the egocentric capture of human interactions and modeling of dynamic scenes, which is required for future AR/VR applications in immersive virtual universes and for training machines to behave like humans. Our code, data and model are available on our project page at http://virtualhumans.mpi-inf.mpg.de/ireplica/</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-05-05T17:58:06Z</published>
+    <arxiv:comment>International Conference on 3D Vision 2024 (3DV'24)</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Vladimir Guzov</name>
+    </author>
+    <author>
+      <name>Julian Chibane</name>
+    </author>
+    <author>
+      <name>Riccardo Marin</name>
+    </author>
+    <author>
+      <name>Yannan He</name>
+    </author>
+    <author>
+      <name>Yunus Saracoglu</name>
+    </author>
+    <author>
+      <name>Torsten Sattler</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

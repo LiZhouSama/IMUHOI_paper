@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Kb9aCpfXhkD7vStrVQlAJ/GlMEA</id>
+  <title>arXiv Query: search_query=ti:joint AND ti:reconstruction AND ti:human AND ti:object AND ti:contact AND ti:based AND ti:refinement&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:08:02Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:joint+AND+(ti:reconstruction+AND+(ti:human+AND+(ti:object+AND+(ti:contact+AND+(ti:based+AND+ti:refinement)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2404.04819v1</id>
+    <title>Joint Reconstruction of 3D Human and Object via Contact-Based Refinement Transformer</title>
+    <updated>2024-04-07T06:01:49Z</updated>
+    <link href="https://arxiv.org/abs/2404.04819v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2404.04819v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Human-object contact serves as a strong cue to understand how humans physically interact with objects. Nevertheless, it is not widely explored to utilize human-object contact information for the joint reconstruction of 3D human and object from a single image. In this work, we present a novel joint 3D human-object reconstruction method (CONTHO) that effectively exploits contact information between humans and objects. There are two core designs in our system: 1) 3D-guided contact estimation and 2) contact-based 3D human and object refinement. First, for accurate human-object contact estimation, CONTHO initially reconstructs 3D humans and objects and utilizes them as explicit 3D guidance for contact estimation. Second, to refine the initial reconstructions of 3D human and object, we propose a novel contact-based refinement Transformer that effectively aggregates human features and object features based on the estimated human-object contact. The proposed contact-based refinement prevents the learning of erroneous correlation between human and object, which enables accurate 3D reconstruction. As a result, our CONTHO achieves state-of-the-art performance in both human-object contact estimation and joint reconstruction of 3D human and object. The code is publicly available at https://github.com/dqj5182/CONTHO_RELEASE.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-04-07T06:01:49Z</published>
+    <arxiv:comment>Published at CVPR 2024, 19 pages including the supplementary material</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Hyeongjin Nam</name>
+    </author>
+    <author>
+      <name>Daniel Sungho Jung</name>
+    </author>
+    <author>
+      <name>Gyeongsik Moon</name>
+    </author>
+    <author>
+      <name>Kyoung Mu Lee</name>
+    </author>
+  </entry>
+</feed>

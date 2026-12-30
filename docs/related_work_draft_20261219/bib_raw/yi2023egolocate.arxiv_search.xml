@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/0qPlVav4uX6nmldXcOYU2Vv3lJo</id>
+  <title>arXiv Query: search_query=ti:egolocate AND ti:real AND ti:time AND ti:motion AND ti:capture AND ti:localization AND ti:mapping&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:57:22Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:egolocate+AND+(ti:real+AND+(ti:time+AND+(ti:motion+AND+(ti:capture+AND+(ti:localization+AND+ti:mapping)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2305.01599v1</id>
+    <title>EgoLocate: Real-time Motion Capture, Localization, and Mapping with Sparse Body-mounted Sensors</title>
+    <updated>2023-05-02T16:56:53Z</updated>
+    <link href="https://arxiv.org/abs/2305.01599v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2305.01599v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Human and environment sensing are two important topics in Computer Vision and Graphics. Human motion is often captured by inertial sensors, while the environment is mostly reconstructed using cameras. We integrate the two techniques together in EgoLocate, a system that simultaneously performs human motion capture (mocap), localization, and mapping in real time from sparse body-mounted sensors, including 6 inertial measurement units (IMUs) and a monocular phone camera. On one hand, inertial mocap suffers from large translation drift due to the lack of the global positioning signal. EgoLocate leverages image-based simultaneous localization and mapping (SLAM) techniques to locate the human in the reconstructed scene. On the other hand, SLAM often fails when the visual feature is poor. EgoLocate involves inertial mocap to provide a strong prior for the camera motion. Experiments show that localization, a key challenge for both two fields, is largely improved by our technique, compared with the state of the art of the two fields. Our codes are available for research at https://xinyu-yi.github.io/EgoLocate/.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.GR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-05-02T16:56:53Z</published>
+    <arxiv:comment>Accepted by SIGGRAPH 2023. Project page: https://xinyu-yi.github.io/EgoLocate/</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xinyu Yi</name>
+    </author>
+    <author>
+      <name>Yuxiao Zhou</name>
+    </author>
+    <author>
+      <name>Marc Habermann</name>
+    </author>
+    <author>
+      <name>Vladislav Golyanik</name>
+    </author>
+    <author>
+      <name>Shaohua Pan</name>
+    </author>
+    <author>
+      <name>Christian Theobalt</name>
+    </author>
+    <author>
+      <name>Feng Xu</name>
+    </author>
+  </entry>
+</feed>

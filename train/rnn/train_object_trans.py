@@ -161,6 +161,20 @@ def get_args():
         default=None,
         help='覆盖 OT 融合状态反馈开关；none=shared-head无反馈，fused=显式OT state feedback',
     )
+    parser.add_argument(
+        '--refine_coord_frame', '--refine-coord-frame',
+        dest='refine_coord_frame',
+        choices=['world', 'xz_rel', 'se2', 'b2_gate'],
+        default=None,
+        help='覆盖 human refine 坐标系与头架构（默认读取 YAML，主线默认为 b2_gate）',
+    )
+    parser.add_argument(
+        '--refine_leaky_tau_sec', '--refine-leaky-tau-sec',
+        dest='refine_leaky_tau_sec',
+        type=float,
+        default=None,
+        help='Route B2-Gate 水平速度泄漏积分时间常数（秒，默认 5.0）',
+    )
 
     return parser.parse_args()
 
@@ -765,7 +779,13 @@ class Stage3JointTrainer:
                 mask=mix_mask,
             )
         else:
-            hand_positions = hp_out["pred_palm_glb_pos"]
+            # Original IMUHOI ObjectTrans is wrist-anchored (joints 20/21), matching
+            # IMUHOIObjectTransLoss._wrist_geometry_targets and IMUHOIModel._resolve_ot_hand_positions.
+            hand_positions = (
+                hp_out["pred_hand_glb_pos"]
+                if self.imuhoi_arch
+                else hp_out["pred_palm_glb_pos"]
+            )
             contact_prob = vc_out['pred_hand_contact_prob']
             obj_vel_input = vc_out['pred_obj_vel']
             human_pose_input = hp_out.get('p_pred')
@@ -1373,6 +1393,10 @@ def main():
         cfg.object_trans_state_feedback = args.object_trans_state_feedback == 'fused'
     elif not hasattr(cfg, 'object_trans_state_feedback'):
         cfg.object_trans_state_feedback = False
+    if args.refine_coord_frame is not None:
+        cfg.refine_coord_frame = args.refine_coord_frame
+    if args.refine_leaky_tau_sec is not None:
+        cfg.refine_leaky_tau_sec = float(args.refine_leaky_tau_sec)
     if args.object_trans_arch is not None:
         cfg.object_trans_arch = args.object_trans_arch
     elif not hasattr(cfg, 'object_trans_arch'):
@@ -1454,6 +1478,7 @@ def main():
         "OT state feedback: "
         f"{'enabled' if bool(getattr(cfg, 'object_trans_state_feedback', False)) else 'disabled'}"
     )
+    print(f"Human refine frame: {getattr(cfg, 'refine_coord_frame', 'world')}")
     print(f"保存目录: {save_dir}")
     print("=" * 50)
 

@@ -113,12 +113,16 @@ class V2ObjectTransModule(BaseObjectTransModule):
             prefix = context.get('known_segment_state_prefix')
             if isinstance(prefix, dict):
                 known = {}
+                common_len = context['seq_len']
+                segment_mask = context.get('known_segment_mask')
                 for key, dim in (('v2_fk_filter_pos', 6), ('v2_fk_filter_vel', 6), ('v2_fk_filter_active', 2)):
-                    values, mask = self._prepare_known_sequence(
+                    values, mask, length = self._prepare_known_sequence_with_length(
                         prefix.get(key), context['batch_size'], context['seq_len'], dim,
-                        context['device'], context['dtype'], context.get('known_segment_mask'))
+                        context['device'], context['dtype'], segment_mask)
                     known[key] = values
                     known['mask'] = mask if 'mask' not in known else known['mask'] & mask
+                    common_len = min(common_len, length) if common_len is not None and length is not None else None
+                known['prefix_len'] = common_len
                 context['v2_filter_known'] = known
         return state
 
@@ -132,8 +136,7 @@ class V2ObjectTransModule(BaseObjectTransModule):
             return False
         if not self.fk_filter_enabled:
             return True
-        known = context.get('v2_filter_known')
-        return known is not None and bool(known['mask'][:, :prefix_len].all().item())
+        return self._known_state_covers(context.get('v2_filter_known'), prefix_len)
 
     def _batched_known_prefix(self, context, state, known_pos, known_weights, prefix_len, **kwargs):
         if self.fk_filter_enabled:

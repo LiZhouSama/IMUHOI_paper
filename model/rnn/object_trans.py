@@ -7,7 +7,7 @@ import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from pytorch3d.transforms import rotation_6d_to_matrix, matrix_to_axis_angle, matrix_to_rotation_6d
+from pytorch3d.transforms import rotation_6d_to_matrix, matrix_to_rotation_6d
 
 from .base import RNN, RNNWithInit
 from .bimanual_grasp import BimanualGrasp
@@ -15,6 +15,7 @@ from .bimanual_closure import BimanualClosure
 from .grasp_state import GraspLatent
 from .known_prefix_scan import KnownPrefixScan
 from .ot_ablation import OTCheckpointFlags, register_ot_ablation, validate_ot_ablation
+from utils.capture_geometry import matrix_to_axis_angle
 from utils.object_fusion import build_contact_fusion_weights
 from .online import (
     append_stream_data,
@@ -28,7 +29,40 @@ from .online import (
     take_latest_frame,
     TimeDictAccumulator,
 )
+from .velocity_contact_v4 import heading_rotation_matrix
 from configs import FRAME_RATE, _REDUCED_POSE_NAMES, _SENSOR_NAMES
+
+
+_FOREARM_SENSOR_INDICES = tuple(_SENSOR_NAMES.index(name) for name in ("LeftForeArm", "RightForeArm"))
+REFINE_COORD_FRAME_CODES = {
+    "world": 0,
+    "xz_rel": 1,
+    "se2": 2,
+    "b2_gate": 3,
+}
+REFINE_CODE_TO_COORD_FRAME = {code: name for name, code in REFINE_COORD_FRAME_CODES.items()}
+DEFAULT_B2_LEAKY_TAU_SEC = 5.0
+
+
+def build_leaky_toeplitz(seq_len: int, gamma: float, device: torch.device) -> torch.Tensor:
+    """Lower-triangular Toeplitz matrix M[k, j] = gamma^(k-j) for 1 <= j <= k, else 0.
+
+    Exactly equivalent to the online causal recursion:
+        b[0] = 0; b[k] = gamma * b[k - 1] + step[k]  (1 <= k < T).
+    """
+    idx = torch.arange(seq_len, device=device)
+    diff = idx.unsqueeze(1) - idx.unsqueeze(0)
+    valid = (diff >= 0) & (idx.unsqueeze(0) >= 1)
+    gamma_t = torch.full((1,), float(gamma), device=device, dtype=torch.float32)
+    pows = torch.pow(gamma_t, diff.clamp_min(0).float())
+    return torch.where(valid, pows, torch.zeros_like(pows))
+
+
+def _backward_diff_velocity(x: torch.Tensor, fps: float) -> torch.Tensor:
+    diff = torch.zeros_like(x)
+    if x.shape[1] > 1:
+        diff[:, 1:] = (x[:, 1:] - x[:, :-1]) * float(fps)
+    return diff
 
 
 class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
@@ -298,17 +332,107 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
             "_horizontal_axes", torch.tensor((1.0, 0.0, 1.0)), persistent=False
         )
 
-        n_refine_input = self.refine_pose_dim + 22
-        self.refine_head = RNN(
-            n_input=n_refine_input,
-            n_output=self.refine_pose_dim + 3,
-            n_hidden=128 * hidden_dim_multiplier,
-            n_rnn_layer=2,
-            bidirectional=False,
-            dropout=0.2,
+        self.refine_coord_frame = str(
+            getattr(cfg, "refine_coord_frame", "world") or "world"
+        ).strip().lower()
+        if self.refine_coord_frame not in REFINE_COORD_FRAME_CODES:
+            raise ValueError(
+                "refine_coord_frame must be one of 'world', 'xz_rel', 'se2', or 'b2_gate'; "
+                f"got {self.refine_coord_frame!r}"
+            )
+        self.refine_fps = float(getattr(cfg, "frame_rate", FRAME_RATE) or FRAME_RATE)
+        self.refine_leaky_tau_sec = float(
+            getattr(cfg, "refine_leaky_tau_sec", DEFAULT_B2_LEAKY_TAU_SEC)
         )
-        nn.init.zeros_(self.refine_head.linear2.weight)
-        nn.init.zeros_(self.refine_head.linear2.bias)
+        if self.refine_leaky_tau_sec <= 0.0:
+            raise ValueError(f"refine_leaky_tau_sec must be positive; got {self.refine_leaky_tau_sec!r}")
+        self.refine_leaky_gamma = math.exp(-1.0 / (self.refine_fps * self.refine_leaky_tau_sec))
+        self._b2_toeplitz_cache = {}
+        if self.refine_coord_frame != "world":
+            frame_code = REFINE_COORD_FRAME_CODES[self.refine_coord_frame]
+            self.register_buffer(
+                "_refine_coord_frame_code",
+                torch.tensor(frame_code, dtype=torch.int64),
+                persistent=True,
+            )
+        if self.refine_coord_frame == "b2_gate":
+            self.register_buffer(
+                "_refine_leaky_gamma",
+                torch.tensor(self.refine_leaky_gamma, dtype=torch.float32),
+                persistent=True,
+            )
+            self.refine_pos_head = RNN(
+                n_input=self.refine_pose_dim + 34,
+                n_output=self.refine_pose_dim + 1,
+                n_hidden=128 * hidden_dim_multiplier,
+                n_rnn_layer=2,
+                bidirectional=False,
+                dropout=0.2,
+            )
+            nn.init.zeros_(self.refine_pos_head.linear2.weight)
+            nn.init.zeros_(self.refine_pos_head.linear2.bias)
+            vel_in_dim = self.refine_pose_dim + 57 + self.num_human_imus * 3
+            self.refine_vel_head = RNN(
+                n_input=vel_in_dim,
+                n_output=2,
+                n_hidden=128 * hidden_dim_multiplier,
+                n_rnn_layer=2,
+                bidirectional=False,
+                dropout=0.2,
+            )
+            nn.init.zeros_(self.refine_vel_head.linear2.weight)
+            nn.init.zeros_(self.refine_vel_head.linear2.bias)
+        else:
+            if self.refine_coord_frame == "se2":
+                n_refine_input = self.refine_pose_dim + 34
+            else:
+                n_refine_input = self.refine_pose_dim + 22
+            self.refine_head = RNN(
+                n_input=n_refine_input,
+                n_output=self.refine_pose_dim + 3,
+                n_hidden=128 * hidden_dim_multiplier,
+                n_rnn_layer=2,
+                bidirectional=False,
+                dropout=0.2,
+            )
+            nn.init.zeros_(self.refine_head.linear2.weight)
+            nn.init.zeros_(self.refine_head.linear2.bias)
+
+    def _load_from_state_dict(
+        self,
+        state_dict,
+        prefix,
+        local_metadata,
+        strict,
+        missing_keys,
+        unexpected_keys,
+        error_msgs,
+    ):
+        result = super()._load_from_state_dict(
+            state_dict,
+            prefix,
+            local_metadata,
+            strict,
+            missing_keys,
+            unexpected_keys,
+            error_msgs,
+        )
+        if self.refine_coord_frame == "b2_gate" and hasattr(self, "_refine_leaky_gamma"):
+            self.refine_leaky_gamma = float(self._refine_leaky_gamma.item())
+            self._b2_toeplitz_cache.clear()
+        return result
+
+    def graph_dependencies(self):
+        """Expose cached non-registered tensors (e.g. Toeplitz matrices) to CudaGraphCall."""
+        return tuple(self._b2_toeplitz_cache.values())
+
+    def _get_b2_leaky_toeplitz(self, seq_len: int, device: torch.device) -> torch.Tensor:
+        key = (int(seq_len), str(device), float(self.refine_leaky_gamma))
+        mat = self._b2_toeplitz_cache.get(key)
+        if mat is None:
+            mat = build_leaky_toeplitz(int(seq_len), float(self.refine_leaky_gamma), device)
+            self._b2_toeplitz_cache[key] = mat
+        return mat
 
     @staticmethod
     def _unit_vector(x: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
@@ -409,7 +533,7 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         mismatched_head_keys = [
             key
             for key, expected in expected_state.items()
-            if key.startswith(("object_trans_head.", "feedback_embed."))
+            if key.startswith(("object_trans_head.", "feedback_embed.", "refine_pos_head.", "refine_vel_head."))
             and (key not in normalized_state or not isinstance(normalized_state[key], torch.Tensor) or normalized_state[key].shape != expected.shape)
         ]
         if mismatched_head_keys:
@@ -430,8 +554,8 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         to_matrix = lambda x: rotation_6d_to_matrix(x.reshape(-1, 6)).reshape(batch_size, seq_len, 3, 3)  # noqa: E731
         root_rotm = to_matrix(human_imu[:, :, 0, 3:9])
         arms = []
-        for name in ("LeftForeArm", "RightForeArm"):
-            arm_rel = to_matrix(human_imu[:, :, _SENSOR_NAMES.index(name), 3:9])
+        for sensor in _FOREARM_SENSOR_INDICES:
+            arm_rel = to_matrix(human_imu[:, :, sensor, 3:9])
             arms.append(obj_rotm.transpose(-1, -2) @ (root_rotm @ arm_rel))
         return torch.stack(arms, dim=2)
 
@@ -600,6 +724,8 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         rhand_position,
         has_object_mask,
         enable_refine,
+        human_imu=None,
+        obj_imu=None,
     ):
         if not enable_refine:
             return {}
@@ -615,23 +741,247 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         # which never feed refined poses back upstream).  Detach its dynamic
         # inputs so the heavily weighted human-refinement losses cannot pull
         # the shared OT predictor and the upstream VC away from their own
-        # objectives; refine gradients stay inside refine_head.
-        refine_input = torch.cat(
-            (
-                fused_pos.detach(),
-                obj_vel_feature.detach(),
-                weights.detach(),
-                pred_hand_contact_prob.detach(),
-                lhand_position.detach(),
-                rhand_position.detach(),
-                base_root,
-                base_pose,
-            ),
-            dim=-1,
-        )
+        # objectives; refine gradients stay inside the refine head(s).
+        fp = fused_pos.detach()
+        ov = obj_vel_feature.detach()
+        wt = self._pad_or_trim_last_dim(weights.detach(), 4)
+        cp = self._pad_or_trim_last_dim(pred_hand_contact_prob.detach(), 3)
+        lh = lhand_position.detach()
+        rh = rhand_position.detach()
+        br = base_root.detach()
+        bp = base_pose.detach()
+
+        if self.refine_coord_frame == "b2_gate":
+            imu_prepared = self._prepare_human_imu(human_imu, batch_size, seq_len, device, dtype).detach()
+            oimu_prepared = self._prepare_obj_imu(obj_imu, batch_size, seq_len, device, dtype).detach()
+            with torch.autocast(device_type=device.type, enabled=False):
+                himu_f = imu_prepared.float()
+                oimu_f = oimu_prepared.float()
+                root_rot = rotation_6d_to_matrix(himu_f[:, :, 0, 3:9].reshape(-1, 6)).reshape(
+                    batch_size, seq_len, 3, 3
+                )
+                yaw_rot = heading_rotation_matrix(root_rot)
+                yaw_t = yaw_rot.transpose(-1, -2)
+                yaw0_t = yaw_rot[:, :1].transpose(-1, -2).expand_as(yaw_t)
+
+                fp_f = fp.float()
+                ov_f = ov.float()
+                lh_f = lh.float()
+                rh_f = rh.float()
+                br_f = br.float()
+                bp_f = bp.float()
+                wt_f = wt.float()
+                cp_f = cp.float()
+
+                # Shared SE(2) geometry for DecoupledPoseYHead (pose_dim + 34 = 94D)
+                obj_rel_root = torch.einsum("btij,btj->bti", yaw_t, fp_f - br_f)
+                obj_vel_local = torch.einsum("btij,btj->bti", yaw_t, ov_f)
+                lhand_rel_root = torch.einsum("btij,btj->bti", yaw_t, lh_f - br_f)
+                rhand_rel_root = torch.einsum("btij,btj->bti", yaw_t, rh_f - br_f)
+                obj_rel_lhand = torch.einsum("btij,btj->bti", yaw_t, fp_f - lh_f)
+                obj_rel_rhand = torch.einsum("btij,btj->bti", yaw_t, fp_f - rh_f)
+                win_disp = torch.einsum("btij,btj->bti", yaw0_t, br_f - br_f[:, :1])
+                root_traj_win = torch.stack(
+                    (win_disp[..., 0], br_f[..., 1], win_disp[..., 2]),
+                    dim=-1,
+                )
+                root_tilt = torch.matmul(yaw_t, root_rot)
+                root_tilt_6d = matrix_to_rotation_6d(root_tilt.reshape(-1, 3, 3)).reshape(
+                    batch_size, seq_len, 6
+                )
+                pos_in = torch.cat(
+                    (
+                        obj_rel_root,
+                        obj_vel_local,
+                        wt_f,
+                        cp_f,
+                        lhand_rel_root,
+                        rhand_rel_root,
+                        obj_rel_lhand,
+                        obj_rel_rhand,
+                        root_traj_win,
+                        root_tilt_6d,
+                        bp_f,
+                    ),
+                    dim=-1,
+                ).to(dtype)
+
+                # Differential/velocity & IMU features for LeakyGatedVelHead (135D)
+                fps = self.refine_fps
+                s1_root_vel_loc = torch.einsum("btij,btj->bti", yaw_t, _backward_diff_velocity(br_f, fps))
+                obj_step_loc = torch.einsum("btij,btj->bti", yaw_t, _backward_diff_velocity(fp_f, fps))
+                lh_step_loc = torch.einsum("btij,btj->bti", yaw_t, _backward_diff_velocity(lh_f, fps))
+                rh_step_loc = torch.einsum("btij,btj->bti", yaw_t, _backward_diff_velocity(rh_f, fps))
+                lh_rel_step_loc = torch.einsum("btij,btj->bti", yaw_t, _backward_diff_velocity(lh_f - br_f, fps))
+                rh_rel_step_loc = torch.einsum("btij,btj->bti", yaw_t, _backward_diff_velocity(rh_f - br_f, fps))
+                lh_obj_vdiff = obj_step_loc - lh_step_loc
+                rh_obj_vdiff = obj_step_loc - rh_step_loc
+
+                obj_acc_loc = torch.einsum("btij,btj->bti", yaw_t, oimu_f[..., :3])
+                obj_acc_norm = obj_acc_loc.norm(dim=-1, keepdim=True)
+                obj_rot = rotation_6d_to_matrix(oimu_f[..., 3:9].reshape(-1, 6)).reshape(
+                    batch_size, seq_len, 3, 3
+                )
+                obj_ori_loc = matrix_to_rotation_6d(
+                    torch.matmul(yaw_t, obj_rot).reshape(-1, 3, 3)
+                ).reshape(batch_size, seq_len, 6)
+
+                hum_acc_all = himu_f[:, :, :, :3].reshape(batch_size, seq_len, -1)
+                root_y = br_f[..., 1:2]
+
+                hand_act = torch.maximum(cp_f[..., 0], cp_f[..., 1])
+                fk_w = (wt_f[..., 0] + wt_f[..., 1]).clamp(0.0, 1.0)
+                gate = torch.maximum(hand_act, fk_w).clamp(0.0, 1.0).unsqueeze(-1)
+
+                vel_in = torch.cat(
+                    (
+                        s1_root_vel_loc,
+                        obj_step_loc,
+                        obj_vel_local,
+                        lh_step_loc,
+                        rh_step_loc,
+                        lh_rel_step_loc,
+                        rh_rel_step_loc,
+                        lh_obj_vdiff,
+                        rh_obj_vdiff,
+                        obj_acc_loc,
+                        obj_acc_norm,
+                        obj_ori_loc,
+                        hum_acc_all,
+                        wt_f,
+                        cp_f,
+                        lhand_rel_root,
+                        rhand_rel_root,
+                        root_tilt_6d,
+                        root_y,
+                        bp_f,
+                    ),
+                    dim=-1,
+                ).to(dtype)
+
+            pos_out = self.refine_pos_head(pos_in)
+            vel_raw = self.refine_vel_head(vel_in)
+            with torch.autocast(device_type=device.type, enabled=False):
+                if has_object_mask is not None:
+                    mask_1d = self._resolve_object_mask(has_object_mask, batch_size, device, torch.float32)
+                    mask_3d = mask_1d.view(batch_size, 1, 1)
+                else:
+                    mask_3d = None
+
+                pose_delta_f = pos_out[:, :, : self.refine_pose_dim].float()
+                y_delta_f = pos_out[:, :, self.refine_pose_dim].float()
+                vel_corr_loc = vel_raw.float() * gate  # [B, T, 2] m/s (0 when gate=0)
+                if mask_3d is not None:
+                    pose_delta_f = pose_delta_f * mask_3d
+                    y_delta_f = y_delta_f * mask_3d.squeeze(-1)
+                    vel_corr_loc = vel_corr_loc * mask_3d
+
+                step_corr_loc = vel_corr_loc / fps
+                step_3d_loc = torch.stack(
+                    (step_corr_loc[..., 0], torch.zeros_like(step_corr_loc[..., 0]), step_corr_loc[..., 1]),
+                    dim=-1,
+                )
+                step_3d_w = torch.einsum("btij,btj->bti", yaw_rot, step_3d_loc)
+                step_corr_w = torch.stack((step_3d_w[..., 0], step_3d_w[..., 2]), dim=-1)  # [B, T, 2]
+
+                toeplitz = self._get_b2_leaky_toeplitz(seq_len, device)
+                cum_xz_w = torch.einsum("kj,bjd->bkd", toeplitz, step_corr_w)
+                root_delta_f = torch.stack((cum_xz_w[..., 0], y_delta_f, cum_xz_w[..., 1]), dim=-1)
+                refined_root_f = br_f + root_delta_f
+
+            pose_delta = pose_delta_f.to(dtype)
+            root_trans_delta = root_delta_f.to(dtype)
+            return {
+                "pose_delta": pose_delta,
+                "root_trans_delta": root_trans_delta,
+                "refined_pose": base_pose + pose_delta,
+                "refined_root_trans": refined_root_f.to(dtype),
+                "refine_vel_corr_local_xz": vel_corr_loc.to(dtype),
+                "refine_step_corr_world_xz": step_corr_w.to(dtype),
+                "refine_y_delta": y_delta_f.to(dtype),
+            }
+
+        yaw_rot = None
+        if self.refine_coord_frame == "world":
+            refine_input = torch.cat(
+                (fp, ov, wt, cp, lh, rh, base_root, base_pose),
+                dim=-1,
+            )
+        elif self.refine_coord_frame == "xz_rel":
+            with torch.autocast(device_type=device.type, enabled=False):
+                br_f = br.float()
+                root_xz = torch.stack(
+                    (br_f[..., 0], torch.zeros_like(br_f[..., 1]), br_f[..., 2]),
+                    dim=-1,
+                )
+                root0_xz = root_xz[:, :1]
+                fp_rel = (fp.float() - root_xz).to(dtype)
+                lh_rel = (lh.float() - root_xz).to(dtype)
+                rh_rel = (rh.float() - root_xz).to(dtype)
+                br_rel = (br_f - root0_xz).to(dtype)
+            refine_input = torch.cat(
+                (fp_rel, ov, wt, cp, lh_rel, rh_rel, br_rel, bp),
+                dim=-1,
+            )
+        else:
+            imu_prepared = self._prepare_human_imu(human_imu, batch_size, seq_len, device, dtype).detach()
+            with torch.autocast(device_type=device.type, enabled=False):
+                imu_f = imu_prepared.float()
+                root_rot = rotation_6d_to_matrix(imu_f[:, :, 0, 3:9].reshape(-1, 6)).reshape(
+                    batch_size, seq_len, 3, 3
+                )
+                yaw_rot = heading_rotation_matrix(root_rot)
+                yaw_t = yaw_rot.transpose(-1, -2)
+                yaw0_t = yaw_rot[:, :1].transpose(-1, -2).expand_as(yaw_t)
+
+                fp_f = fp.float()
+                ov_f = ov.float()
+                lh_f = lh.float()
+                rh_f = rh.float()
+                br_f = br.float()
+
+                obj_rel_root = torch.einsum("btij,btj->bti", yaw_t, fp_f - br_f)
+                obj_vel_local = torch.einsum("btij,btj->bti", yaw_t, ov_f)
+                lhand_rel_root = torch.einsum("btij,btj->bti", yaw_t, lh_f - br_f)
+                rhand_rel_root = torch.einsum("btij,btj->bti", yaw_t, rh_f - br_f)
+                obj_rel_lhand = torch.einsum("btij,btj->bti", yaw_t, fp_f - lh_f)
+                obj_rel_rhand = torch.einsum("btij,btj->bti", yaw_t, fp_f - rh_f)
+
+                win_disp = torch.einsum("btij,btj->bti", yaw0_t, br_f - br_f[:, :1])
+                root_traj_win = torch.stack(
+                    (win_disp[..., 0], br_f[..., 1], win_disp[..., 2]),
+                    dim=-1,
+                )
+                root_tilt = torch.matmul(yaw_t, root_rot)
+                root_tilt_6d = matrix_to_rotation_6d(root_tilt.reshape(-1, 3, 3)).reshape(
+                    batch_size, seq_len, 6
+                )
+
+            refine_input = torch.cat(
+                (
+                    obj_rel_root.to(dtype),
+                    obj_vel_local.to(dtype),
+                    wt,
+                    cp,
+                    lhand_rel_root.to(dtype),
+                    rhand_rel_root.to(dtype),
+                    obj_rel_lhand.to(dtype),
+                    obj_rel_rhand.to(dtype),
+                    root_traj_win.to(dtype),
+                    root_tilt_6d.to(dtype),
+                    bp,
+                ),
+                dim=-1,
+            )
+
         residual = self.refine_head(refine_input)
         pose_delta = residual[:, :, : self.refine_pose_dim]
         root_trans_delta = residual[:, :, self.refine_pose_dim :]
+        if yaw_rot is not None:
+            with torch.autocast(device_type=device.type, enabled=False):
+                root_trans_delta = torch.einsum(
+                    "btij,btj->bti", yaw_rot, root_trans_delta.float()
+                ).to(dtype)
         if has_object_mask is not None:
             mask = has_object_mask
             if mask.dim() > 1:
@@ -699,36 +1049,6 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
             )
         return value
 
-    @staticmethod
-    def _prepare_known_sequence(value, batch_size, seq_len, feature_dim, device, dtype, mask=None):
-        values = torch.zeros(batch_size, seq_len, feature_dim, device=device, dtype=dtype)
-        valid = torch.zeros(batch_size, seq_len, device=device, dtype=torch.bool)
-        if not isinstance(value, torch.Tensor):
-            return values, valid
-        value = value.to(device=device, dtype=dtype)
-        if value.dim() == 2:
-            value = value.unsqueeze(1)
-        if value.dim() != 3 or value.shape[-1] != feature_dim:
-            return values, valid
-        if value.shape[0] == 1 and batch_size > 1:
-            value = value.expand(batch_size, -1, -1)
-        if value.shape[0] != batch_size:
-            return values, valid
-        length = min(int(value.shape[1]), seq_len)
-        if length <= 0:
-            return values, valid
-        values[:, :length] = value[:, :length]
-        valid[:, :length] = True
-        if isinstance(mask, torch.Tensor):
-            mask = mask.to(device=device, dtype=torch.bool)
-            if mask.dim() == 1:
-                mask = mask.unsqueeze(0)
-            if mask.shape[0] == 1 and batch_size > 1:
-                mask = mask.expand(batch_size, -1)
-            if mask.shape[0] == batch_size:
-                valid[:, :length] &= mask[:, :length]
-        return values, valid
-
     def _prepare_prediction_context(
         self,
         hand_positions,
@@ -782,8 +1102,7 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         obj_rot6d = obj_imu[:, :, 3:9]
         obj_rotm = rotation_6d_to_matrix(obj_rot6d.reshape(-1, 6)).reshape(batch_size, seq_len, 3, 3)
         obj_rot_delta = self._rotm_delta(obj_rotm, None)
-        l_idx = _SENSOR_NAMES.index("LeftForeArm")
-        r_idx = _SENSOR_NAMES.index("RightForeArm")
+        l_idx, r_idx = _FOREARM_SENSOR_INDICES
         lhand_imu = human_imu[:, :, l_idx, :]
         rhand_imu = human_imu[:, :, r_idx, :]
 
@@ -997,6 +1316,7 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
             "hand_positions": hand_positions,
             "lhand_position": lhand_position,
             "rhand_position": rhand_position,
+            "human_imu": human_imu,
             "obj_imu": obj_imu,
             "obj_rotm": obj_rotm,
             "obj_vel_input": obj_vel_input,
@@ -1383,14 +1703,12 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
                 step_state["prev_anchor_delta"] = step_state["prev_obj_delta"]
         elif feedback_mode == "perturb":
             injection_mask = context["feedback_injection_mask"][:, time_index]
-            if bool(injection_mask.any().item()):
-                step_state = dict(state)
-                step_state["prev_obj_trans"] = torch.where(
-                    injection_mask.unsqueeze(-1),
-                    state["prev_obj_trans"]
-                    + context["feedback_perturbation"][:, time_index],
-                    state["prev_obj_trans"],
-                )
+            step_state = dict(state)
+            step_state["prev_obj_trans"] = torch.where(
+                injection_mask.unsqueeze(-1),
+                state["prev_obj_trans"] + context["feedback_perturbation"][:, time_index],
+                state["prev_obj_trans"],
+            )
 
         obj_rotm = context["obj_rotm"][:, time_index]
         lhand_position = context["lhand_position"][:, time_index]
@@ -1687,8 +2005,7 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         """
         anchor_ok = True
         if self.feedback_source == "anchor":
-            known = context.get("anchor_known")
-            anchor_ok = known is not None and bool(known["mask"][:, :prefix_len].all())
+            anchor_ok = self._known_state_covers(context.get("anchor_known"), prefix_len)
         return (
             super()._fast_known_prefix_supported(context, prefix_len)
             and not self.grasp_latent_enabled
@@ -1768,7 +2085,7 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
             state["rnn_state"] = final_rnn_state
             return {key: torch.stack(values, dim=1) for key, values in collected.items()}, state
 
-        known_pos, known_mask = self._prepare_known_sequence(
+        known_pos, known_mask, pos_len = self._prepare_known_sequence_with_length(
             known_obj_trans_prefix,
             context["batch_size"],
             context["seq_len"],
@@ -1777,7 +2094,7 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
             context["dtype"],
             known_obj_trans_prefix_mask,
         )
-        known_weights, known_weights_mask = self._prepare_known_sequence(
+        known_weights, known_weights_mask, weights_len = self._prepare_known_sequence_with_length(
             known_gating_weights_prefix,
             context["batch_size"],
             context["seq_len"],
@@ -1789,8 +2106,11 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         seq_len = int(context["seq_len"])
         scan_start = 0
         if fast_known_prefix:
+            # The online publisher supplies dense, unmasked prefix tensors.
+            # A training/diagnostic caller may instead mask arbitrary frames.
+            prefix_len = min(pos_len, weights_len) if pos_len is not None else None
             scan_start = self._resolve_known_prefix(
-                context, known_mask, known_weights_mask, scan_end
+                context, known_mask, known_weights_mask, scan_end, prefix_len=prefix_len
             )
             if scan_start:
                 state = self._batched_known_prefix(
@@ -1938,6 +2258,8 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
                     context["rhand_position"],
                     context["has_object_mask"],
                     enable_refine,
+                    human_imu=context["human_imu"],
+                    obj_imu=context["obj_imu"],
                 )
             )
         return results
@@ -1952,6 +2274,8 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         human_pose_input=None,
         root_trans_input=None,
         has_object_mask=None,
+        human_imu=None,
+        obj_imu=None,
         enable_refine=True,
     ):
         if not enable_refine:
@@ -1969,6 +2293,8 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
             hand_positions[:, :, 1],
             has_object_mask,
             enable_refine,
+            human_imu=human_imu,
+            obj_imu=obj_imu,
         )
 
     def forward(
@@ -2029,11 +2355,11 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         if self.grasp_latent_enabled:
             self._attach_known_grasp_state(context, known_segment_state_prefix, known_obj_trans_prefix_mask)
         if self.feedback_source == "anchor" and isinstance(known_segment_state_prefix, dict):
-            values, valid = self._prepare_known_sequence(
+            values, valid, length = self._prepare_known_sequence_with_length(
                 known_segment_state_prefix.get("pred_anchor_obj_trans"), context["batch_size"], context["seq_len"], 3,
                 context["device"], context["dtype"], known_obj_trans_prefix_mask,
             )
-            context["anchor_known"] = {"values": values, "mask": valid}
+            context["anchor_known"] = {"values": values, "mask": valid, "prefix_len": length}
         context["known_segment_state_prefix"] = known_segment_state_prefix
         context["known_segment_mask"] = known_obj_trans_prefix_mask
         # Subclasses override _scan_predictor with their own signature, so the
@@ -2101,6 +2427,13 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
         history = warmup_out
         history_acc = TimeDictAccumulator(history, seq_len)
         history = history_acc.current()
+        b2_leaky_state = None
+        if (
+            self.refine_coord_frame == "b2_gate"
+            and isinstance(history.get("root_trans_delta"), torch.Tensor)
+            and isinstance(history.get("refine_step_corr_world_xz"), torch.Tensor)
+        ):
+            b2_leaky_state = history["root_trans_delta"][:, warmup_len - 1, [0, 2]].float().clone()
 
         for end in range(warmup_len + 1, seq_len + 1):
             start = end - warmup_len
@@ -2116,6 +2449,7 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
                 segment_kwargs["known_segment_state_prefix"] = {key: prefix_context.get(key) for key in self.SEGMENT_STATE_OUTPUT_KEYS}
             if self.grasp_latent_enabled:
                 segment_kwargs["known_segment_state_prefix"] = {key: prefix_context.get(key) for key in GraspLatent.STATE_KEYS}
+            step_kwargs = _slice_kwargs(start, end)
             window_out = self.forward(
                 hand_positions[:, start:end],
                 pred_hand_contact_prob[:, start:end],
@@ -2123,9 +2457,24 @@ class ObjectTransModule(OTCheckpointFlags, KnownPrefixScan, nn.Module):
                 known_obj_trans_prefix=prefix,
                 known_gating_weights_prefix=prefix_weights,
                 **segment_kwargs,
-                **_slice_kwargs(start, end),
+                **step_kwargs,
             )
             latest = take_latest_frame(window_out, batch_size, end - start)
+            if (
+                b2_leaky_state is not None
+                and isinstance(latest.get("refine_step_corr_world_xz"), torch.Tensor)
+                and isinstance(latest.get("refine_y_delta"), torch.Tensor)
+                and isinstance(latest.get("refined_root_trans"), torch.Tensor)
+            ):
+                step_t = latest["refine_step_corr_world_xz"][:, 0].float()
+                b2_leaky_state = float(self.refine_leaky_gamma) * b2_leaky_state + step_t
+                y_delta_t = latest["refine_y_delta"][:, 0].float()
+                base_root_t = latest["refined_root_trans"][:, 0].float() - latest["root_trans_delta"][:, 0].float()
+                delta_t = torch.stack((b2_leaky_state[:, 0], y_delta_t, b2_leaky_state[:, 1]), dim=-1)
+                dtype_r = latest["refined_root_trans"].dtype
+                latest = dict(latest)
+                latest["root_trans_delta"] = delta_t.unsqueeze(1).to(dtype_r)
+                latest["refined_root_trans"] = (base_root_t + delta_t).unsqueeze(1).to(dtype_r)
             history = history_acc.append(latest)
 
         return history_acc.current()

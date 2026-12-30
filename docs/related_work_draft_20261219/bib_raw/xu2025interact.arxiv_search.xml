@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/n6eDMFXb+katr3BgslznqVw9bjk</id>
+  <title>arXiv Query: search_query=ti:interact AND ti:advancing AND ti:large AND ti:scale AND ti:versatile AND ti:human AND ti:object&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:05:15Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:interact+AND+(ti:advancing+AND+(ti:large+AND+(ti:scale+AND+(ti:versatile+AND+(ti:human+AND+ti:object)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2509.09555v1</id>
+    <title>InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation</title>
+    <updated>2025-09-11T15:43:54Z</updated>
+    <link href="https://arxiv.org/abs/2509.09555v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2509.09555v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>While large-scale human motion capture datasets have advanced human motion generation, modeling and generating dynamic 3D human-object interactions (HOIs) remain challenging due to dataset limitations. Existing datasets often lack extensive, high-quality motion and annotation and exhibit artifacts such as contact penetration, floating, and incorrect hand motions. To address these issues, we introduce InterAct, a large-scale 3D HOI benchmark featuring dataset and methodological advancements. First, we consolidate and standardize 21.81 hours of HOI data from diverse sources, enriching it with detailed textual annotations. Second, we propose a unified optimization framework to enhance data quality by reducing artifacts and correcting hand motions. Leveraging the principle of contact invariance, we maintain human-object relationships while introducing motion variations, expanding the dataset to 30.70 hours. Third, we define six benchmarking tasks and develop a unified HOI generative modeling perspective, achieving state-of-the-art performance. Extensive experiments validate the utility of our dataset as a foundational resource for advancing 3D human-object interaction generation. To support continued research in this area, the dataset is publicly available at https://github.com/wzyabcas/InterAct, and will be actively maintained.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-09-11T15:43:54Z</published>
+    <arxiv:comment>CVPR 2025</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Sirui Xu</name>
+    </author>
+    <author>
+      <name>Dongting Li</name>
+    </author>
+    <author>
+      <name>Yucheng Zhang</name>
+    </author>
+    <author>
+      <name>Xiyan Xu</name>
+    </author>
+    <author>
+      <name>Qi Long</name>
+    </author>
+    <author>
+      <name>Ziyin Wang</name>
+    </author>
+    <author>
+      <name>Yunzhi Lu</name>
+    </author>
+    <author>
+      <name>Shuchang Dong</name>
+    </author>
+    <author>
+      <name>Hezi Jiang</name>
+    </author>
+    <author>
+      <name>Akshat Gupta</name>
+    </author>
+    <author>
+      <name>Yu-Xiong Wang</name>
+    </author>
+    <author>
+      <name>Liang-Yan Gui</name>
+    </author>
+  </entry>
+</feed>

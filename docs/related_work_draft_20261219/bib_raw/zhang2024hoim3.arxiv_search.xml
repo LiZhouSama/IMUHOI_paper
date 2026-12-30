@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/0jDjyVTrnwmcS1yvEBeNQAdK6wc</id>
+  <title>arXiv Query: search_query=ti:hoi AND ti:capture AND ti:multiple AND ti:humans AND ti:objects AND ti:interaction AND ti:within&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:03:35Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:hoi+AND+(ti:capture+AND+(ti:multiple+AND+(ti:humans+AND+(ti:objects+AND+(ti:interaction+AND+ti:within)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2404.00299v2</id>
+    <title>HOI-M3:Capture Multiple Humans and Objects Interaction within Contextual Environment</title>
+    <updated>2024-04-02T12:34:09Z</updated>
+    <link href="https://arxiv.org/abs/2404.00299v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2404.00299v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Humans naturally interact with both others and the surrounding multiple objects, engaging in various social activities. However, recent advances in modeling human-object interactions mostly focus on perceiving isolated individuals and objects, due to fundamental data scarcity. In this paper, we introduce HOI-M3, a novel large-scale dataset for modeling the interactions of Multiple huMans and Multiple objects. Notably, it provides accurate 3D tracking for both humans and objects from dense RGB and object-mounted IMU inputs, covering 199 sequences and 181M frames of diverse humans and objects under rich activities. With the unique HOI-M3 dataset, we introduce two novel data-driven tasks with companion strong baselines: monocular capture and unstructured generation of multiple human-object interactions. Extensive experiments demonstrate that our dataset is challenging and worthy of further research about multiple human-object interactions and behavior analysis. Our HOI-M3 dataset, corresponding codes, and pre-trained models will be disseminated to the community for future research.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-03-30T09:24:25Z</published>
+    <arxiv:comment>Accepted to CVPR 2024</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Juze Zhang</name>
+    </author>
+    <author>
+      <name>Jingyan Zhang</name>
+    </author>
+    <author>
+      <name>Zining Song</name>
+    </author>
+    <author>
+      <name>Zhanhe Shi</name>
+    </author>
+    <author>
+      <name>Chengfeng Zhao</name>
+    </author>
+    <author>
+      <name>Ye Shi</name>
+    </author>
+    <author>
+      <name>Jingyi Yu</name>
+    </author>
+    <author>
+      <name>Lan Xu</name>
+    </author>
+    <author>
+      <name>Jingya Wang</name>
+    </author>
+  </entry>
+</feed>

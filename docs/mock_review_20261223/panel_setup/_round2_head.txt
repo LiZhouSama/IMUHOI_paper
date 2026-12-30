@@ -1,0 +1,11 @@
+ROUND 2: PANEL DISCUSSION
+
+Thank you for your review. The panel now discusses the manuscript. Below you find (1) a verification note by the handling editor, who recomputed numbers and checked quotations in the PDF and in the conference paper, (2) the reviews of the other three reviewers, and (3) the report of the technical auditor. Everything concerns the same manuscript in /tmp/review. The same rules apply: paper only, no confidential text in web queries, no file creation. You may reopen the files to check a disputed point.
+
+Answer in at most 900 words, in Markdown, under these headings:
+
+A. Corrections to my own review. State every point of yours that you withdraw, soften or strengthen after reading the others, with the reason and the location in the manuscript. Write "none" if there is none.
+B. Assessment of the other reviewers' major weaknesses. For each one that you do not simply share: agree with changes, or disagree, with the location that decides it. Say explicitly if a point of another reviewer is factually wrong, or is a matter of taste that should not weigh on the decision.
+C. Decisive issues, at most five, in order. For each: one sentence for the issue; the smallest change that would satisfy you; its tag (TEXT / REPORT / NEW); and whether the paper could be accepted without it (yes / no).
+D. What the authors should not do: requests in any of the reviews that would cost much and change little.
+E. Final scores (novelty, technical soundness, experimental evidence, clarity, significance), final recommendation and confidence. State whether your recommendation would become Minor Revision or Accept if the authors carried out only the TEXT and REPORT items of your list C.

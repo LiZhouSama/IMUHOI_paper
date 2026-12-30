@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/4TxoKJRlnuKsKdR4uLVnE/NPLoE</id>
+  <title>arXiv Query: search_query=ti:humor AND ti:human AND ti:motion AND ti:model AND ti:robust AND ti:pose AND ti:estimation&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:18:14Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:humor+AND+(ti:human+AND+(ti:motion+AND+(ti:model+AND+(ti:robust+AND+(ti:pose+AND+ti:estimation)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2105.04668v2</id>
+    <title>HuMoR: 3D Human Motion Model for Robust Pose Estimation</title>
+    <updated>2021-08-18T05:52:31Z</updated>
+    <link href="https://arxiv.org/abs/2105.04668v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2105.04668v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce HuMoR: a 3D Human Motion Model for Robust Estimation of temporal pose and shape. Though substantial progress has been made in estimating 3D human motion and shape from dynamic observations, recovering plausible pose sequences in the presence of noise and occlusions remains a challenge. For this purpose, we propose an expressive generative model in the form of a conditional variational autoencoder, which learns a distribution of the change in pose at each step of a motion sequence. Furthermore, we introduce a flexible optimization-based approach that leverages HuMoR as a motion prior to robustly estimate plausible pose and shape from ambiguous observations. Through extensive evaluations, we demonstrate that our model generalizes to diverse motions and body shapes after training on a large motion capture dataset, and enables motion reconstruction from multiple input modalities including 3D keypoints and RGB(-D) videos.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-05-10T21:04:55Z</published>
+    <arxiv:comment>ICCV 2021 camera ready</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Davis Rempe</name>
+    </author>
+    <author>
+      <name>Tolga Birdal</name>
+    </author>
+    <author>
+      <name>Aaron Hertzmann</name>
+    </author>
+    <author>
+      <name>Jimei Yang</name>
+    </author>
+    <author>
+      <name>Srinath Sridhar</name>
+    </author>
+    <author>
+      <name>Leonidas J. Guibas</name>
+    </author>
+  </entry>
+</feed>

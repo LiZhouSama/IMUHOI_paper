@@ -1,0 +1,80 @@
+bib: /mnt/d/a_WORK/Projects/PhD/tasks/IMUHOI/latex/ref.bib   entries: 65   raw records indexed: 211
+
+== venue strings ==
+    8  ACM Trans. Graph.
+    1  Adv. Neural Inf. Process. Syst. (NeurIPS)
+    1  Comput. Graph. Forum
+    2  IEEE Robot. Autom. Lett.
+    1  IEEE Trans. Intell. Veh.
+    1  IEEE Trans. Pattern Anal. Mach. Intell.
+    1  Int. J. Comput. Vis.
+    1  Int. J. Robot. Res.
+    1  Nat. Commun.
+    3  Proc. AAAI Conf. Artif. Intell. (AAAI)
+    1  Proc. ACM Conf. Human Factors Comput. Syst. (CHI)
+    1  Proc. ACM Int. Conf. Multimedia (MM)
+    1  Proc. ACM SIGGRAPH Asia Conf. Papers
+    2  Proc. ACM SIGGRAPH Conf. Papers
+    1  Proc. ACM SIGGRAPH/Eurographics Symp. Comput. Anim. (SCA)
+    2  Proc. ACM Symp. User Interface Softw. Technol. (UIST)
+    4  Proc. Eur. Conf. Comput. Vis. (ECCV)
+    1  Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)
+    1  Proc. IEEE Int. Conf. Comput. Vis. (ICCV)
+    2  Proc. IEEE Int. Conf. Robot. Autom. (ICRA)
+   18  Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)
+    5  Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)
+    2  Proc. Int. Conf. 3D Vis. (3DV)
+    1  Proc. Int. Conf. Indoor Positioning Indoor Navig. (IPIN)
+    1  Proc. Int. Conf. Learn. Represent. (ICLR)
+    1  Proc. Robot. Sci. Syst. (RSS)
+    1  Xsens Technologies B.V.
+
+== ERRORS (5) ==
+  farha2019mstcn: author families differ from farha2019ms.arxiv_1903.01945.bib
+      bib: ['abufarha', 'gall']
+      raw: ['farha', 'gall']
+  farha2019mstcn: author families differ from farha2019ms.doi_10.1109_cvpr.2019.00369.bib
+      bib: ['abufarha', 'gall']
+      raw: ['farha', 'gall']
+  cited but not in the bib: TODO_apps (Introduction.tex)
+  cited but not in the bib: TODO_inertial_drift (Introduction.tex)
+  cited but not in the bib: TODO_vision_hoi (Introduction.tex)
+
+== WARNINGS (3) ==
+  xiao2024fast: no pages
+  bloesch2012state: no pages
+  zhang2024hoim3: title wording differs from zhang2024hoim3.doi_10.1109_cvpr52733.2024.00056.bib: 'HOI-M 3 : Capture Multiple Humans and Objects Interaction within Contextual Environment'
+
+== INFO (21) ==
+  romero2017embodied: year 2017 vs 2022 in romero2017embodied.arxiv_2201.02610.bib
+  lin2017focal: year 2017 vs 2018 in lin2017focal.arxiv_1708.02002.bib
+  lea2017temporal: year 2017 vs 2016 in lea2017temporal.arxiv_1611.05267.bib
+  PIP: pages 13157--13168 vs 13167-13178 in PIP.cvf.bib
+  MobilePoser: year 2024 vs 2025 in MobilePoser.arxiv_2504.12492.bib
+  bhatnagar2022behave: pages 15914--15925 vs 15935-15946 in bhatnagar2022behave.cvf.bib
+  zhang2023neuraldome: year 2023 vs 2022 in zhang2023neuraldome.arxiv_2212.07626.bib
+  imuhoi2026: pages 42901--42910 vs 1–10 in imuhoi2026.doi_10.1109_cvpr54509.2026.03998.bib
+  kim2025probip: pages 25893--25902 vs 1–10 in kim2025probabilistic.doi_10.1109_iccv51701.2025.02402.bib
+  zhao2026kinest: year 2026 vs 2025 in zhao2026kinest.arxiv_2512.16791.bib
+  sun2025suitein: year 2025 vs 2024 in sun2025suitein.arxiv_2411.07828.bib
+  liu2022hoi4d: year 2022 vs 2024 in liu2022hoi4d.arxiv_2203.01577.bib
+  liu2022hoi4d: pages 20981--20990 vs 21013-21022 in liu2022hoi4d.cvf.bib
+  xie2022chore: year 2022 vs 2023 in xie2022chore.arxiv_2204.02445.bib
+  tripathi2023deco: pages 7967--7979 vs 8001-8013 in tripathi2023deco.cvf.bib
+  furnari2021rulstm: year 2021 vs 2020 in furnari2021rulstm.arxiv_2005.02190.bib
+  brossard2020aiimu: year 2020 vs 2019 in brossard2020ai.arxiv_1904.06064.bib
+  wagstaff2018lstmzupt: year 2018 vs 2019 in wagstaff2018lstm.arxiv_1807.05275.bib
+  hartley2020contact: year 2020 vs 2019 in hartley2020contact.arxiv_1904.09251.bib
+  rempe2021humor: pages 11468--11479 vs 11488-11499 in rempe2021humor.cvf.bib
+  xie2025intertrack: year 2025 vs 2024 in xie2025intertrack.arxiv_2408.13953.bib
+
+== REVIEWED RECORD DISAGREEMENTS (9) ==
+  Loper_Mahmood_Romero_Pons-Moll_Black_2015: Loper_Mahmood_Romero_Pons-Moll_Black_2015.doi_10.1145_3596711.3596800.bib not compared (2023 reprint in Seminal Graphics Papers)
+  lin2017focal: lin2017focal.doi_10.1109_tpami.2018.2858826.bib not compared (journal version (TPAMI 2020) of the ICCV 2017 paper)
+  behrens2025lost: behrens2025lost.doi_10.1109_lra.2025.3544518_mm1.bib not compared (supplementary-material component of the DOI)
+  farha2019mstcn: farha2019ms.doi_10.1109_tpami.2020.3021756.bib not compared (another paper: MS-TCN++ (TPAMI))
+  herath2020ronin: herath2020ronin.arxiv_1905.12853.bib not compared (arXiv version lists Yan first and spells out 'and'; the published ICRA record is used)
+  bloesch2012state: bloesch2012state.doi_10.15607_rss.2012.viii.003.bib not compared (Crossref metadata of the RSS DOI truncates the title and garbles one author name; the official RSS record is used)
+  bloesch2012state: bloesch2012state.doi_10.7551_mitpress_9816.003.0008.bib not compared (2013 MIT Press book edition of the proceedings (other year and pagination))
+  hartley2020contact: hartley2020contact.doi_10.15607_rss.2018.xiv.050.bib not compared (another paper: the RSS 2018 conference paper with a different title)
+  jayanth2025eqnio: jayanth2025eqnio.arxiv_2408.06321.bib not compared (arXiv version lists Gehrig before Daniilidis; ICLR proceedings and OpenReview agree on the order used)

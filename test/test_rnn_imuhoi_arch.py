@@ -376,5 +376,71 @@ def test_imuhoi_joint_forward_uses_predictions_without_scheduled_gt():
         epoch=0,
         training=True,
     )
-    assert trainer.ot_model.last_hands is hp_out["pred_palm_glb_pos"]
+    # Original IMUHOI OT is wrist-anchored (matches IMUHOIObjectTransLoss & IMUHOIModel eval).
+    assert trainer.ot_model.last_hands is hp_out["pred_hand_glb_pos"]
     assert trainer.ot_model.last_hands.requires_grad
+
+
+def test_non_imuhoi_ot_still_receives_palm_anchors():
+    class TinyHP(nn.Module):
+        def forward(self, data):
+            bs, seq = data["human_imu"].shape[:2]
+            wrist = torch.zeros(bs, seq, 2, 3)
+            palm = torch.ones(bs, seq, 2, 3)
+            return {
+                "pred_hand_glb_pos": wrist,
+                "pred_palm_glb_pos": palm,
+                "p_pred": torch.zeros(bs, seq, 1),
+                "root_trans_pred": torch.zeros(bs, seq, 3),
+            }
+
+    class TinyVC(nn.Module):
+        def forward(self, data, hp_out=None):
+            bs, seq = data["human_imu"].shape[:2]
+            return {
+                "pred_hand_contact_prob": torch.zeros(bs, seq, 3),
+                "pred_obj_vel": torch.zeros(bs, seq, 3),
+            }
+
+    class TinyOT(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.scale = nn.Parameter(torch.tensor(1.0))
+            self.last_hands = None
+
+        def forward(self, hands, contact, obj_trans_init, **kwargs):
+            del contact, obj_trans_init, kwargs
+            self.last_hands = hands
+            return {"pred_obj_trans": hands[:, :, 0] * self.scale}
+
+    cfg = SimpleNamespace(
+        device="cpu",
+        object_trans_arch="v2",
+        use_multi_gpu=False,
+        lr=1e-3,
+        weight_decay=0.0,
+        milestones=[],
+        gamma=0.1,
+        use_tensorboard=False,
+        debug=True,
+        no_trans=False,
+        loss_weights={},
+    )
+    trainer = Stage3JointTrainer(
+        cfg,
+        vc_model=TinyVC(),
+        hp_model=TinyHP(),
+        ot_model=TinyOT(),
+        train_loader=[],
+        test_loader=None,
+        joint_train=False,
+    )
+    data = {
+        "human_imu": torch.zeros(1, 3, 6, 9),
+        "obj_imu": torch.zeros(1, 3, 9),
+        "obj_trans_init": torch.zeros(1, 3),
+        "contact_init": torch.zeros(1, 3),
+        "has_object": torch.ones(1, dtype=torch.bool),
+    }
+    _, _, hp_out, _ = trainer.forward_all(data, batch=None, epoch=0, training=False)
+    assert trainer.ot_model.last_hands is hp_out["pred_palm_glb_pos"]

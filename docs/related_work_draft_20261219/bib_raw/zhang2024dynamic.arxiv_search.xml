@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/crGPl8RKkp0pes0jypg/BY20IP4</id>
+  <title>arXiv Query: search_query=ti:dynamic AND ti:inertial AND ti:poser AND ti:dynaip AND ti:part AND ti:based AND ti:motion&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T08:55:28Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:dynamic+AND+(ti:inertial+AND+(ti:poser+AND+(ti:dynaip+AND+(ti:part+AND+(ti:based+AND+ti:motion)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2312.02196v2</id>
+    <title>Dynamic Inertial Poser (DynaIP): Part-Based Motion Dynamics Learning for Enhanced Human Pose Estimation with Sparse Inertial Sensors</title>
+    <updated>2024-03-07T07:07:20Z</updated>
+    <link href="https://arxiv.org/abs/2312.02196v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2312.02196v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper introduces a novel human pose estimation approach using sparse inertial sensors, addressing the shortcomings of previous methods reliant on synthetic data. It leverages a diverse array of real inertial motion capture data from different skeleton formats to improve motion diversity and model generalization. This method features two innovative components: a pseudo-velocity regression model for dynamic motion capture with inertial sensors, and a part-based model dividing the body and sensor data into three regions, each focusing on their unique characteristics. The approach demonstrates superior performance over state-of-the-art models across five public datasets, notably reducing pose error by 19\% on the DIP-IMU dataset, thus representing a significant improvement in inertial sensor-based human pose estimation. Our codes are available at {\url{https://github.com/dx118/dynaip}}.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-12-02T13:17:10Z</published>
+    <arxiv:comment>Accepted by CVPR2024</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yu Zhang</name>
+    </author>
+    <author>
+      <name>Songpengcheng Xia</name>
+    </author>
+    <author>
+      <name>Lei Chu</name>
+    </author>
+    <author>
+      <name>Jiarui Yang</name>
+    </author>
+    <author>
+      <name>Qi Wu</name>
+    </author>
+    <author>
+      <name>Ling Pei</name>
+    </author>
+  </entry>
+</feed>

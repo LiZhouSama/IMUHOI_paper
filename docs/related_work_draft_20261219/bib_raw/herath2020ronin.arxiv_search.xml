@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/dtQz2qSe7sOmEUPjct6tQJI+wZA</id>
+  <title>arXiv Query: search_query=ti:ronin AND ti:robust AND ti:neural AND ti:inertial AND ti:navigation AND ti:wild AND ti:benchmark&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:11:05Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:ronin+AND+(ti:robust+AND+(ti:neural+AND+(ti:inertial+AND+(ti:navigation+AND+(ti:wild+AND+ti:benchmark)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1905.12853v1</id>
+    <title>RoNIN: Robust Neural Inertial Navigation in the Wild: Benchmark, Evaluations, and New Methods</title>
+    <updated>2019-05-30T05:06:57Z</updated>
+    <link href="https://arxiv.org/abs/1905.12853v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1905.12853v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper sets a new foundation for data-driven inertial navigation research, where the task is the estimation of positions and orientations of a moving subject from a sequence of IMU sensor measurements. More concretely, the paper presents 1) a new benchmark containing more than 40 hours of IMU sensor data from 100 human subjects with ground-truth 3D trajectories under natural human motions; 2) novel neural inertial navigation architectures, making significant improvements for challenging motion cases; and 3) qualitative and quantitative evaluations of the competing methods over three inertial navigation benchmarks. We will share the code and data to promote further research.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-05-30T05:06:57Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Hang Yan</name>
+    </author>
+    <author>
+      <name>Sachini Herath</name>
+    </author>
+    <author>
+      <name>Yasutaka Furukawa</name>
+    </author>
+  </entry>
+</feed>

@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/VPtK0AYGFG0xmcZKnChYMXKRomk</id>
+  <title>arXiv Query: search_query=ti:introduction AND ti:inertial AND ti:navigation&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:12:05Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:introduction+AND+(ti:inertial+AND+ti:navigation)&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2307.11758v1</id>
+    <title>A Comprehensive Introduction of Visual-Inertial Navigation</title>
+    <updated>2023-06-28T01:47:30Z</updated>
+    <link href="https://arxiv.org/abs/2307.11758v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2307.11758v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In this article, a tutorial introduction to visual-inertial navigation(VIN) is presented. Visual and inertial perception are two complementary sensing modalities. Cameras and inertial measurement units (IMU) are the corresponding sensors for these two modalities. The low cost and light weight of camera-IMU sensor combinations make them ubiquitous in robotic navigation. Visual-inertial Navigation is a state estimation problem, that estimates the ego-motion and local environment of the sensor platform. This paper presents visual-inertial navigation in the classical state estimation framework, first illustrating the estimation problem in terms of state variables and system models, including related quantities representations (Parameterizations), IMU dynamic and camera measurement models, and corresponding general probabilistic graphical models (Factor Graph). Secondly, we investigate the existing model-based estimation methodologies, these involve filter-based and optimization-based frameworks and related on-manifold operations. We also discuss the calibration of some relevant parameters, also initialization of state of interest in optimization-based frameworks. Then the evaluation and improvement of VIN in terms of accuracy, efficiency, and robustness are discussed. Finally, we briefly mention the recent development of learning-based methods that may become alternatives to traditional model-based methods.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-06-28T01:47:30Z</published>
+    <arxiv:comment>35 pages, 10 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Yangyang Ning</name>
+    </author>
+  </entry>
+</feed>

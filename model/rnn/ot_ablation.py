@@ -60,6 +60,17 @@ def validate_ot_ablation(module, state_dict, prefix=''):
     code = 0 if marker is None else (int(marker.item()) if isinstance(marker, torch.Tensor) and marker.numel() == 1 else -1)
     if code != module.ot_ablation_code:
         raise ValueError('OT ablation checkpoint code %s does not match configured code %s' % (code, module.ot_ablation_code))
+    expected_frame_t = getattr(module, '_refine_coord_frame_code', None)
+    expected_frame = int(expected_frame_t.item()) if isinstance(expected_frame_t, torch.Tensor) else 0
+    ckpt_frame_t = state_dict.get(prefix + '_refine_coord_frame_code')
+    ckpt_frame = 0 if ckpt_frame_t is None else (
+        int(ckpt_frame_t.item()) if isinstance(ckpt_frame_t, torch.Tensor) and ckpt_frame_t.numel() == 1 else -1
+    )
+    if ckpt_frame != expected_frame:
+        raise ValueError(
+            'OT refine_coord_frame checkpoint code %s does not match configured code %s (%r)'
+            % (ckpt_frame, expected_frame, getattr(module, 'refine_coord_frame', 'world'))
+        )
 
 
 class OTCheckpointFlags:
@@ -70,6 +81,7 @@ class OTCheckpointFlags:
             validate_ot_ablation(self, state_dict, prefix)
         except ValueError as exc:
             error_msgs.append(str(exc))
+            return
         return super()._load_from_state_dict(state_dict, prefix, local_metadata, strict,
                                             missing_keys, unexpected_keys, error_msgs)
 

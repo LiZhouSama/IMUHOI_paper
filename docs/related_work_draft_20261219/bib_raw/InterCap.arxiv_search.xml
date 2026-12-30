@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/R1cX+o3nANNCyPhY4hGfgKpgWGc</id>
+  <title>arXiv Query: search_query=ti:intercap AND ti:joint AND ti:markerless AND ti:tracking AND ti:humans AND ti:objects AND ti:interaction&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:01:16Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:intercap+AND+(ti:joint+AND+(ti:markerless+AND+(ti:tracking+AND+(ti:humans+AND+(ti:objects+AND+ti:interaction)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2209.12354v2</id>
+    <title>InterCap: Joint Markerless 3D Tracking of Humans and Objects in Interaction</title>
+    <updated>2022-10-01T21:41:29Z</updated>
+    <link href="https://arxiv.org/abs/2209.12354v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2209.12354v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Humans constantly interact with daily objects to accomplish tasks. To understand such interactions, computers need to reconstruct these from cameras observing whole-body interaction with scenes. This is challenging due to occlusion between the body and objects, motion blur, depth/scale ambiguities, and the low image resolution of hands and graspable object parts. To make the problem tractable, the community focuses either on interacting hands, ignoring the body, or on interacting bodies, ignoring hands. The GRAB dataset addresses dexterous whole-body interaction but uses marker-based MoCap and lacks images, while BEHAVE captures video of body object interaction but lacks hand detail. We address the limitations of prior work with InterCap, a novel method that reconstructs interacting whole-bodies and objects from multi-view RGB-D data, using the parametric whole-body model SMPL-X and known object meshes. To tackle the above challenges, InterCap uses two key observations: (i) Contact between the hand and object can be used to improve the pose estimation of both. (ii) Azure Kinect sensors allow us to set up a simple multi-view RGB-D capture system that minimizes the effect of occlusion while providing reasonable inter-camera synchronization. With this method we capture the InterCap dataset, which contains 10 subjects (5 males and 5 females) interacting with 10 objects of various sizes and affordances, including contact with the hands or feet. In total, InterCap has 223 RGB-D videos, resulting in 67,357 multi-view frames, each containing 6 RGB-D images. Our method provides pseudo ground-truth body meshes and objects for each video frame. Our InterCap method and dataset fill an important gap in the literature and support many research directions. Our data and code are areavailable for research purposes.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-09-26T00:46:49Z</published>
+    <arxiv:comment>To appear at GCPR2022</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yinghao Huang</name>
+      <arxiv:affiliation>Max Planck Institute for Intelligent Systems, Tübingen, Germany</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Omid Tehari</name>
+      <arxiv:affiliation>Max Planck Institute for Intelligent Systems, Tübingen, Germany</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Michael J. Black</name>
+      <arxiv:affiliation>Max Planck Institute for Intelligent Systems, Tübingen, Germany</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Dimitrios Tzionas</name>
+      <arxiv:affiliation>University of Amsterdam, Amsterdam, The Netherlands</arxiv:affiliation>
+    </author>
+  </entry>
+</feed>

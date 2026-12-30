@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/ydZ3muHCjczJXyrau1jTDi+L26U</id>
+  <title>arXiv Query: search_query=ti:contactopt AND ti:optimizing AND ti:contact AND ti:improve AND ti:grasps&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:16:53Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:contactopt+AND+(ti:optimizing+AND+(ti:contact+AND+(ti:improve+AND+ti:grasps)))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2104.07267v1</id>
+    <title>ContactOpt: Optimizing Contact to Improve Grasps</title>
+    <updated>2021-04-15T06:40:51Z</updated>
+    <link href="https://arxiv.org/abs/2104.07267v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2104.07267v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Physical contact between hands and objects plays a critical role in human grasps. We show that optimizing the pose of a hand to achieve expected contact with an object can improve hand poses inferred via image-based methods. Given a hand mesh and an object mesh, a deep model trained on ground truth contact data infers desirable contact across the surfaces of the meshes. Then, ContactOpt efficiently optimizes the pose of the hand to achieve desirable contact using a differentiable contact model. Notably, our contact model encourages mesh interpenetration to approximate deformable soft tissue in the hand. In our evaluations, our methods result in grasps that better match ground truth contact, have lower kinematic error, and are significantly preferred by human participants. Code and models are available online.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-04-15T06:40:51Z</published>
+    <arxiv:comment>Conference on Computer Vision and Pattern Recognition (CVPR) 2021</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Patrick Grady</name>
+    </author>
+    <author>
+      <name>Chengcheng Tang</name>
+    </author>
+    <author>
+      <name>Christopher D. Twigg</name>
+    </author>
+    <author>
+      <name>Minh Vo</name>
+    </author>
+    <author>
+      <name>Samarth Brahmbhatt</name>
+    </author>
+    <author>
+      <name>Charles C. Kemp</name>
+    </author>
+  </entry>
+</feed>

@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/r6AwC1UFjPZJ60BL79b5M5MGwbY</id>
+  <title>arXiv Query: search_query=ti:force AND ti:physics AND ti:aware AND ti:human AND ti:object AND ti:interaction&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T10:32:18Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:force+AND+(ti:physics+AND+(ti:aware+AND+(ti:human+AND+(ti:object+AND+ti:interaction))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2403.11237v2</id>
+    <title>FORCE: Physics-aware Human-object Interaction</title>
+    <updated>2024-12-20T09:56:35Z</updated>
+    <link href="https://arxiv.org/abs/2403.11237v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2403.11237v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Interactions between human and objects are influenced not only by the object's pose and shape, but also by physical attributes such as object mass and surface friction. They introduce important motion nuances that are essential for diversity and realism. Despite advancements in recent human-object interaction methods, this aspect has been overlooked. Generating nuanced human motion presents two challenges. First, it is non-trivial to learn from multi-modal human and object information derived from both the physical and non-physical attributes. Second, there exists no dataset capturing nuanced human interactions with objects of varying physical properties, hampering model development. This work addresses the gap by introducing the FORCE model, an approach for synthesizing diverse, nuanced human-object interactions by modeling physical attributes. Our key insight is that human motion is dictated by the interrelation between the force exerted by the human and the perceived resistance. Guided by a novel intuitive physics encoding, the model captures the interplay between human force and resistance. Experiments also demonstrate incorporating human force facilitates learning multi-class motion. Accompanying our model, we contribute a dataset, which features diverse, different-styled motion through interactions with varying resistances.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-03-17T14:52:05Z</published>
+    <arxiv:comment>24 pages, 9 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xiaohan Zhang</name>
+    </author>
+    <author>
+      <name>Bharat Lal Bhatnagar</name>
+    </author>
+    <author>
+      <name>Sebastian Starke</name>
+    </author>
+    <author>
+      <name>Ilya Petrov</name>
+    </author>
+    <author>
+      <name>Vladimir Guzov</name>
+    </author>
+    <author>
+      <name>Helisa Dhamo</name>
+    </author>
+    <author>
+      <name>Eduardo Pérez-Pellitero</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

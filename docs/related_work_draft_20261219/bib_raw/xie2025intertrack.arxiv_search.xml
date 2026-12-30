@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/6JrDt2gFhzehDMSwOvDOoRwkn2k</id>
+  <title>arXiv Query: search_query=ti:intertrack AND ti:tracking AND ti:human AND ti:object AND ti:interaction AND ti:without AND ti:object&amp;id_list=&amp;start=0&amp;max_results=6</title>
+  <updated>2026-12-19T09:08:18Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:intertrack+AND+(ti:tracking+AND+(ti:human+AND+(ti:object+AND+(ti:interaction+AND+(ti:without+AND+ti:object)))))&amp;start=0&amp;max_results=6&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>6</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2408.13953v1</id>
+    <title>InterTrack: Tracking Human Object Interaction without Object Templates</title>
+    <updated>2024-08-25T22:26:46Z</updated>
+    <link href="https://arxiv.org/abs/2408.13953v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2408.13953v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Tracking human object interaction from videos is important to understand human behavior from the rapidly growing stream of video data. Previous video-based methods require predefined object templates while single-image-based methods are template-free but lack temporal consistency. In this paper, we present a method to track human object interaction without any object shape templates. We decompose the 4D tracking problem into per-frame pose tracking and canonical shape optimization. We first apply a single-view reconstruction method to obtain temporally-inconsistent per-frame interaction reconstructions. Then, for the human, we propose an efficient autoencoder to predict SMPL vertices directly from the per-frame reconstructions, introducing temporally consistent correspondence. For the object, we introduce a pose estimator that leverages temporal information to predict smooth object rotations under occlusions. To train our model, we propose a method to generate synthetic interaction videos and synthesize in total 10 hour videos of 8.5k sequences with full 3D ground truth. Experiments on BEHAVE and InterCap show that our method significantly outperforms previous template-based video tracking and single-frame reconstruction methods. Our proposed synthetic video dataset also allows training video-based methods that generalize to real-world videos. Our code and dataset will be publicly released.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-08-25T22:26:46Z</published>
+    <arxiv:comment>17 pages, 13 figures and 6 tables. Project page: https://virtualhumans.mpi-inf.mpg.de/InterTrack/</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xianghui Xie</name>
+    </author>
+    <author>
+      <name>Jan Eric Lenssen</name>
+    </author>
+    <author>
+      <name>Gerard Pons-Moll</name>
+    </author>
+  </entry>
+</feed>

@@ -1,0 +1,27 @@
+gt_contact shape example: (86094, 2)
+
+## behave
+  ours                               n=59 seq-mean Obj  21.37 | last-second Obj: mean   31.4 median   30.5 P90   56.4 max   78.8 share>50cm   17% | last-second Root median  19.1
+  3b_best (paper's frozen-HP row)    n=59 seq-mean Obj  86.75 | last-second Obj: mean  141.8 median   70.4 P90  345.4 max  765.7 share>50cm   61% | last-second Root median  20.9
+  4b_best (not in paper)             n=59 seq-mean Obj  32.87 | last-second Obj: mean   42.4 median   38.9 P90   70.3 max  106.3 share>50cm   36% | last-second Root median  20.9
+  sequences with ours seq-mean Obj < 0.5 cm: 5 -> ['Date02_Sub02_tablesquare_sit', 'Date03_Sub03_chairwood_sit', 'Date03_Sub04_monitor_hand', 'Date01_Sub01_chairwood_sit', 'Date07_Sub04_tablesquare_sit']
+    ours                               Obj on these: [0.0, 0.0, 0.0, 0.0, 0.0] ; mean over the remaining 54:  23.35
+    3b_best (paper's frozen-HP row)    Obj on these: [227.4, 156.2, 139.8, 111.2, 155.2] ; mean over the remaining 54:  80.16
+    4b_best (not in paper)             Obj on these: [20.6, 28.9, 30.8, 38.6, 31.1] ; mean over the remaining 54:  33.14
+
+## hodome
+  ours                               n=36 seq-mean Obj  24.31 | last-second Obj: mean   33.4 median   30.0 P90   57.6 max   81.4 share>50cm   22% | last-second Root median  23.7
+  3b_best (paper's frozen-HP row)    n=36 seq-mean Obj  66.64 | last-second Obj: mean   83.1 median   47.1 P90  176.2 max  676.8 share>50cm   42% | last-second Root median  24.4
+  4b_best (not in paper)             n=36 seq-mean Obj  35.61 | last-second Obj: mean   40.9 median   33.6 P90   75.6 max  117.5 share>50cm   22% | last-second Root median  24.4
+  sequences with ours seq-mean Obj < 0.5 cm: 0 -> []
+    ours                               Obj on these: [] ; mean over the remaining 36:  24.31
+    3b_best (paper's frozen-HP row)    Obj on these: [] ; mean over the remaining 36:  66.64
+    4b_best (not in paper)             Obj on these: [] ; mean over the remaining 36:  35.61
+
+## imhd
+  ours                               n=15 seq-mean Obj  31.71 | last-second Obj: mean   52.0 median   29.5 P90  126.2 max  141.8 share>50cm   27% | last-second Root median  29.6
+  3b_best (paper's frozen-HP row)    n=15 seq-mean Obj  46.44 | last-second Obj: mean   71.1 median   36.9 P90  132.7 max  306.9 share>50cm   47% | last-second Root median  30.3
+  4b_best (not in paper): no dump
+  sequences with ours seq-mean Obj < 0.5 cm: 0 -> []
+    ours                               Obj on these: [] ; mean over the remaining 15:  31.71
+    3b_best (paper's frozen-HP row)    Obj on these: [] ; mean over the remaining 15:  46.44
